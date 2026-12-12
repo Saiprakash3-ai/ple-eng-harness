@@ -20,18 +20,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: entry
+          fetch-depth: 0
       - run: git clone --depth 1 https://github.com/google-research/ple.git
       - uses: astral-sh/setup-uv@v6
-      - name: Start the free model proxy
+        with:
+          enable-cache: false
+      - name: Start the paced free model proxy
+        env:
+          AISTUDIO_MODEL: ${{ inputs.aistudio_model || 'gemini-3.8-flash' }}
+          RPM: "5"
         run: |
-          echo "MODEL_PROXY_KEY=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
-          served=$(sed -n 's|^model_api: google-cloud/||p' entry/submission.yaml)
-          python3 entry/ci/free_proxy.py "$served" "${{ inputs.aistudio_model || 'gemini-3.8-flash' }}" proxy.yaml
-      - run: |
-          nohup uv run --no-project --python 3.11 --with 'litellm[proxy]==1.90.0' litellm \
-            --config proxy.yaml --host 0.0.0.0 --port 4000 > proxy.log 2>&1 &
-          for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 5; done
+          key=$(openssl rand -hex 24); echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
+          export SERVED_AS=$(sed -n 's|^model_api: google-cloud/||p' entry/submission.yaml)
+          MODEL_PROXY_KEY=$key nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 \
+            python entry/ci/pace_proxy.py > proxy.log 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 3; done
       - working-directory: ple
         run: uv run python -m kit check ../entry
-      - if: failure()
-        run: tail -50 proxy.log
+      - if: always()
+        run: tail -40 proxy.log

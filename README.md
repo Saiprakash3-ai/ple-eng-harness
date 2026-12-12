@@ -22,13 +22,13 @@ Ablations: set `VERIFY_ROUNDS=0` and/or `PLAN_FIRST=0` under `env:` in `submissi
 
 ## Free dev runs on GitHub Actions
 
-GitHub runners are free for public repositories. `.github/workflows/` runs the official kit on them, with the model and judge served by the free AI Studio Gemini API through a LiteLLM proxy (`ci/free_proxy.py`). The proxy serves the `google-cloud/<id>` name in `submission.yaml`, as `docs/models.md` allows for local runs. In Stage 2 the evaluator's proxy serves the real model.
+GitHub runners are free for public repositories. `.github/workflows/` runs the official kit on them, with the model and judge served by the free AI Studio Gemini API through a small proxy (`ci/pace_proxy.py`) that paces requests to the free quota (5 requests per minute per project) and waits out rate limits. The proxy serves the `google-cloud/<id>` name in `submission.yaml`, as `docs/models.md` allows for local runs. In Stage 2 the evaluator's proxy serves the real model.
 
 1. Add the repository secrets `GEMINI_API_KEY` (from aistudio.google.com/apikey) and `HF_TOKEN` (a Hugging Face read token, after accepting the dataset terms).
 2. Actions → **kit-check** → Run workflow.
 3. Actions → **dev-run** → Run workflow (`tasks: all`). Each dev task runs in its own job. The final job exports the artifacts with `kit artifacts --from` and commits `artifacts/`.
 
-Local dev judge: the AI Studio Gemini model set by `judge_model` (organizers re-score with the official judge).
+Local dev judge: the same AI Studio Gemini model, through the same proxy (organizers re-score with the official judge).
 
 ## Run with Docker locally
 

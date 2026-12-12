@@ -17,9 +17,6 @@ on:
       aistudio_model:
         description: "AI Studio model that answers for it (free tier)"
         default: gemini-3.8-flash
-      judge_model:
-        description: "AI Studio model used as the LLM judge"
-        default: gemini-3.8-flash
       max_parallel:
         description: "Tasks running at once (keep low for free-tier rate limits)"
         default: "3"
@@ -70,9 +67,9 @@ jobs:
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      JUDGE_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
-      JUDGE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      JUDGE_MODEL: ${{ inputs.judge_model }}
+      # the judge goes through the same paced proxy (eval/run.py asks it for <served_as>-judge)
+      JUDGE_MODEL: ${{ inputs.served_as }}
+      FREE_RPM: "5"
     steps:
       - name: Free disk space for the task images
         run: |
@@ -84,22 +81,31 @@ jobs:
           path: entry
       - run: git clone --depth 1 --branch "$PLE_REF" https://github.com/google-research/ple.git
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
       - run: uv tool install harbor==0.20.0 --with websockets
-      - name: Start the free model proxy
+      - name: Start the paced free model proxy
+        env:
+          SERVED_AS: ${{ inputs.served_as }}
+          AISTUDIO_MODEL: ${{ inputs.aistudio_model }}
+          PARALLEL: ${{ inputs.max_parallel }}
         run: |
-          echo "MODEL_PROXY_KEY=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
-          python3 entry/ci/free_proxy.py "${{ inputs.served_as }}" "${{ inputs.aistudio_model }}" proxy.yaml
-      - run: |
-          nohup uv run --no-project --python 3.11 --with 'litellm[proxy]==1.90.0' litellm \
-            --config proxy.yaml --host 0.0.0.0 --port 4000 > proxy.log 2>&1 &
-          for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 5; done
+          key=$(openssl rand -hex 24); echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
+          # the free quota is per project and shared by the parallel jobs: split it between them
+          export RPM=$(python3 -c "import os;print(float(os.environ['FREE_RPM'])/int(os.environ['PARALLEL']))")
+          MODEL_PROXY_KEY=$key nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 \
+            python entry/ci/pace_proxy.py > proxy.log 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 3; done
       - name: Run the task
         working-directory: ple
         run: |
           uv run python eval/run.py ../entry --tasks "${{ matrix.task }}" --trials 1 \
             --no-export --out "../run-${{ matrix.task }}"
       - if: always()
-        run: cp proxy.log "run-${{ matrix.task }}/" 2>/dev/null || true
+        run: |
+          curl -s localhost:4000/health/liveliness || true
+          grep -E "DAILY_QUOTA|ERROR|GIVE_UP" proxy.log | tail -20 || true
+          mkdir -p "run-${{ matrix.task }}" && cp proxy.log "run-${{ matrix.task }}/" || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -118,6 +124,8 @@ jobs:
           path: entry
       - run: git clone --depth 1 --branch "$PLE_REF" https://github.com/google-research/ple.git
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
       - uses: actions/download-artifact@v4
         with:
           pattern: run-*
