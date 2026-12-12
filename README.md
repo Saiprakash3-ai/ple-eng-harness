@@ -22,7 +22,7 @@ Ablations: set `VERIFY_ROUNDS=0` and/or `PLAN_FIRST=0` under `env:` in `submissi
 
 ## Free dev runs on GitHub Actions
 
-GitHub runners are free for public repositories. `.github/workflows/` runs the official kit on them, with the model and judge served by the free AI Studio Gemini API through a small proxy (`ci/pace_proxy.py`) that paces requests to the free quota (5 requests per minute per project) and waits out rate limits. The proxy serves the `google-cloud/<id>` name in `submission.yaml`, as `docs/models.md` allows for local runs. In Stage 2 the evaluator's proxy serves the real model.
+GitHub runners are free for public repositories. `.github/workflows/` runs the official kit on them, with the model and judge served by the free AI Studio Gemini API through a small proxy (`ci/pace_proxy.py`) that paces requests to the free quota (free tier: Gemini 3.1 Flash-Lite, 15 requests per minute per project; 3.8 Flash allows only 20 requests per day) and waits out rate limits. The proxy serves the `google-cloud/<id>` name in `submission.yaml`, as `docs/models.md` allows for local runs. In Stage 2 the evaluator's proxy serves the real model.
 
 1. Add the repository secrets `GEMINI_API_KEY` (from aistudio.google.com/apikey) and `HF_TOKEN` (a Hugging Face read token, after accepting the dataset terms).
 2. Actions → **kit-check** → Run workflow.

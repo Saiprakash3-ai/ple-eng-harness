@@ -16,7 +16,7 @@ on:
         default: gemini-3.8-flash
       aistudio_model:
         description: "AI Studio model that answers for it (free tier)"
-        default: gemini-3.8-flash
+        default: gemini-3.1-flash-lite
       max_parallel:
         description: "Tasks running at once (keep low for free-tier rate limits)"
         default: "3"
@@ -69,7 +69,7 @@ jobs:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       # the judge goes through the same paced proxy (eval/run.py asks it for <served_as>-judge)
       JUDGE_MODEL: ${{ inputs.served_as }}
-      FREE_RPM: "5"
+      FREE_RPM: "15"
     steps:
       - name: Free disk space for the task images
         run: |

@@ -5,7 +5,7 @@ on:
     inputs:
       aistudio_model:
         description: "AI Studio model that answers for submission.yaml's google-cloud model"
-        default: gemini-3.8-flash
+        default: gemini-3.1-flash-lite
   push:
     branches: [main]
     paths-ignore: ["artifacts/**", "**.md"]
@@ -27,8 +27,8 @@ jobs:
           enable-cache: false
       - name: Start the paced free model proxy
         env:
-          AISTUDIO_MODEL: ${{ inputs.aistudio_model || 'gemini-3.8-flash' }}
-          RPM: "5"
+          AISTUDIO_MODEL: ${{ inputs.aistudio_model || 'gemini-3.1-flash-lite' }}
+          RPM: "15"
         run: |
           key=$(openssl rand -hex 24); echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
           export SERVED_AS=$(sed -n 's|^model_api: google-cloud/||p' entry/submission.yaml)

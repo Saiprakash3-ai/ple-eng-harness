@@ -70,16 +70,17 @@ async def chat(request: web.Request) -> web.StreamResponse:
     if resp.status == 429:
       text = await resp.text()
       resp.release()
-      if "PerDay" in text or "per day" in text.lower():
+      quota = ",".join(sorted(set(re.findall(r'quotaId"?\s*:\s*"([\w-]+)', text)))) or text[:200]
+      if "PerDay" in quota:
         stats["daily"] += 1
-        log("DAILY_QUOTA", asked, text[:300].replace("\n", " "))
+        log("DAILY_QUOTA", asked, quota)
         return web.Response(status=429, text=text, content_type="application/json")
       stats["rate_limited"] += 1
       delay = retry_delay(text)
       if time.monotonic() - start + delay > MAX_WAIT:
         log("GIVE_UP_429", asked)
         return web.Response(status=429, text=text, content_type="application/json")
-      log(f"429 per-minute, waiting {delay:.0f}s ({asked})")
+      log(f"429 {quota}, waiting {delay:.0f}s ({asked})")
       await asyncio.sleep(delay)
       continue
     if resp.status in (500, 502, 503, 504) and time.monotonic() - start < MAX_WAIT:
