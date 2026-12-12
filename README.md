@@ -8,7 +8,6 @@ It is built on the PLE `custom-openai` reference harness (Apache-2.0), which han
 | Plan first | `PLAN_FIRST=1` | Before starting, the agent writes a requirements checklist to `/tmp/ple_plan.md` in the task container. The checklist covers deliverables (path and format), the quantities asked for, governing codes, hard constraints and the objective, and inputs with the file each came from. It is kept on disk, so it survives context compaction. |
 | Domain discipline | system prompt | Read every project file before designing. Compute every number with code and carry units through. Cite code clauses by edition and section. Check results against a hand estimate. Treat hard constraints as fatal. Optimise the objective rather than stopping at the first design that passes. |
 | Checking-engineer pass | `VERIFY_ROUNDS=1` | The first time the agent says it is done, it is sent back as an independent checker. It reopens every deliverable, re-runs the key calculations and checks consistency. This only happens if at least `max(VERIFY_MIN_SEC, VERIFY_MIN_SHARE × task time)` remains. |
-
 | Compute budget | `TASK_TIME_CAP_MIN=200` | Stops a task after this many minutes. Sweeping it gives the score-vs-budget curve. |
 
 Ablations: set `VERIFY_ROUNDS=0` and/or `PLAN_FIRST=0` under `env:` in `submission.yaml`.
