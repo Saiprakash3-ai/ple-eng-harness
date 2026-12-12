@@ -8,7 +8,7 @@ install: >-
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
   COMPACT_AT_TOKENS: "150000"
-  VERIFY_ROUNDS: "1"
+  VERIFY_ROUNDS: "3"
   PLAN_FIRST: "1"
   # compute budget per task (minutes); keeps a dev task inside one 6-hour CI job
   TASK_TIME_CAP_MIN: "200"

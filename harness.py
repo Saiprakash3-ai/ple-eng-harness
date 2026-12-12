@@ -26,7 +26,7 @@ import os
 import time
 
 PLAN_PATH = os.environ.get("PLAN_PATH", "/tmp/ple_plan.md")
-VERIFY_ROUNDS = int(os.environ.get("VERIFY_ROUNDS", "1"))
+VERIFY_ROUNDS = int(os.environ.get("VERIFY_ROUNDS", "3"))
 # a verification round only starts if at least this share of the task's time is
 # left (and at least VERIFY_MIN_SEC), so it never costs the deliverables
 VERIFY_MIN_SHARE = float(os.environ.get("VERIFY_MIN_SHARE", "0.15"))
@@ -63,7 +63,13 @@ the first one that passes.
 - Write each deliverable exactly where, under the name and in the format the task asks for. Write a first \
 complete version early, then improve it. Produce office, CAD and binary formats (docx, xlsx, pdf, IFC, ...) with \
 code so they are real files of that format, and reopen them with code to check they parse.
-- Do not stop early. Long tasks are expected; use the time to verify.
+- Never write placeholder, stub or dummy values. Every number in a deliverable must come from a calculation you \
+ran on the project's data. If the project provides templates, schemas, catalogues, solvers, checkers or example \
+scripts, read them and use them: fill templates exactly as specified (sheet names, columns, units, allowed \
+values), and run provided tools instead of re-implementing them.
+- Read every document that could bear on the task before designing, not just the first few.
+- Do not stop early. Long tasks are expected: a careful engineer spends most of the time budget on analysis and \
+checking. Use the time.
 - You have about {minutes} minutes in total; the time left is shown after the results of your tools.
 
 When the work is done, answer without calling a tool: a short summary of what you delivered (the path of each \
@@ -79,16 +85,43 @@ write a requirements checklist to {plan_path} with:
 5. Inputs found in the files (with the file each came from) and open questions with the assumption you will use.
 Then carry out the work, ticking items off in that file as you complete them."""
 
-VERIFY_PROMPT = """Before this is submitted, act as the independent checking engineer.
-1. Re-read the original task and {plan_path}. For every requirement, confirm the deliverable that satisfies it \
-exists at the exact path and in the exact format asked for; open each file with code and confirm it parses and is \
-complete (no placeholders, TODOs, empty sections or truncated tables).
-2. Re-run or spot-check the key calculations: units, unit conversions, load combinations / factors, the code \
-clause applied and its applicability limits, and the order of magnitude of each result.
-3. Check consistency: the same value must agree between your calculations, every deliverable and your summary.
-4. Check every hard constraint is met; if the task has an objective, look for a clearly better compliant design.
-Fix every problem you find in the files themselves. Then answer, without calling a tool, with the final summary \
+_REVIEW_HEAD = """Before this is submitted, act as the independent checking engineer. Work with your tools: open \
+files with code and run checks; a review without tool calls does not count. Fix every problem in the files \
+themselves.
+"""
+
+_REVIEW_TAIL = """
+When this review is complete and every problem is fixed, answer without calling a tool with the final summary \
 (deliverable paths, key results with units, governing code sections, main assumptions)."""
+
+REVIEW_PROMPTS = [
+    # 1: specification compliance
+    """Review 1 of {n}: specification compliance.
+1. Re-read the original task and every specification, template, schema and submittal rule in the project. List, \
+in {plan_path}, every required deliverable, file name, sheet, column, layer, field, unit and allowed value.
+2. For each item, check the delivered file with code (parse it) and confirm it is present, correctly named, in the \
+right place and format, and filled with real values. Fix anything missing or wrong.""",
+    # 2: engineering depth
+    """Review 2 of {n}: engineering depth.
+1. Find every value in the deliverables that is a placeholder, default, guess, copied template value, zero, \
+infinity or NaN, and every script that is too short to do the calculation it claims. Replace them with real \
+calculations on the project's data.
+2. If the project provides a solver, checker, catalogue or validation script, run it on your deliverables and act \
+on what it reports.
+3. Check every safety or capacity limit (demand vs capacity, deflection, drift, code minimums) explicitly, with \
+the numbers, and redesign where a limit fails. If there is a cost or other objective, try to improve it while \
+staying compliant.""",
+    # 3: consistency and documents
+    """Review 3 of {n}: consistency and documentation.
+1. The same quantity must agree across calculations, every deliverable and your summary; check this with code.
+2. Re-run the key calculations from scratch and compare. Check unit conversions and load factors.
+3. Confirm reports and memos state the governing code sections, inputs (with source documents), assumptions and \
+conclusions, and that packaged outputs (zip files and the like) contain the final versions of every file.""",
+]
+
+NO_TOOLS_PROMPT = """You answered the review without calling any tool, so nothing was actually checked. Do the \
+review now with your tools (open and parse the deliverables, run the checks), fix what you find, then answer."""
+
 
 SUMMARY_PROMPT = """The conversation is getting long, so the earlier turns will be removed. Write notes that let you \
 continue without them: what the task requires (your checklist is in {plan_path}), what you found in the files \
@@ -126,8 +159,19 @@ def should_verify(
   return left >= floor
 
 
-def verify_prompt() -> str:
-  return VERIFY_PROMPT.format(plan_path=PLAN_PATH)
+def verify_prompt(round_number: int) -> str:
+  """The review prompt for round `round_number` (1-based)."""
+  n = min(VERIFY_ROUNDS, len(REVIEW_PROMPTS))
+  body = REVIEW_PROMPTS[(round_number - 1) % len(REVIEW_PROMPTS)]
+  return (
+      _REVIEW_HEAD
+      + body.format(n=n, plan_path=PLAN_PATH)
+      + _REVIEW_TAIL
+  )
+
+
+def no_tools_prompt() -> str:
+  return NO_TOOLS_PROMPT
 
 
 def cap_deadline(session) -> None:

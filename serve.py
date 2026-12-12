@@ -833,6 +833,8 @@ class Agent:
         },
     ]
     total_time, verify_rounds = left, 0
+    # tool calls since the last review prompt, and whether one was rejected
+    calls_since_review, rejected_review = 0, False
     # head: the text of an answer cut off at the output limit
     nudges, head = 0, ""
     while True:
@@ -871,16 +873,31 @@ class Agent:
               ),
           })
           continue
+        if (
+            visible(reply.text)
+            and verify_rounds
+            and calls_since_review == 0
+            and not rejected_review
+            and harness.should_verify(0, self.session.time_left(), total_time)
+        ):
+          # a review answered without a single tool call checked nothing
+          rejected_review, nudges = True, 0
+          await self.session.log("review had no tool calls; asked again")
+          self.messages.append(
+              {"role": "user", "content": harness.no_tools_prompt()}
+          )
+          continue
         if visible(reply.text) and harness.should_verify(
             verify_rounds, self.session.time_left(), total_time
         ):
           # the agent says it is done: send it back as the checking engineer
           verify_rounds += 1
-          nudges = 0
+          nudges, calls_since_review, rejected_review = 0, 0, False
           await self.session.log(f"verification round {verify_rounds}")
-          self.messages.append(
-              {"role": "user", "content": harness.verify_prompt()}
-          )
+          self.messages.append({
+              "role": "user",
+              "content": harness.verify_prompt(verify_rounds),
+          })
           continue
         if visible(reply.text) or nudges >= 2:
           return text or self.session.final_message
@@ -894,6 +911,7 @@ class Agent:
         })
         continue
       nudges, head = 0, ""
+      calls_since_review += len(reply.calls)
       for call, args in zip(reply.calls.values(), arguments):
         result = (
             await self.run_tool(call["name"], args)
