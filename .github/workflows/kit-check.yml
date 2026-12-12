@@ -1,0 +1,37 @@
+# Runs the PLE readiness check (build, smoke test, model test, MCP checks) on a free runner.
+name: kit-check
+on:
+  workflow_dispatch:
+    inputs:
+      aistudio_model:
+        description: "AI Studio model that answers for submission.yaml's google-cloud model"
+        default: gemini-3.8-flash
+  push:
+    branches: [main]
+    paths-ignore: ["artifacts/**", "**.md"]
+env:
+  MODEL_PROXY_URL: http://localhost:4000
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: entry
+      - run: git clone --depth 1 https://github.com/google-research/ple.git
+      - uses: astral-sh/setup-uv@v6
+      - name: Start the free model proxy
+        run: |
+          echo "MODEL_PROXY_KEY=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          served=$(sed -n 's|^model_api: google-cloud/||p' entry/submission.yaml)
+          python3 entry/ci/free_proxy.py "$served" "${{ inputs.aistudio_model || 'gemini-3.8-flash' }}" proxy.yaml
+      - run: |
+          nohup uv run --no-project --python 3.11 --with 'litellm[proxy]==1.90.0' litellm \
+            --config proxy.yaml --host 0.0.0.0 --port 4000 > proxy.log 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 5; done
+      - working-directory: ple
+        run: uv run python -m kit check ../entry
+      - if: failure()
+        run: tail -50 proxy.log

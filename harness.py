@@ -23,6 +23,7 @@ files (see docs/rules.md, Fair play).
 """
 
 import os
+import time
 
 PLAN_PATH = os.environ.get("PLAN_PATH", "/tmp/ple_plan.md")
 VERIFY_ROUNDS = int(os.environ.get("VERIFY_ROUNDS", "1"))
@@ -31,6 +32,10 @@ VERIFY_ROUNDS = int(os.environ.get("VERIFY_ROUNDS", "1"))
 VERIFY_MIN_SHARE = float(os.environ.get("VERIFY_MIN_SHARE", "0.15"))
 VERIFY_MIN_SEC = int(os.environ.get("VERIFY_MIN_SEC", "600"))
 PLAN_FIRST = os.environ.get("PLAN_FIRST", "1") != "0"
+# Compute budget: stop a task after this many minutes even if the task allows
+# more (0 = use the task's own limit). Sweeping it gives the score-vs-budget
+# curve, and it keeps a dev task inside one 6-hour CI job.
+TASK_TIME_CAP_MIN = float(os.environ.get("TASK_TIME_CAP_MIN", "0"))
 
 SYSTEM = """You are a senior licensed professional engineer (structural, civil, electrical and mechanical) \
 working on a real project deliverable in a Linux container. Your tools act inside it: bash (it starts in \
@@ -123,3 +128,12 @@ def should_verify(
 
 def verify_prompt() -> str:
   return VERIFY_PROMPT.format(plan_path=PLAN_PATH)
+
+
+def cap_deadline(session) -> None:
+  """Applies TASK_TIME_CAP_MIN to the session's deadline (monotonic clock)."""
+  if TASK_TIME_CAP_MIN <= 0:
+    return
+  cap = time.monotonic() + TASK_TIME_CAP_MIN * 60
+  if session.deadline is None or session.deadline > cap:
+    session.deadline = cap

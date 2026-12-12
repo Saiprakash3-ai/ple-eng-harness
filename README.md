@@ -9,6 +9,8 @@ It is built on the PLE `custom-openai` reference harness (Apache-2.0), which han
 | Domain discipline | system prompt | Read every project file before designing. Compute every number with code and carry units through. Cite code clauses by edition and section. Check results against a hand estimate. Treat hard constraints as fatal. Optimise the objective rather than stopping at the first design that passes. |
 | Checking-engineer pass | `VERIFY_ROUNDS=1` | The first time the agent says it is done, it is sent back as an independent checker. It reopens every deliverable, re-runs the key calculations and checks consistency. This only happens if at least `max(VERIFY_MIN_SEC, VERIFY_MIN_SHARE × task time)` remains. |
 
+| Compute budget | `TASK_TIME_CAP_MIN=200` | Stops a task after this many minutes. Sweeping it gives the score-vs-budget curve. |
+
 Ablations: set `VERIFY_ROUNDS=0` and/or `PLAN_FIRST=0` under `env:` in `submission.yaml`.
 
 ## Files
@@ -19,7 +21,17 @@ Ablations: set `VERIFY_ROUNDS=0` and/or `PLAN_FIRST=0` under `env:` in `submissi
 - `submission.yaml`: model and build/serve commands
 - `artifacts/`: dev-set outputs from `uv run python eval/run.py` (to be generated)
 
-## Run
+## Free dev runs on GitHub Actions
+
+GitHub runners are free for public repositories. `.github/workflows/` runs the official kit on them, with the model and judge served by the free AI Studio Gemini API through a LiteLLM proxy (`ci/free_proxy.py`). The proxy serves the `google-cloud/<id>` name in `submission.yaml`, as `docs/models.md` allows for local runs. In Stage 2 the evaluator's proxy serves the real model.
+
+1. Add the repository secrets `GEMINI_API_KEY` (from aistudio.google.com/apikey) and `HF_TOKEN` (a Hugging Face read token, after accepting the dataset terms).
+2. Actions → **kit-check** → Run workflow.
+3. Actions → **dev-run** → Run workflow (`tasks: all`). Each dev task runs in its own job. The final job exports the artifacts with `kit artifacts --from` and commits `artifacts/`.
+
+Local dev judge: the AI Studio Gemini model set by `judge_model` (organizers re-score with the official judge).
+
+## Run with Docker locally
 
 From a clone of `google-research/ple`:
 
