@@ -1,0 +1,184 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-13T01:32:57Z",
+  "harness": {
+    "name": "ple-eng-harness",
+    "model_api": "google-cloud/gemini-3.8-flash",
+    "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+    "files": {
+      ".gitattributes": "100644 6313b56c57848efce05faa7aa7e901ccfc2886ea",
+      ".github/workflows/dev-run.yml": "100644 fb20694e7cfa7872467a4eeedc4fea467769b2b8",
+      ".github/workflows/kit-check.yml": "100644 302b9efd8c3ad4ce94d875d9e340abde075e5937",
+      ".gitignore": "100644 a98520dbb66b2b6c35fff32dc5360255c9847fd5",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "README.md": "100644 e04480f35ba02c1f62169a95effbb46680b8c4ef",
+      "ci/pace_proxy.py": "100644 6539afe8b02e4cb47d8dba3acd1e97d24587a98c",
+      "harness.py": "100644 10220ac2b6c11d23c271345efe4998833dbcd4e9",
+      "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
+      "serve.py": "100644 717e17da4f1f982f4eed5182002d69ec14ac60fc",
+      "submission.yaml": "100644 9bda34e44c1c0a2f775700a42a4e75ea19788c5f",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
+    },
+    "commit": "40ad921439b6524dd287fa8bbdc493eaa5c8bdfb",
+    "dirty": false
+  },
+  "tasks": {
+    "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-data-center-site-model",
+      "trial": "data-center-site-model__TSticcH",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "a704294f4105aa3dc2b81a1151d9dec5a616f36a"
+      },
+      "final_message": "75a9a45d2ab74cafe0a091e3702e1fc6ec5a7437",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-data-hall-mep-routing",
+      "trial": "data-hall-mep-routing__BRPM7fo",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "c2e15869854cdeb2e4aaa4949c168b9825285494"
+      },
+      "final_message": "18a547f7bd278d9919379b2732320c6b6e5131a8",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-data-hall-mep-routing-offset",
+      "trial": "data-hall-mep-routing-offset__soBaWMb",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "ebd97dee98241963f3f09569f7ce86e692ff2926"
+      },
+      "final_message": "3617ee2515cc255603d5a18acf04137fdf46a405",
+      "deleted": [],
+      "skipped": []
+    },
+    "engineers-estimate-check": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-engineers-estimate-check",
+      "trial": "engineers-estimate-check__cAt97fg",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {
+        "app/tools/.apps_data/.coordinator/config/config.json": "f7b7354d29a0cf2c3ed1d97a7e92fc3782b2c6eb"
+      },
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-eor-review-corrections",
+      "trial": "eor-review-corrections__Go2stJo",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-solve-convergence": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-fire-solve-convergence",
+      "trial": "fire-solve-convergence__XhRmnW4",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-test-validation-memo": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-fire-test-validation-memo",
+      "trial": "fire-test-validation-memo__TpmT9f3",
+      "ended": "ok",
+      "reward": 0.336538,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {
+        "app/files/create_memo.py": "357ec0e6030b2f0a3259c2ea992603ebdc5f6728",
+        "app/files/output/Message_to_Bianca.txt": "c5b7ed8a13292bedec91bce706a02a73f62ca514",
+        "app/files/output/Ocotillo_Validation_Memo.docx": "6e64b8829feb09d2aa43062edbe0ccf0043bafd4"
+      },
+      "final_message": "ec525a345bb3c94620fb6d2b0ed6b606579c5e12",
+      "deleted": [],
+      "skipped": []
+    },
+    "footing-settlement-verification": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-footing-settlement-verification",
+      "trial": "footing-settlement-verification__VB3ZcVj",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-foundation-strategy",
+      "trial": "foundation-strategy__QEgBGhi",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-frame-extension-method",
+      "trial": "frame-extension-method__RGY94UU",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-landscape-sheet-revision",
+      "trial": "landscape-sheet-revision__4WZcehj",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "solar-supplemental-review": {
+      "run": "run-solar-supplemental-review",
+      "trial": "solar-supplemental-review__RcGW6uR",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
