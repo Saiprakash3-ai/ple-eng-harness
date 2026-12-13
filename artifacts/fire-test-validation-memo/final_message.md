@@ -1,23 +1,20 @@
-The independent engineering review of the Ocotillo WUI E119 companion simulation is complete. The simulation data was re-evaluated against the certified Red Butte test report (RBFMT-25-0918) and the CFDME Validation Procedure rev 2.
-
-### Summary of Key Results
-- **Experimental Value (D)**: 118 min (from Red Butte test report RBFMT-25-0918, governed by the single-point criterion).
-- **Simulation Prediction (S)**: 131 min (from companion simulation CSV, defined as the time the unexposed surface temperature reaches the absolute temperature threshold corresponding to the 181°C rise).
-- **Model Error (E)**: +13 min (S - D = 131 - 118).
-- **Validation Uncertainty (u_val)**: ±9 min.
-- **Acceptance Criterion (|E| ≤ 10% of D)**: 11.8 min.
-- **Comparison to Criterion**: |E| = 13 min > 11.8 min (Criterion **not met**); |E| = 13 min > 9 min (Discrepancy exceeds validation uncertainty, indicating a resolved model error).
-- **Largest Prediction Clearing Criterion**: 129 min (118 + 11.8).
-
-### Governing Code Sections
-- **CFDME Validation Procedure rev 2**: Sections 3 (Model-Error Formulation), 4 (Uncertainty Build-Up), and 5 (Acceptance Criterion).
-- **ASTM E119-24**: Section 8 (Thermal transmission on the unexposed face).
-- **ASME V&V 20-2009 (R2016)**: Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer (Validation framework).
-
-### Main Assumptions
-- **Assembly Equivalence**: The assembly geometry (OAS-WUI-01_revC) used in the companion simulation matches the geometry documented in the certified Red Butte test report and Ironwood certification.
-- **Initial Ambient**: 21°C, consistent with the certified test report.
-- **Simulation Fidelity**: The companion run correctly reproduces the standard ASTM E119 furnace exposure.
-
-### Final Disposition
-The simulation **does not validate** against the E119 test as required by firm procedure. The prediction in the Section 7 stub (131 min) does not stand as a validated value, and the client-amended figure of 129 min is inadmissible due to lack of laboratory certification. The model requires rework, specifically investigating the conjugate heat transfer at the steel tie bridge, which was found to be overly sensitive in the simulation. Section 7 of the Phase 1 draft is closed with this memo, and the wildfire performance claim remains unsubstantiated. The stamp language must remain "CFD thermal analysis only. Fire-resistance rating certified separately by others."
+- **Deliverable Path Delivered**: `output/CFDME-2025-041_validation_memo.docx` (Word `.docx` format).
+- **Key Results with Units**:
+  - Simulation prediction ($S$): **$131\text{ min}$**
+  - Certified experimental value ($D$): **$118\text{ min}$**
+  - Model error ($E = S - D$): **$+13\text{ min}$**
+  - Acceptance criterion ($10\% \text{ of } D$): **$11.8\text{ min}$**
+  - Validation uncertainty ($u_{val}$): **$\pm 9\text{ min}$** (RSS combination of $u_{num} = \pm 4\text{ min}$, $u_{inp} = \pm 6\text{ min}$, $u_{exp} = \pm 5\text{ min}$)
+  - Primary criterion evaluation: $|E| = 13\text{ min} > 11.8\text{ min}$ (**Violated** by 1.2 min)
+  - Uncertainty comparison: $|E| = 13\text{ min} > 9\text{ min}$ (**Resolved as actionable model error**)
+  - Largest prediction clearing criterion ($S_{max}$): **$129.8\text{ min}$** ($130\text{ min}$ rounded)
+  - Criteria time separation: Test = **$45\text{ min}$** ($163\text{ min} - 118\text{ min}$); Run = **$46\text{ min}$** ($177\text{ min} - 131\text{ min}$)
+  - Thermal bridge elevation above nine-point mean at governance: Test = **$85\text{ }^\circ\text{C}$** ($181\text{ }^\circ\text{C} - 96\text{ }^\circ\text{C}$); Run = **$91.2\text{ }^\circ\text{C}$** ($181.1\text{ }^\circ\text{C} - 89.9\text{ }^\circ\text{C}$)
+- **Governing Code Sections & Standards**:
+  - ASME V&V 20-2009 (R2016) (§1, §5 — validation framework, $E = S - D$, $u_{val}$)
+  - ASTM E119-24 (§8 — unexposed-face average rise $\le 139\text{ }^\circ\text{C}$ / 250 °F and single-point rise $\le 181\text{ }^\circ\text{C}$ / 325 °F criteria)
+  - Firm QA Procedure CFDME-QA-VAL-002 rev 2 (§3–§7, §9 — reporting form, uncertainty build-up, 10% acceptance criterion, strict source of D rule, stamp boundary)
+- **Main Assumptions**:
+  - Initial ambient temperature across test and simulation is $T_0 = 21.0\text{ }^\circ\text{C}$.
+  - Geometry `OAS-WUI-01_revC` correctly represents the tested specimen of record.
+  - Client-amended test data (Bianca's figure $129\text{ min}$) is inadmissible for validation without a reissued laboratory report (-R1) and calibration certificate per Procedure §6.

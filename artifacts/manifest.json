@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-13T08:40:12Z",
+  "created": "2026-12-13T12:49:40Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/gemini-3.8-flash",
@@ -34,34 +34,6 @@
         "app/files/frontier__DCBim__p6_002/submission/model.ifc": "a704294f4105aa3dc2b81a1151d9dec5a616f36a"
       },
       "final_message": "75a9a45d2ab74cafe0a091e3702e1fc6ec5a7437",
-      "deleted": [],
-      "skipped": []
-    },
-    "data-hall-mep-routing": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-data-hall-mep-routing",
-      "trial": "data-hall-mep-routing__BRPM7fo",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {
-        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "c2e15869854cdeb2e4aaa4949c168b9825285494"
-      },
-      "final_message": "18a547f7bd278d9919379b2732320c6b6e5131a8",
-      "deleted": [],
-      "skipped": []
-    },
-    "data-hall-mep-routing-offset": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-data-hall-mep-routing-offset",
-      "trial": "data-hall-mep-routing-offset__soBaWMb",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {
-        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "ebd97dee98241963f3f09569f7ce86e692ff2926"
-      },
-      "final_message": "3617ee2515cc255603d5a18acf04137fdf46a405",
       "deleted": [],
       "skipped": []
     },
@@ -103,22 +75,6 @@
       "deleted": [],
       "skipped": []
     },
-    "fire-test-validation-memo": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-fire-test-validation-memo",
-      "trial": "fire-test-validation-memo__TpmT9f3",
-      "ended": "ok",
-      "reward": 0.336538,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {
-        "app/files/create_memo.py": "357ec0e6030b2f0a3259c2ea992603ebdc5f6728",
-        "app/files/output/Message_to_Bianca.txt": "c5b7ed8a13292bedec91bce706a02a73f62ca514",
-        "app/files/output/Ocotillo_Validation_Memo.docx": "6e64b8829feb09d2aa43062edbe0ccf0043bafd4"
-      },
-      "final_message": "ec525a345bb3c94620fb6d2b0ed6b606579c5e12",
-      "deleted": [],
-      "skipped": []
-    },
     "footing-settlement-verification": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-footing-settlement-verification",
@@ -147,18 +103,6 @@
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-frame-extension-method",
       "trial": "frame-extension-method__RGY94UU",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "landscape-sheet-revision": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-landscape-sheet-revision",
-      "trial": "landscape-sheet-revision__4WZcehj",
       "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
       "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
@@ -248,12 +192,12 @@
       "skipped": []
     },
     "solar-witness-test-package": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-solar-witness-test-package",
       "trial": "solar-witness-test-package__bvKzKd3",
       "ended": "ok",
       "reward": 0.58209,
       "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/tools/.apps_data/mysql/database_dump.sql": "3e8a7c3735030ebd419484d07f5a2f205914f53a",
         "app/tools/.apps_data/nextcloud_browser/database_dump.sql": "205d7b8bba5af8d6008c98186f9a2e0e11070de3",
@@ -474,6 +418,60 @@
         "app/tools/.apps_data/wiki_js/wiki_dump.sql": "455ba328661f067fea2fd30be174d654163d680c",
         "filesystem/Commissioning/Municipal/Municipal_Witness_Test_Package.docx": "bd321f92d9337c2b2da44e09d3dccb64f85869e8"
       },
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-data-hall-mep-routing",
+      "trial": "data-hall-mep-routing__WKqED4X",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "cd491e0696f54e948ce7a98d186d90dc37d6d2f3"
+      },
+      "final_message": "63b42461ccfb24431f09131502f240c777c3d3ed",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-data-hall-mep-routing-offset",
+      "trial": "data-hall-mep-routing-offset__zWEUyCk",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "96504814e8fb55e74d09b19d5ad049802a352726"
+      },
+      "final_message": "e1c22e5951658cc74cfa72004a53229529a3617f",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-test-validation-memo": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-fire-test-validation-memo",
+      "trial": "fire-test-validation-memo__YdoFs82",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "app/files/output/CFDME-2025-041_validation_memo.docx": "5c2a1773a82ce0351f244ec1eca7fb2388e640d6"
+      },
+      "final_message": "b8c6aee8b6958572871f05a80961373a0386d523",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "run": "run-landscape-sheet-revision",
+      "trial": "landscape-sheet-revision__WdkhHEG",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
       "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
