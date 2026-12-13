@@ -21,6 +21,10 @@ jobs:
         with:
           path: entry
           fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: ci-tools
+          path: tools
       - run: git clone --depth 1 https://github.com/google-research/ple.git
       - uses: astral-sh/setup-uv@v6
         with:
@@ -33,7 +37,7 @@ jobs:
           key=$(openssl rand -hex 24); echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
           export SERVED_AS=$(sed -n 's|^model_api: google-cloud/||p' entry/submission.yaml)
           MODEL_PROXY_KEY=$key nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 \
-            python entry/ci/pace_proxy.py > proxy.log 2>&1 &
+            python tools/pace_proxy.py > proxy.log 2>&1 &
           for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 3; done
       - working-directory: ple
         run: uv run python -m kit check ../entry

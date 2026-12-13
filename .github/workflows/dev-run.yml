@@ -79,6 +79,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: entry
+      # CI-only helpers live on the ci-tools branch, so changing them does not change the harness version
+      - uses: actions/checkout@v4
+        with:
+          ref: ci-tools
+          path: tools
       - run: git clone --depth 1 --branch "$PLE_REF" https://github.com/google-research/ple.git
       - uses: astral-sh/setup-uv@v6
         with:
@@ -94,13 +99,22 @@ jobs:
           # the free quota is per project and shared by the parallel jobs: split it between them
           export RPM=$(python3 -c "import os;print(float(os.environ['FREE_RPM'])/int(os.environ['PARALLEL']))")
           MODEL_PROXY_KEY=$key nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 \
-            python entry/ci/pace_proxy.py > proxy.log 2>&1 &
+            python tools/pace_proxy.py > proxy.log 2>&1 &
           for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 3; done
       - name: Run the task
         working-directory: ple
         run: |
-          uv run python eval/run.py ../entry --tasks "${{ matrix.task }}" --trials 1 \
-            --no-export --out "../run-${{ matrix.task }}"
+          # parallel jobs download thousands of task files at once; spread them out and retry on Hugging Face 429s
+          sleep $((RANDOM % 90))
+          for attempt in 1 2 3 4; do
+            rm -rf "../run-${{ matrix.task }}"
+            uv run python eval/run.py ../entry --tasks "${{ matrix.task }}" --trials 1 \
+              --no-export --out "../run-${{ matrix.task }}" 2>&1 | tee run.log; rc=${PIPESTATUS[0]}
+            [ -f "../run-${{ matrix.task }}/results.json" ] && exit $rc
+            grep -qE "HTTP Error 429|refused the download|Too Many Requests" run.log || exit 1
+            echo "Hugging Face rate limit; retrying in $((attempt * 120)) s"; sleep $((attempt * 120))
+          done
+          exit 1
       - if: always()
         run: |
           curl -s localhost:4000/health/liveliness || true
