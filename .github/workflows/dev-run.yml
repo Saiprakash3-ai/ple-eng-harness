@@ -23,10 +23,10 @@ on:
         default: "6"
       aistudio_model:
         description: "AI Studio model that answers as the submitted model (free tier)"
-        default: gemini-3.1-flash-lite
+        default: gemini-3.5-flash-lite
       judge_model:
         description: "AI Studio model for the judge (kept fixed so scores compare across models)"
-        default: gemini-3.1-flash-lite
+        default: gemini-3.5-flash-lite
       verify_rounds:
         description: "Override VERIFY_ROUNDS for an ablation (blank = as submitted; never exported)"
         default: ""
@@ -35,7 +35,7 @@ on:
         default: "2"
       free_rpm:
         description: "Requests per minute the free tier allows for the model, shared by parallel tasks"
-        default: "15"
+        default: "10"
       export:
         description: "Commit the runs' artifacts/ to this branch when done (only with the submitted settings)"
         type: boolean
@@ -52,12 +52,13 @@ env:
   PLE_REF: main
   MODEL_PROXY_URL: http://localhost:4000
   TASKS: ${{ inputs.tasks || 'pending' }}
-  MAX_TASKS: ${{ inputs.max_tasks || '6' }}
-  AISTUDIO_MODEL: ${{ inputs.aistudio_model || 'gemini-3.1-flash-lite' }}
-  JUDGE_AISTUDIO_MODEL: ${{ inputs.judge_model || 'gemini-3.1-flash-lite' }}
+  MAX_TASKS: ${{ inputs.max_tasks || vars.DAILY_TASKS || '6' }}
+  # repository variables (Settings > Variables) change the defaults without changing the harness version
+  AISTUDIO_MODEL: ${{ inputs.aistudio_model || vars.AISTUDIO_MODEL || 'gemini-3.5-flash-lite' }}
+  JUDGE_AISTUDIO_MODEL: ${{ inputs.judge_model || vars.JUDGE_AISTUDIO_MODEL || 'gemini-3.5-flash-lite' }}
   VERIFY_OVERRIDE: ${{ inputs.verify_rounds }}
   PARALLEL: ${{ inputs.max_parallel || '2' }}
-  FREE_RPM: ${{ inputs.free_rpm || '15' }}
+  FREE_RPM: ${{ inputs.free_rpm || vars.FREE_RPM || '10' }}
 
 jobs:
   plan:
@@ -179,7 +180,7 @@ jobs:
 
   export:
     needs: task
-    if: ${{ always() && needs.task.result != 'skipped' && (github.event_name == 'schedule' || (inputs.export && inputs.verify_rounds == '' && (inputs.aistudio_model == 'gemini-3.1-flash-lite'))) }}
+    if: ${{ always() && needs.task.result != 'skipped' && (github.event_name == 'schedule' || (inputs.export && inputs.verify_rounds == '' && inputs.aistudio_model == (vars.AISTUDIO_MODEL || 'gemini-3.5-flash-lite'))) }}
     runs-on: ubuntu-latest
     concurrency:
       group: export
