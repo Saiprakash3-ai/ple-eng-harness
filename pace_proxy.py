@@ -5,7 +5,7 @@ submitted harness. It forwards OpenAI Chat Completions requests to AI Studio's O
 - paces all requests (harness and judge) to RPM per minute, since free-tier quotas are per project;
 - on a per-minute 429, waits the server's retryDelay and retries instead of failing the harness;
 - on a per-day 429, logs DAILY_QUOTA and returns 429 so the harness's own retries take over;
-- serves `<model>-judge` (what eval/run.py asks a proxied judge for) with the same model.
+- serves `<model>-judge` (what eval/run.py asks a proxied judge for) with JUDGE_AISTUDIO_MODEL, else the same model.
 
 env: GEMINI_API_KEY, MODEL_PROXY_KEY, SERVED_AS, AISTUDIO_MODEL, RPM (default 5), PORT (default 4000)
 """
@@ -23,6 +23,8 @@ KEY = os.environ["GEMINI_API_KEY"]
 PROXY_KEY = os.environ.get("MODEL_PROXY_KEY", "")
 SERVED_AS = os.environ["SERVED_AS"]
 TARGET = os.environ.get("AISTUDIO_MODEL", SERVED_AS)
+# a fixed judge model keeps scores comparable when the agent model changes between runs
+JUDGE_TARGET = os.environ.get("JUDGE_AISTUDIO_MODEL") or TARGET
 INTERVAL = 60.0 / float(os.environ.get("RPM", "5"))
 # longest a request is held waiting for quota: below the harness's 900 s client timeout
 MAX_WAIT = float(os.environ.get("MAX_WAIT_SEC", "840"))
@@ -59,7 +61,7 @@ async def chat(request: web.Request) -> web.StreamResponse:
   asked = str(body.get("model", ""))
   if asked.removesuffix("-judge") != SERVED_AS:
     return web.json_response({"error": {"message": f"model {asked} not served"}}, status=404)
-  body["model"] = TARGET
+  body["model"] = JUDGE_TARGET if asked.endswith("-judge") else TARGET
   stream = bool(body.get("stream"))
   data = json.dumps(body).encode()
   headers = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
@@ -139,5 +141,5 @@ app.on_startup.append(startup)
 app.on_cleanup.append(cleanup)
 
 if __name__ == "__main__":
-  log(f"serving {SERVED_AS} -> {TARGET}, one request per {INTERVAL:.1f}s")
+  log(f"serving {SERVED_AS} -> {TARGET}, judge -> {JUDGE_TARGET}, one request per {INTERVAL:.1f}s")
   web.run_app(app, host="0.0.0.0", port=int(os.environ.get("PORT", "4000")), print=None)
