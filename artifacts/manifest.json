@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-14T15:33:05Z",
+  "created": "2026-12-15T16:34:39Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/gemini-3.8-flash",
@@ -19,38 +19,10 @@
       "submission.yaml": "100644 9bda34e44c1c0a2f775700a42a4e75ea19788c5f",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "6c0bb31dae4e0243db30e8ee560df0c3a8cd1f61",
+    "commit": "66c144e6d609084634d788df86605b87b9fbcf15",
     "dirty": false
   },
   "tasks": {
-    "data-center-site-model": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-data-center-site-model",
-      "trial": "data-center-site-model__TSticcH",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {
-        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "a704294f4105aa3dc2b81a1151d9dec5a616f36a"
-      },
-      "final_message": "75a9a45d2ab74cafe0a091e3702e1fc6ec5a7437",
-      "deleted": [],
-      "skipped": []
-    },
-    "engineers-estimate-check": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-engineers-estimate-check",
-      "trial": "engineers-estimate-check__cAt97fg",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {
-        "app/tools/.apps_data/.coordinator/config/config.json": "f7b7354d29a0cf2c3ed1d97a7e92fc3782b2c6eb"
-      },
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
     "fire-solve-convergence": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-fire-solve-convergence",
@@ -67,30 +39,6 @@
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-footing-settlement-verification",
       "trial": "footing-settlement-verification__VB3ZcVj",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "frame-extension-method": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-frame-extension-method",
-      "trial": "frame-extension-method__RGY94UU",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "solar-supplemental-review": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-solar-supplemental-review",
-      "trial": "solar-supplemental-review__RcGW6uR",
       "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
       "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
@@ -440,18 +388,6 @@
       "deleted": [],
       "skipped": []
     },
-    "landscape-sheet-revision": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-landscape-sheet-revision",
-      "trial": "landscape-sheet-revision__WdkhHEG",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
     "cooling-water-flush-plan": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-cooling-water-flush-plan",
@@ -628,30 +564,6 @@
         "filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx": "d51aaceb4f60c49f11cabf628467f47444accb72"
       },
       "final_message": "d3fa54d80757c718eeef4eb80a3f6f1d68ecfb5e",
-      "deleted": [],
-      "skipped": []
-    },
-    "eor-review-corrections": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-eor-review-corrections",
-      "trial": "eor-review-corrections__kk4knUu",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "foundation-strategy": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-foundation-strategy",
-      "trial": "foundation-strategy__KRVn3UY",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     },
@@ -919,17 +831,110 @@
       "skipped": []
     },
     "shoring-design-verification": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-shoring-design-verification",
       "trial": "shoring-design-verification__9589mrb",
       "ended": "ok",
       "reward": 0.967213,
       "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx": "07b7b73ca0f016c1932ca31208c9513eb5b28569",
         "filesystem/test.docx": "7e2013429fb5a0b8ac8b2886132ecb38807ec512"
       },
       "final_message": "56a4f8a19e96926941c990295bdcc6425c7c2e8d",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-data-center-site-model",
+      "trial": "data-center-site-model__j7Dps4w",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "13cb9bfdaa1865b0c34e75b4cc631746c12854cf"
+      },
+      "final_message": "8e6b926b994d4ea7e013690e25ef5bb353577cb0",
+      "deleted": [],
+      "skipped": []
+    },
+    "engineers-estimate-check": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-engineers-estimate-check",
+      "trial": "engineers-estimate-check__dZtDqwD",
+      "ended": "ok",
+      "reward": 0.065217,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/Correspondence/Client/Memo_to_Callaway_2026-10-31.docx": "e5f0fd0a8f36f872b639179fe2928cc49d00a8b5"
+      },
+      "final_message": "4dd2e047ea67fe0c25ccd8b147fda4e222da27ab",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-eor-review-corrections",
+      "trial": "eor-review-corrections__NGvNY6x",
+      "ended": "ok",
+      "reward": 0.071373,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "afdd6ea474d126d9ac5bb0fa5f5d3b1dd36aa50e"
+      },
+      "final_message": "f6b8e03eb31964a011598ecb13d5b692e9e47ba5",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-foundation-strategy",
+      "trial": "foundation-strategy__bQ7qbin",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {},
+      "final_message": "5329ea1c144bfa692ed66504c54b989b3f40ff3b",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-frame-extension-method",
+      "trial": "frame-extension-method__tENzcd9",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-landscape-sheet-revision",
+      "trial": "landscape-sheet-revision__aogVoHj",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "app/files/generate_memo.py": "ae0c2fda7b6d16cfd1f4c497854ab75126fa1d98",
+        "app/files/output/memo_to_callaway_10312026.docx": "3ea836caac0caa61caa6b2f49ae30986d868d5c6"
+      },
+      "final_message": "f5153e016424165bfcf955559bdb5fa3d6438751",
+      "deleted": [],
+      "skipped": []
+    },
+    "solar-supplemental-review": {
+      "run": "run-solar-supplemental-review",
+      "trial": "solar-supplemental-review__5HBheUH",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     }

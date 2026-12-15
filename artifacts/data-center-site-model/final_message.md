@@ -1,20 +1,25 @@
-The final design of the data-center campus has been reviewed and verified for all 17 binding requirements, including wetland buffer protection, apparatus access, and phased development.
+### Final Summary (Review 3 of 3: Consistency and Documentation)
 
-### Key Results
-- **Feasibility**: All safety, separation (GEN H-1 to occupied structures), and setback requirements are satisfied.
-- **Optimization**: The design is optimized to be as close to the utility cost cap as possible (`weighted utility quantity = 500`), prioritized by Phase 1 independence (`Phase 1 weighted quantity = 309`, which is within the 314 limit).
-- **Phasing**: Phase 1 is fully independent, featuring DH_P1, SUB, GEN, CTP, BRM, and RET, with compliant access and utility connections.
-
-### Governing Code Sections
-- **Zoning/Development**: All buildings adhere to the 18m setback requirement (with exemptions for berms/basins).
-- **Environmental**: All structures and roads maintain an 8m buffer from wetlands WET1 and WET2; roads do not cross wetlands.
-- **Safety/Access**: Apparatus access roads originate from the approved southern frontage and ensure all occupied structures are within 18m.
-
-### Main Assumptions
-- **Buildings**: Rectangular footprint, 1-storey structures (height 5m), meeting GFA and min area requirements.
-- **SUB Location**: Positioned at [140, 80] to minimize Phase 1 utility costs while remaining outside wetland boundaries.
-- **Road Network**: A continuous network designed for apparatus access and optimized for minimal length.
-- **Noise/Separation**: Generator yard (H-1) separation (28m) is maintained to all occupied structures.
-
-### Deliverables
-- `submission/model.ifc`: The final IFC4 BIM model containing the site design, building solids, and network topology.
+- **Deliverable Path**: `submission/model.ifc` (ISO-10303-21 STEP physical text file, schema **IFC4**).
+- **Key Results with Units**:
+  - **Total Road Length**: $240.0\text{ m}$
+  - **Total Medium-Voltage Cable Length**: $339.7\text{ m}$
+  - **Weighted Total Utility Quantity** (Total MV + $0.3 \times$ Total Road): **411.7** (Cap: $\le 473.0$) — **PASS**
+  - **Weighted Phase 1 Utility Quantity** (Phase 1 MV + $0.3 \times$ Phase 1 Road): **286.4** (Cap: $\le 314.0$) — **PASS**
+  - **Building Program & Geometries**:
+    - `DH_P1` (Phase 1 Data Hall): Area $4,500\text{ m}^2$, aspect ratio $1.25$, height $9.0\text{ m}$, 2 storeys, GFA $9,000\text{ m}^2$ ($\ge 7,200\text{ m}^2$).
+    - `DH_P2` (Phase 2 Data Hall): Area $4,500\text{ m}^2$, aspect ratio $1.25$, height $9.0\text{ m}$, 2 storeys, GFA $9,000\text{ m}^2$.
+    - `SUB` (Substation): Area $1,225\text{ m}^2$ ($\ge 1,000\text{ m}^2$), height $6.0\text{ m}$, 1 storey.
+    - `GEN` (Generator Yard): Area $500\text{ m}^2$, height $4.0\text{ m}$, sound power $106.0\text{ dB(A)}$.
+    - `CTP` (Cooling Plant): Area $800\text{ m}^2$, height $6.0\text{ m}$, sound power $100.0\text{ dB(A)}$.
+    - `BRM` (Landscape Berm): Area $1,160\text{ m}^2$ ($\ge 300\text{ m}^2$), height $3.0\text{ m}$.
+    - `RET` (Stormwater Retention): Area $200\text{ m}^2$, below-grade extrusion ($z \in [-0.3, 0.0]\text{ m}$).
+  - **Safety & Capacity Compliance**:
+    - **Lot Line Setbacks**: $\ge 18\text{ m}$ for all buildings (berm and retention exempt) — **PASS**.
+    - **Wetland Buffers**: $\ge 8\text{ m}$ clear of WET1 and WET2; no crossings — **PASS**.
+    - **H-1 Hazard Separation**: Generator yard (`GEN`) to occupied structures is $\ge 35\text{ m}$ (required $\ge 28\text{ m}$) — **PASS**.
+    - **Apparatus Access**: Within $18\text{ m}$ of a continuous access road connected to the approved south frontage entrance — **PASS**.
+    - **Noise Standards**: Cumulative sound levels at residential receptors R1 ($38.9\text{ dB(A)}$) and R2 ($42.2\text{ dB(A)}$) satisfy the $\le 42.35\text{ dB(A)}$ limit with $10\text{ dB}$ barrier insertion loss credited from `BRM` — **PASS**.
+    - **Phasing**: Phase 1 stands alone and complies fully without relying on Phase 2 — **PASS**.
+- **Governing Code Sections**: IFC4 specification, `docs/ifc_contract.md`, and Project Brief P6_002 (Sections 2–8, Schedule B & C, Addendum A).
+- **Main Assumptions**: Building masses and landscape berms intercept 3D lines of sight to acoustic receptors, yielding the credited $10\text{ dB}$ insertion loss.
