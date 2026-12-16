@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-15T16:34:39Z",
+  "created": "2026-12-16T04:00:49Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/gemini-3.8-flash",
@@ -19,7 +19,7 @@
       "submission.yaml": "100644 9bda34e44c1c0a2f775700a42a4e75ea19788c5f",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "66c144e6d609084634d788df86605b87b9fbcf15",
+    "commit": "0e1ecdc199249dff4fc601c3b0168f2be3dc1122",
     "dirty": false
   },
   "tasks": {
@@ -927,12 +927,12 @@
       "skipped": []
     },
     "solar-supplemental-review": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-solar-supplemental-review",
       "trial": "solar-supplemental-review__5HBheUH",
       "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
       "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {},
       "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
