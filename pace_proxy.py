@@ -141,5 +141,10 @@ app.on_startup.append(startup)
 app.on_cleanup.append(cleanup)
 
 if __name__ == "__main__":
+  # on GitHub runners, free more disk in the background before the task image is pulled (see free_disk.sh)
+  if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("FREE_EXTRA_DISK", "1") != "0":
+    import subprocess
+    subprocess.Popen(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "free_disk.sh")],
+                     stdout=open("free_disk.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
   log(f"serving {SERVED_AS} -> {TARGET}, judge -> {JUDGE_TARGET}, one request per {INTERVAL:.1f}s")
   web.run_app(app, host="0.0.0.0", port=int(os.environ.get("PORT", "4000")), print=None)
