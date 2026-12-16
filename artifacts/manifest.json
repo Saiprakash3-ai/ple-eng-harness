@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-16T10:25:34Z",
+  "created": "2026-12-16T16:29:03Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/gemini-3.8-flash",
@@ -19,34 +19,10 @@
       "submission.yaml": "100644 9bda34e44c1c0a2f775700a42a4e75ea19788c5f",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "d9c329c82f6f699df4cfcc6a2f67d69d11028c4f",
+    "commit": "572fae13cecfc3f11e7b851a9f571071f87c6ff6",
     "dirty": false
   },
   "tasks": {
-    "fire-solve-convergence": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-fire-solve-convergence",
-      "trial": "fire-solve-convergence__XhRmnW4",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "footing-settlement-verification": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-footing-settlement-verification",
-      "trial": "footing-settlement-verification__VB3ZcVj",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "bc39cbda78e5e7e02d3deb3dad158ef063995f2c5217ae7194fc3b5617fdfee4",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
     "data-hall-device-takeoff": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-data-hall-device-takeoff",
@@ -72,18 +48,6 @@
         "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "26cbdaffce19406373f0ea31b6401ce64ea31c50"
       },
       "final_message": "f99d930bcc11a96ce2e97ff139dbeeaf6ed4f6c7",
-      "deleted": [],
-      "skipped": []
-    },
-    "heat-rejection-life-cycle-cost": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-heat-rejection-life-cycle-cost",
-      "trial": "heat-rejection-life-cycle-cost__w3xZRpE",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "612849b5ac4da17fdc0003633f04a90997a64c4d",
       "deleted": [],
       "skipped": []
     },
@@ -385,18 +349,6 @@
         "app/files/output/CFDME-2025-041_validation_memo.docx": "5c2a1773a82ce0351f244ec1eca7fb2388e640d6"
       },
       "final_message": "b8c6aee8b6958572871f05a80961373a0386d523",
-      "deleted": [],
-      "skipped": []
-    },
-    "cooling-water-flush-plan": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-cooling-water-flush-plan",
-      "trial": "cooling-water-flush-plan__TdiAgNW",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     },
@@ -887,30 +839,6 @@
       "deleted": [],
       "skipped": []
     },
-    "foundation-strategy": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-foundation-strategy",
-      "trial": "foundation-strategy__bQ7qbin",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "5329ea1c144bfa692ed66504c54b989b3f40ff3b",
-      "deleted": [],
-      "skipped": []
-    },
-    "frame-extension-method": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-frame-extension-method",
-      "trial": "frame-extension-method__tENzcd9",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
     "landscape-sheet-revision": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-landscape-sheet-revision",
@@ -926,15 +854,101 @@
       "deleted": [],
       "skipped": []
     },
-    "solar-supplemental-review": {
+    "cooling-water-flush-plan": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-solar-supplemental-review",
-      "trial": "solar-supplemental-review__5HBheUH",
+      "run": "run-cooling-water-flush-plan",
+      "trial": "cooling-water-flush-plan__qdRDH3M",
       "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
       "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
       "files": {},
       "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-solve-convergence": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-fire-solve-convergence",
+      "trial": "fire-solve-convergence__FKxapUf",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx": "9677f95f9e836f9a017d00a835e2df89530bc930"
+      },
+      "final_message": "8db38645d1a0fbb5a13f3d8a5e81568feab5a0fe",
+      "deleted": [],
+      "skipped": []
+    },
+    "footing-settlement-verification": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-footing-settlement-verification",
+      "trial": "footing-settlement-verification__uHWFDGz",
+      "ended": "ok",
+      "reward": 0.145161,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/Thelbridge_Verification_Memo_Item051_BlockC.docx": "19f59436a030eea37f66fb2587abad895d6e9e25",
+        "filesystem/make_memo.py": "02bac1edfa6641c6a390c1c275b704270aedfafa"
+      },
+      "final_message": "f5ff684368c2c2807c5a1e6a1dd7b7783bc8f179",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-foundation-strategy",
+      "trial": "foundation-strategy__JQWSmvb",
+      "ended": "ok",
+      "reward": 0.209375,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "c0da1f19e1cf606663f6a02435e79a6b19c20e09"
+      },
+      "final_message": "149a68cb10f5efa24f775b3ed57eeeed0205beff",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-frame-extension-method",
+      "trial": "frame-extension-method__xoyu4Gy",
+      "ended": "ok",
+      "reward": 0.2245,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "158e11ad4c24a9cb6ffbb96f2f4ccb5559dd7a12"
+      },
+      "final_message": "b6e6d7481bd1fdfb1c486ac07a5abbd58b29539e",
+      "deleted": [],
+      "skipped": []
+    },
+    "heat-rejection-life-cycle-cost": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-heat-rejection-life-cycle-cost",
+      "trial": "heat-rejection-life-cycle-cost__Zo3PttV",
+      "ended": "ok",
+      "reward": 0.157143,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "b19047521012fc503b01ba1c872d5ea59a797a27"
+      },
+      "final_message": "012c2ea293635fdc5f1c5fef624250aac8b630af",
+      "deleted": [],
+      "skipped": []
+    },
+    "solar-supplemental-review": {
+      "run": "run-solar-supplemental-review",
+      "trial": "solar-supplemental-review__SWXmipW",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Bramwick_Commons_Screening_Memo.docx": "63685a5633decd495d74326d7646ec945bede2dd",
+        "filesystem/test.docx": "8c7616c78e86f17768f8aaf97e6d9d8d70392dc1"
+      },
+      "final_message": "de38691a2b61f8ba2315763d6a93611e0726ad74",
       "deleted": [],
       "skipped": []
     }

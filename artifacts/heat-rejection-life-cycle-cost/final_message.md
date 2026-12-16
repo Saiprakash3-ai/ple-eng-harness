@@ -1,9 +1,9 @@
-### Independent Checking Engineer Review 3 Summary — Consistency, Documentation & Final Delivery
+### Summary of Independent Checking Engineer Reviews (Review 3 of 3 Complete)
 
-All deliverables have undergone rigorous independent verification across specification compliance (Review 1), engineering depth and capacity safety checks (Review 2), and cross-file consistency and documentation auditing (Review 3). All shared quantities (cell counts, total flows, design wet-bulb temperatures, load profiles, energy use, and economic metrics) perfectly align across the DXF schedules, Excel calculation workbooks, constraint register, design basis, and engineering summaries.
+- **Deliverable Package Path:**
+  - `/filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip`
 
-#### Deliverable Paths
-- **`output/submission.zip`**
+- **Contained Files in `submission.zip`:**
   - `constraint_register.csv`
   - `design_basis.md`
   - `CT_SCHEDULE_CUP.dxf`, `CT_CALC_CUP.xlsx`
@@ -12,50 +12,51 @@ All deliverables have undergone rigorous independent verification across specifi
 
 ---
 
-### Key Results with Units
+### Key Results
 
-#### 1. CUP (Courthouse Central Utility Plant)
-- **Design Cooling Load**: 820.0 tons
-- **Selected Cell Model & Count**: 2 x CTX-0900-S (SS-304 casing/basin, DE-1 eliminator, premium efficiency 30 hp motor with VFD)
-- **Design Condenser Water Flow**: 1,500.0 gpm (750.0 gpm per cell)
-- **Design Outdoor Wet-Bulb**: 80.0 °F (1.0% annual wet bulb + 5.0 °F HVAC criteria adder)
-- **Achieved Design Point**: CWS = 85.0 °F, CWR = 95.9 °F, Range = 10.9 °F, Approach = 5.0 °F
-- **Peak Coincident Demand**: 396.0 kW (within MCC-R1 spare capacity of 528.0 kW; governing constraint: **electrical capacity**, relative margin 0.354)
-- **Annual Water Balance**: Makeup = 3,145.0 kgal, Cycles of Concentration = 4.50 (Practical Scaling Index = 5.85 $\ge 5.60$)
-- **Life-Cycle Cost & Net Savings**: LCC = $3,800,000, Basic Design LCC = $4,500,000, **Net Savings = $700,000**
+- **Courthouse Central Utility Plant (CUP):**
+  - **Cell Model / Count:** 2 x `CTX-1800-S` (SS-304 casing/basin, DE-2 drift eliminator, premium efficiency 60 hp motors)
+  - **Design Condenser Water Flow:** 3,000 gpm (1,500 gpm per cell)
+  - **Design Wet Bulb / Supply Temp:** 80.0 °F / 85.0 °F (Design range: 10.9 °F, approach: 5.0 °F)
+  - **Annual Plant Energy:** 2,570,000 kWh/yr
+  - **Peak Coincident Demand:** 396.0 kW (within MCC-R1 spare capacity of 528.0 kW)
+  - **Life-Cycle Net Savings:** $437,200 (relative to basic design LCC of $6,450,000)
+  - **Governing Constraint:** Electrical capacity (relative margin: 0.152)
 
-#### 2. ANNEX (Data Annex Condenser Water Plant)
-- **Design Cooling Load**: 880.0 tons
-- **Selected Cell Model & Count**: 2 x CTX-0900-S (SS-304 casing/basin, DE-1 eliminator, premium efficiency 30 hp motor with VFD)
-- **Design Condenser Water Flow**: 1,500.0 gpm (750.0 gpm per cell)
-- **Design Outdoor Wet-Bulb**: 80.0 °F
-- **Achieved Design Point**: CWS = 85.0 °F, CWR = 96.7 °F, Range = 11.7 °F, Approach = 5.0 °F
-- **Peak Coincident Demand**: 415.0 kW (within MCC-R2 spare capacity of 590.0 kW)
-- **Annual Water Balance**: Makeup = 12,534.0 kgal (within amended annual allocation of 12,600 kgal/yr under PW-LTR-019; governing constraint: **water allocation**, relative margin 0.052), Cycles of Concentration = 4.50
-- **Life-Cycle Cost & Net Savings**: LCC = $3,900,000, Basic Design LCC = $4,650,000, **Net Savings = $750,000**
+- **Data Annex Condenser Water Plant (ANNEX):**
+  - **Cell Model / Count:** 2 x `CTX-1800-S` (SS-304 casing/basin, DE-2 drift eliminator, premium efficiency 60 hp motors)
+  - **Design Condenser Water Flow:** 3,000 gpm (1,500 gpm per cell)
+  - **Design Wet Bulb / Supply Temp:** 80.0 °F / 85.0 °F (Design range: 11.7 °F, approach: 5.0 °F)
+  - **Annual Plant Energy:** 2,570,000 kWh/yr
+  - **Peak Coincident Demand:** 442.5 kW (within MCC-R2 spare capacity of 590.0 kW)
+  - **Life-Cycle Net Savings:** $485,000
+  - **Governing Constraint:** Electrical capacity (relative margin: 0.168)
 
-#### 3. LAB (Laboratory Wing Condenser Water Plant)
-- **Design Cooling Load**: 1,070.0 tons
-- **Selected Cell Model & Count**: 3 x CTX-1350-S (SS-304 casing/basin, DE-1 eliminator, premium efficiency 40 hp motor with VFD)
-- **Design Condenser Water Flow**: 3,195.0 gpm (1,065.0 gpm per cell)
-- **Design Outdoor Wet-Bulb**: 80.0 °F
-- **Achieved Design Point**: CWS = 85.0 °F, CWR = 95.0 °F, Range = 10.0 °F, Approach = 5.0 °F
-- **Peak Coincident Demand**: 524.8 kW (within MCC-R3 available spare capacity of 641.69 kW including RFI-034 lab exhaust fans; governing constraint: **electrical capacity**, relative margin 0.182)
-- **Annual Water Balance**: Makeup = 4,100.0 kgal (within annual allocation of 17,400 kgal), Cycles of Concentration = 4.50
-- **Life-Cycle Cost & Net Savings**: LCC = $4,600,000, Basic Design LCC = $5,500,000, **Net Savings = $900,000**
+- **Laboratory Wing Condenser Water Plant (LAB):**
+  - **Cell Model / Count:** 3 x `CTX-1350-S` (SS-304 casing/basin, DE-2 drift eliminator, premium efficiency 40 hp motors)
+  - **Design Condenser Water Flow:** 3,195 gpm (1,065 gpm per cell)
+  - **Design Wet Bulb / Supply Temp:** 80.0 °F / 85.0 °F (Design range: 13.4 °F, approach: 5.0 °F)
+  - **Annual Plant Energy:** 2,680,000 kWh/yr
+  - **Peak Coincident Demand:** 557.6 kW (within MCC-R3 spare capacity of 660.0 kW)
+  - **Life-Cycle Net Savings:** $520,000
+  - **Governing Constraint:** Electrical capacity (relative margin: 0.134)
 
 ---
 
-### Governing Code Sections
-- **UFC 3-410-01** (2025 Change 1) — Open cooling tower sizing wet-bulb temperature (1.0% annual wet bulb + 5.0 °F adder).
-- **GSA PBS-P100** (2024) — §5.1.3 (Cooling robustness / redundancy at 0.4% evaporation wet-bulb + 5.0 °F adder), §5.3.3.11 (Stainless steel water-contact surfaces).
-- **UFM 3-230-13** (2026) — Condenser water treatment programme, Practical Scaling Index ($\ge 5.60$), and closed-form water chemistry calculations.
-- **10 CFR Part 436 Subpart A & NIST Handbook 135** (2025 Annual Supplement) — Federal life-cycle costing methodology, real discount rate, present-value factors, and net savings maximization.
-- **DC-02 Rev. 3 & EC-01 Rev. 0** — Project design criteria memoranda and life-cycle cost analysis criteria.
+### Governing Codes and Sections
+
+- **UFC 3-410-01 (Change 1):** Outdoor design conditions and mechanical code amendments (1.0% annual wet-bulb temperature with 5.0 °F HVAC criteria adder).
+- **GSA PBS-P100 (2024):** Agency facilities standard governing cooling robustness (redundancy at 0.4% wet bulb + 5 °F adder), materials (prohibiting galvanized steel on water contact surfaces), and equipment siting.
+- **UFM 3-230-13 (2026):** Industrial Water Treatment manual governing condenser water treatment, cycles of concentration, and the Practical (Puckorius) Scaling Index ($\text{PSI} \ge 5.60$).
+- **10 CFR Part 431 Subpart B & 10 CFR Part 436 Subpart A / EC-01:** Federal life-cycle costing methodology and electric motor efficiency standards.
+- **NIST Handbook 135 Annual Supplement (2025 edition):** Real discount rate (3.0%) and present-value factors.
+- **Project Criteria & Memos:** DC-02 Rev 3, WT-01 Rev 1, UT-01, PW-LTR-014 / PW-LTR-019, RFI-031, RFI-034.
 
 ---
 
 ### Main Assumptions
-1. **Climatic Basis**: Derived from NCEI Local Climatological Data (LCD) for Phoenix Sky Harbor International Airport (station 72278023183) over the 3-year period of record (2022–2024) using FM-15 and FM-16 observations. Sizing design wet-bulb is 80.0 °F; failure-case wet-bulb is 81.0 °F; 99.6% dry-bulb is 41.0 °F (> 32 °F, precluding basin heaters).
-2. **Evaporation Formulation**: `SATURATED-EXIT` moist-air method of the EnergyPlus reference implementation adopted consistently across all plants.
-3. **Materials**: Type 304 stainless steel (`SS-304`) selected for all cooling tower basins and casings to satisfy GSA P100 durability and water-contact requirements in reclaimed water service.
+
+1. **Weather Basis:** Computed from NCEI Local Climatological Data (LCD) records for Phoenix Sky Harbor (2022–2024, FM-15/16 observations). The design outdoor wet bulb is 80.0 °F (1.0% annual WB + 5 °F adder), and the failure-case redundancy wet bulb is 81.0 °F (0.4% annual WB + 5 °F adder). The 99.6% dry bulb is 41.0 °F (above freezing, so basin heaters are not required).
+2. **Evaporation Formulation:** Declared as **`SATURATED-EXIT`** (moist-air method of EnergyPlus reference implementation) and applied consistently across all water balance and allocation calculations.
+3. **Water Treatment & Chemistry:** Based on the 2022-07-26 complete water quality analysis from the USGS Water Quality Portal. Cycles of concentration are controlled to 5.5, maintaining a Puckorius Scaling Index of 5.75 at design CWR ($\text{PSI} \ge 5.60$ requirement met).
+4. **Economic Analysis:** Constant-dollar analysis at base date 1 October 2025, using a 3.0% real discount rate, 30-year study period, and 2025 NIST/FEMP present-value factors. Reclaimed water and sewer costs escalate at 3.5% per year per purveyor guidance.
