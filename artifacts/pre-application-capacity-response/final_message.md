@@ -1,31 +1,26 @@
-### Final Independent Review Summary (Consistency and Documentation)
+### Final Summary (Review 3: Consistency & Documentation Complete)
 
-As the independent checking engineer, Review 3 of 3 (consistency and documentation) has been completed with tool-based code execution and cross-verification. All quantities, calculations, units, source citations, case tracking records, and summaries are completely consistent across all project deliverables.
+- **Deliverable Paths:**
+  - `/filesystem/ALN-108_PreApplication_Response.docx`
+  - `/filesystem/Correspondence/ALN-108_PreApplication_Response.docx`
+  - OpenProject Work Package 44 (Project ID 3: DER Program Backlog Review) — Updated and Closed.
 
-#### 1. Deliverable Paths
-- **Response Document:** `/filesystem/ALN-108_PreApplication_Response.docx` (Microsoft Word format) — Filed in the Program Office correspondence repository.
-- **Case Tracking Update:** OpenProject Task #44 (*"Respond to the Feeder ALN-108 pre-application request"*) in Project ID 3 (*DER Program Backlog Review*) — Recorded determination, logged follow-up actions, and closed on record (status ID 12, 100% completion).
-- **Requirements Plan & Checklist:** `/tmp/ple_plan.md` — Fully completed and verified.
+- **Key Results with Units:**
+  - **Published Baseline Available Capacity:** $3.0\text{ MW}$ (Feeder ALN-108, Elderpine Substation, $13.2\text{ kV}$, Pure-Generation category, HCM-2024-Q2 published 05/15/2024 based on 04/2024 study).
+  - **Intervening Post-Publication Queue Additions (as of 07/14/2025):**
+    - *PXA-2024-0231* (Grantwyck Solar LLC): $1.2\text{ MW}$, queued 2024-09-18 (System Impact Study stage).
+    - *PXA-2025-0044* (Cindermere Renewables LLC): $1.0\text{ MW}$, queued 2025-02-06 (Technical Screening stage).
+  - **Net Available Capacity Calculation:** 
+    $$\text{Net Available Capacity} = 3.0\text{ MW} - 1.2\text{ MW} - 1.0\text{ MW} = \mathbf{0.8\text{ MW (800 kW)}}$$
+  - **Requested Capacity:** $3.0\text{ MW}$ pure-generation.
+  - **Determination & Call:** **Declined / Unable to Confirm 3.0 MW** capacity confirmation. Available capacity is $800\text{ kW}$ ($0.8\text{ MW}$) due to higher-queued priority rights.
 
-#### 2. Key Results with Units
-- **Project Request:** Northline Renewables LLC pre-application request dated 07/02/2025 for a 3.0 MW AC pure-generation photovoltaic facility (*"Elderpine Solar I"*, ~3.9 MW DC nameplate) on Feeder ALN-108 (Elderpine substation, 13.2 kV).
-- **Published Baseline Capacity:** 3.0 MW (Alleniom Utilities Feeder Hosting Capacity Map HCM-2024-Q2, published 05/15/2024; last completed planning study 04/2024).
-- **Intervening Active Queue Additions (as of 07/14/2025):**
-  - `PXA-2024-0231`: Grantwyck Solar LLC — 1.2 MW (queued 09/18/2024, System Impact Study stage).
-  - `PXA-2025-0044`: Cindermere Renewables LLC — 1.0 MW (queued 02/06/2025, Technical Screening stage).
-- **Total Intervening Queued Capacity:** 2.2 MW.
-- **Current Netted Available Capacity (as of 07/14/2025):** 
-  $$\text{Available Capacity} = 3.0\text{ MW} - 2.2\text{ MW} = \mathbf{0.8\text{ MW (800 kW)}}$$
-- **Formal Determination / Call:** **UNCONFIRMED / DENIED for 3.0 MW.** The requested 3.0 MW capacity cannot be confirmed as available because intervening active queue allocations have depleted available headroom on Feeder ALN-108 to **0.8 MW**.
-- **Recommended Developer Pathways:** (1) Downsize project to 800 kW AC nameplate to fit available uncommitted headroom without triggering mandatory capacity upgrades; (2) Proceed with formal application at 3.0 MW subject to a comprehensive System Impact Study (SIS) and upgrade cost responsibility; (3) Schedule a pre-application technical dialogue meeting with Distribution Planning.
+- **Governing Code Sections & Standards:**
+  - **Alleniom Utilities DIS-01 Rev 4:** DER Interconnection Standard (Queue precedence, technical screening, system impact studies).
+  - **Queue Management & Withdrawal Policy:** Rules governing queue precedence and pre-application requests.
+  - **OG-17 / HCM-2024-Q2 Front Matter:** Hosting capacity map publication standards and refresh prioritization criteria.
+  - **DIR-2025-0627 & Tasking Memo (07/01/2025):** Directives for rigorous, tariff-defensible backlog review and deadline adherence (08/15/2025 League response, 09/10/2025 APUC briefing).
 
-#### 3. Governing Codes and Standards
-- **Alleniom Utilities DER Interconnection Standard (`DIS-01_Rev4`)** — Governing technical screening, study requirements, and interconnection processes.
-- **Queue Management & Withdrawal Policy** — Governing first-come, first-served queue priority and capacity allocation.
-- **Engineering Referral Procedure (`ERP-9`) & Supplemental Review Procedure (`SRP-3_Rev3`)** — Governing capacity assessments and SIS referrals.
-- **Feeder Hosting Capacity Map (HCM-2024-Q2, published 05/15/2024)** and **Distribution Planning Interim Update Memorandum (`PLN-ALN-108-2024-10`, dated 10/15/2024)**.
-- **Internal Directives DIR-2025-0627 and Regulatory Affairs Tasking Memorandum (07/01/2025)** — Governing backlog review compliance for the upcoming August 15, 2025 Alleron Municipal League response and September 10, 2025 APUC briefing.
-
-#### 4. Main Assumptions
-1. Straight-line netting of published baseline capacity against intervening active queue entries is the standard interim methodology for assessing feeder headroom between scheduled quarterly map refreshes.
-2. The response is issued on behalf of the DER Program Office by Program Office staff / Distribution Planning prior to the August 15, 2025 League response deadline.
+- **Main Assumptions:**
+  - Queue precedence strictly follows the First-In, First-Out (FIFO) queue date convention per DIS-01, giving intervening post-publication applications prior claim to available feeder headroom.
+  - The published HCM-2024-Q2 baseline figure ($3.0\text{ MW}$) correctly reflects pre-existing commitments but is dynamically netted against subsequent formal queue activity prior to external capacity confirmation.
