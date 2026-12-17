@@ -141,8 +141,9 @@ app.on_startup.append(startup)
 app.on_cleanup.append(cleanup)
 
 if __name__ == "__main__":
-  # on GitHub runners, free more disk in the background before the task image is pulled (see free_disk.sh)
-  if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("FREE_EXTRA_DISK", "1") != "0":
+  # opt-in (FREE_EXTRA_DISK=1): on small runners, free more disk in the background (see free_disk.sh); off by
+  # default because the background deletes slowed the build's git copy past its 300 s limit on 2026-12-17
+  if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("FREE_EXTRA_DISK", "0") == "1":
     import subprocess
     subprocess.Popen(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "free_disk.sh")],
                      stdout=open("free_disk.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
