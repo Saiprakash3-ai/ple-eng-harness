@@ -183,6 +183,14 @@ jobs:
           if-no-files-found: ignore
           include-hidden-files: true
           retention-days: 90
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildlog-${{ matrix.task }}
+          path: ~/.cache/plebench/ple-eng-harness/**/*.log
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 14
 
   export:
     needs: task
