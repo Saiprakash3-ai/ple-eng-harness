@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-16T16:29:03Z",
+  "created": "2026-12-17T10:38:01Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/gemini-3.8-flash",
@@ -19,7 +19,7 @@
       "submission.yaml": "100644 9bda34e44c1c0a2f775700a42a4e75ea19788c5f",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "572fae13cecfc3f11e7b851a9f571071f87c6ff6",
+    "commit": "eb77c00f5bb0589e05bd53f6f40be4fbbcfad372",
     "dirty": false
   },
   "tasks": {
@@ -349,42 +349,6 @@
         "app/files/output/CFDME-2025-041_validation_memo.docx": "5c2a1773a82ce0351f244ec1eca7fb2388e640d6"
       },
       "final_message": "b8c6aee8b6958572871f05a80961373a0386d523",
-      "deleted": [],
-      "skipped": []
-    },
-    "fill-compaction-acceptance": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-fill-compaction-acceptance",
-      "trial": "fill-compaction-acceptance__ZQYkJbr",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "seismic-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-seismic-diaphragm-shear",
-      "trial": "seismic-diaphragm-shear__69DkZpZ",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "wind-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-wind-diaphragm-shear",
-      "trial": "wind-diaphragm-shear__SUJpGBE",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     },
@@ -854,18 +818,6 @@
       "deleted": [],
       "skipped": []
     },
-    "cooling-water-flush-plan": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-cooling-water-flush-plan",
-      "trial": "cooling-water-flush-plan__qdRDH3M",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
     "fire-solve-convergence": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-fire-solve-convergence",
@@ -938,17 +890,73 @@
       "skipped": []
     },
     "solar-supplemental-review": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-solar-supplemental-review",
       "trial": "solar-supplemental-review__SWXmipW",
       "ended": "ok",
       "reward": 0.0,
       "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/Bramwick_Commons_Screening_Memo.docx": "63685a5633decd495d74326d7646ec945bede2dd",
         "filesystem/test.docx": "8c7616c78e86f17768f8aaf97e6d9d8d70392dc1"
       },
       "final_message": "de38691a2b61f8ba2315763d6a93611e0726ad74",
+      "deleted": [],
+      "skipped": []
+    },
+    "cooling-water-flush-plan": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-cooling-water-flush-plan",
+      "trial": "cooling-water-flush-plan__TKMgxYy",
+      "ended": "ok",
+      "reward": 0.063889,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "51e1f85007e183493c24097b9495798413798c05"
+      },
+      "final_message": "59ebc97409c1afe1bf2cee1add25aebf0e2a95c8",
+      "deleted": [],
+      "skipped": []
+    },
+    "fill-compaction-acceptance": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-fill-compaction-acceptance",
+      "trial": "fill-compaction-acceptance__bmmo5KX",
+      "ended": "ok",
+      "reward": 0.453704,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "aea3b9db98b976269c41b158ded1281cb2906633"
+      },
+      "final_message": "2c5b07500d8340fd4a1cacdb86501dfeb12f6373",
+      "deleted": [],
+      "skipped": []
+    },
+    "seismic-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-seismic-diaphragm-shear",
+      "trial": "seismic-diaphragm-shear__SavwKvQ",
+      "ended": "ok",
+      "reward": 0.181513,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "files": {
+        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "1b616576c048078e099fa8a57a33777327ef7530"
+      },
+      "final_message": "59bd3d890b1ad9c0b2c1008c154e6548b629dc6a",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "run": "run-wind-diaphragm-shear",
+      "trial": "wind-diaphragm-shear__i9GMaeD",
+      "ended": "ok",
+      "reward": 0.02381,
+      "tree": "250be9823fa7a8eeb55b5a408364cba33d98424122bb245d7ce7506bbc9954ea",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "3f90f60c3724ee76d3fcd815773a3913eb74c28d"
+      },
+      "final_message": "5f74750cc3f336a903e045dee0d4cff55a9fbb64",
       "deleted": [],
       "skipped": []
     }
