@@ -70,6 +70,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: entry
+          fetch-depth: 0  # the kit's blob-less partial clone of a shallow checkout fails (bad pack header) and times out
       - uses: actions/checkout@v4
         with:
           ref: ci-tools
@@ -127,6 +128,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: entry
+          fetch-depth: 0  # the kit's blob-less partial clone of a shallow checkout fails (bad pack header) and times out
       # CI-only helpers live on the ci-tools branch, so changing them does not change the harness version
       - uses: actions/checkout@v4
         with:
@@ -176,6 +178,7 @@ jobs:
           name: run-${{ matrix.task }}
           path: run-${{ matrix.task }}
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 90
 
   export:
@@ -189,6 +192,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: entry
+          fetch-depth: 0  # the kit's blob-less partial clone of a shallow checkout fails (bad pack header) and times out
       - run: git clone --depth 1 --branch "$PLE_REF" https://github.com/google-research/ple.git
       - uses: astral-sh/setup-uv@v6
         with:

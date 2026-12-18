@@ -174,6 +174,20 @@ def no_tools_prompt() -> str:
   return NO_TOOLS_PROMPT
 
 
+EMPTY_SUMMARY_REASON = "You ended without a written answer."
+
+
+def fallback_summary(paths) -> str:
+  """A minimal final message for a run whose model never wrote one."""
+  files = [p for p in paths if p != PLAN_PATH]
+  lines = ["The run ended without a written summary. The files it produced"
+           " are listed below; they hold the calculations, results and"
+           " assumptions."]
+  lines += [f"- {p}" for p in files] or ["- (no files were written with"
+                                         " write_file or edit_file)"]
+  return "\n".join(lines)
+
+
 def cap_deadline(session) -> None:
   """Applies TASK_TIME_CAP_MIN to the session's deadline (monotonic clock)."""
   if TASK_TIME_CAP_MIN <= 0:

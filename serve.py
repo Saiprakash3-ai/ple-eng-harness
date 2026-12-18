@@ -136,12 +136,13 @@ client = openai.AsyncOpenAI(
 
 MCP_DIRECT = """
 
-The task also offers its own tools (the functions named <server>__<tool>)."""
+The task also offers its own tools (the functions named <server>__<tool>). When the task names one of \
+these tools, call that function; it is not a shell command or a file."""
 
 MCP_CATALOG = """
 
 The task also offers its own tools, listed below by server. Call mcp_find to see a tool's parameters, then mcp_call \
-to run it.
+to run it. When the task names one of these tools, call it that way; it is not a shell command or a file.
 {catalog}"""
 
 def tool(
@@ -802,6 +803,8 @@ class Agent:
     # whether calls go to the Responses API rather than Chat Completions
     self.responses = MODEL.lower().startswith(RESPONSES_MODELS)
     self.finish_margin = FINISH_MARGIN_SEC
+    # files the agent wrote with write_file / edit_file, in order
+    self.written: dict[str, None] = {}
 
   async def run(self) -> str:
     """Runs the agent tool-calling loop until the task is complete.
@@ -1525,6 +1528,8 @@ class Agent:
       The tool output or error string.
     """
     await self.session.log(f"{name} {json.dumps(args)[:400]}")
+    if name in ("write_file", "edit_file") and args.get("path"):
+      self.written.setdefault(str(args["path"]), None)
     try:
       if name == "mcp_call":
         name, args = str(args.get("tool", "")), args.get("arguments") or {}
@@ -1810,7 +1815,15 @@ async def solve(session: taskbridge.Session) -> str:
       file=sys.stderr,
   )
   harness.cap_deadline(session)
-  return await Agent(session).run()
+  agent = Agent(session)
+  text = visible(await agent.run())
+  if not text:
+    # Graders read the final message, so an empty one costs points: ask once
+    # more for the summary, without tools, and if the model still says
+    # nothing, describe the files it wrote.
+    await session.log("final message empty; asked for the summary")
+    text = visible(await agent.finish(harness.EMPTY_SUMMARY_REASON))
+  return text or harness.fallback_summary(agent.written)
 
 
 if __name__ == "__main__":
