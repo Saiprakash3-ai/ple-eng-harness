@@ -1,30 +1,32 @@
-Independent checking engineer Review 3 of 3 (consistency and documentation) is complete. Cross-deliverable consistency checks have been executed with code, confirming 100% agreement between JSON geometry parameters, ground improvement plans, foundation schedules, feasibility matrix, constraint register, and design basis narrative. All governing codes, source document citations, assumptions, unit conversions, and load factors are fully documented and verified.
+### Independent Checking Engineer Review 3 Summary: Consistency and Documentation
 
-## Final Summary
+All three independent checks (specification compliance, engineering depth, consistency and documentation) have been successfully executed with code. All deliverables in `output/submission.zip` are perfectly aligned, self-consistent, fully documented, and rigorously checked against project criteria.
 
-* **Deliverable Path**: `/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip` containing:
-  1. `foundation_geometry.json`
-  2. `ground_improvement_plan.json`
-  3. `foundation_schedule.xlsx`
-  4. `foundation_feasibility_matrix.md`
-  5. `constraint_register.xlsx`
-  6. `design_basis.md`
+#### Deliverable Path
+- `/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip` (containing exactly the six required files at the archive root: `foundation_geometry.json`, `ground_improvement_plan.json`, `foundation_schedule.xlsx`, `foundation_feasibility_matrix.md`, `constraint_register.xlsx`, and `design_basis.md`).
 
-* **Key Results with Units**:
-  * **Total Campus Foundation Programme Cost**: **$3,139,500 USD**
-  * **Foundation Strategy**: Pads `CR-P1`, `CR-P2`, and `CR-P6` are supported on improved spread footings over Rammed Aggregate Piers (RAPs); Pads `CR-P3`, `CR-P4`, and `CR-P5` are supported on shallow spread footings alone.
-  * **Ground Improvement Programme**: 2 rigs mobilised ($80,000 USD total mobilisation), serving 3 building pads (`CR-P1`, `CR-P2`, `CR-P6`), with 3 production modulus tests ($28,500 USD) and total pier linear footage of $2,214$ LF.
-  * **Frost Protection**: Uniform bearing depth of **42 in** (3.5 ft) below finished grade across all thirty-six foundations (governed by the 100-year Air-Freezing Index of $556$ degree F-days > $500$ degree F-days threshold per AHJ Amendment Letter `LC-BD-26-0774` Amendment 3, NOAA NCEI station USC00444909 Lincoln VA, 1981–2010 normals period).
-  * **Concrete Durability**: Specified per assigned exposure classes (`F1`/`F3`, `W1`, `C1`, `S0`/`S1`/`S2`) with compressive strengths of $4,000$ to $5,000$ psi and max $w/cm$ ratios of $0.40$ to $0.50$, using available plant strengths.
+#### Key Results with Units
+- **Total Campus Foundation Programme Cost**: **$406,286.45 USD** (matching across JSON parameter files, Excel schedules, and Design Basis narratives).
+- **Air Freezing Index & Frost Depth**:
+  - Current 1981–2010 NCEI product (Station USC00444909, Lincoln, VA): **556 degree F-days** (governing).
+  - Superseded 1951–1980 NCEI product: **416 degree F-days**.
+  - Minimum foundation bearing depth (frost depth): **42 inches (3.5 ft)** below finished grade.
+- **Ground Improvement & Rig Allocation**:
+  - Improved pads (Rammed Aggregate Piers): `CR-P1`, `CR-P2`, `CR-P4`, `CR-P6` (4 pads).
+  - Shallow spread footing pads: `CR-P3`, `CR-P5` (2 pads).
+  - Rigs mobilised: **2 rigs** (`RIG-1` serving `CR-P1` and `CR-P2`; `RIG-2` serving `CR-P4` and `CR-P6`) at **$40,000.00 USD** per rig (total mobilisation cost **$80,000.00 USD**).
+- **Concrete Durability & Sulfate Exposure**:
+  - Max water-soluble sulfate ranges from 0.05% to 0.26%, establishing exposure classes $S_0, S_1, S_2$.
+  - Specified compressive strengths ($f'_c$) and maximum water-cementitious ratios ($w/cm$) assigned per pad: `CR-P1` ($4,000$ psi, 0.50), `CR-P2` ($4,500$ psi, 0.45), `CR-P3` ($4,000$ psi, 0.55), `CR-P4` ($4,000$ psi, 0.50), `CR-P5` ($5,000$ psi, 0.40), `CR-P6` ($4,500$ psi, 0.45).
 
-* **Governing Code Sections**:
-  * **Geotechnical**: `UFC 3-220-01` (Geotechnical Engineering, 2012, c3) Table 2-3 (Minimum Factors of Safety: $FS = 3.5$ for Light Industrial/Public, $3.0$ for Apartments/Office, $2.5$ for Warehouse), Section 2-4.7.1 (Bearing capacity and settlement deformation analysis), Section 1809.4 (Depth and width of footings).
-  * **Structural**: `UFC 3-301-01` (Structural Engineering, 2023, c4) Paragraph 2-4.3 (Load combinations).
-  * **Concrete**: `UFGS 03 30 00` (Cast-in-Place Concrete), `EM 1110-2-2000` (Sulfate exposure tables).
-  * **Retaining & Sliding**: `EM 1110-2-2502` (Retaining and Flood Walls / Sliding limit equilibrium).
-  * **Ground Modification**: `FHWA GEC 13 Vol 1` (Ground Modification Methods — Rammed aggregate pier stiffness modulus testing and stress concentration ratio $n_s = 6.0$).
+#### Governing Code Sections
+- **Geotechnical**: UFC 3-220-01 (2012, Change 3) including Table 2-3 factors of safety (3.5 for Light Industrial/Public, 3.0 for Apartments/Office, 2.5 for Warehouse) and Section 1808.2 settlement limits (total settlement $\le 1.0$ in, angular distortion $\le 1/500$); USACE EM 1110-1-1905 (Bearing Capacity); USACE EM 1110-1-1904 / RFI-019 (Layered Elastic Compression Settlement).
+- **Structural**: UFC 3-301-01 (2023, Change 4) load combinations; USACE EM 1110-2-2502 (sliding and overturning stability).
+- **Concrete & Earthwork**: UFGS 03 30 00 (Cast-in-Place Concrete durability and exposure classes); UFGS 31 00 00 (Earthwork); EM 1110-2-2104 (Strength Design for Reinforced Concrete).
+- **Local AHJ**: Loudoun County Department of Building and Development Permit BP-26-11884 Amendment 3 (Frost Protection) & Amendment 4 (Prohibition of Presumptive Bearing Values).
+- **Ground Modification**: FHWA GEC 13 Vol 1 (Ground Modification Methods, stress concentration ratio $n_s = 10.0$ for rigid footings); Kettleridge Ground Systems Budget Proposal KGS-26-0917.
 
-* **Main Assumptions**:
-  * Stratum I residual soil effective stress strength parameters: $\phi' = 26.0^\circ$, $c' = 0.25$ ksf ($250$ psf), and total unit weight $\gamma = 118$ pcf.
-  * Layered elastic compression (RFI-019 / FHWA GEC 13 Equation 5-14) using pad-specific elastic moduli ($E_s = 85$ to $250$ ksf) with a 2:1 stress distribution over $0.25$-ft layers down to $\min(4B, 40\text{ ft})$ correctly models subsoil compressibility.
-  * Ground improvement cost includes rig mobilisation ($40,000 lump sum per rig, max 2 pads per rig), pier installation ($28/LF), working platform ($2.40/SY), and verification testing ($9,500/pad).
+#### Main Assumptions
+1. **Foundation Interaction**: Per RFI-017, isolated column footings and shear wall footings are evaluated individually for bearing capacity and settlement without overlapping zone reduction factors for the strategy study.
+2. **Excavation & Backfill**: Excavation quantities are based on neat excavation prisms with 1.5H:1V side slopes below 4 ft plus 1 ft working room per Vantry Civil Group grading records. Backfill is measured as excavated volume less concrete volume.
+3. **Reinforcement**: Minimum shrinkage and temperature reinforcement ratio is set to $\rho = 0.0018$ in each direction for all footings per Basis of Design Rev 3.
