@@ -119,6 +119,7 @@ jobs:
         task: ${{ fromJSON(needs.plan.outputs.tasks) }}
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       SERVED_AS: ${{ needs.plan.outputs.served_as }}
       # the judge goes through the same paced proxy (eval/run.py asks it for <served_as>-judge)

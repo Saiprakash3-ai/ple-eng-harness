@@ -7,7 +7,10 @@ submitted harness. It forwards OpenAI Chat Completions requests to AI Studio's O
 - on a per-day 429, logs DAILY_QUOTA and returns 429 so the harness's own retries take over;
 - serves `<model>-judge` (what eval/run.py asks a proxied judge for) with JUDGE_AISTUDIO_MODEL, else the same model.
 
-env: GEMINI_API_KEY, MODEL_PROXY_KEY, SERVED_AS, AISTUDIO_MODEL, RPM (default 5), PORT (default 4000)
+Several keys (separate projects, so separate free quotas): GEMINI_API_KEY plus optional GEMINI_API_KEY_2..5;
+on a per-day 429 the proxy moves that model to the next key, and only waits once every key is spent.
+
+env: GEMINI_API_KEY[_2.._5], MODEL_PROXY_KEY, SERVED_AS, AISTUDIO_MODEL, RPM (default 5), PORT (default 4000)
 """
 import asyncio
 import json
@@ -19,7 +22,20 @@ import time
 from aiohttp import ClientSession, ClientTimeout, web
 
 UPSTREAM = os.environ.get("UPSTREAM_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
-KEY = os.environ["GEMINI_API_KEY"]
+KEYS = [os.environ["GEMINI_API_KEY"]] + [
+    k for k in (os.environ.get(f"GEMINI_API_KEY_{i}", "").strip() for i in range(2, 6)) if k]
+# (key index, upstream model) -> monotonic time its daily quota ran out
+_spent: dict = {}
+SPENT_FOR = float(os.environ.get("KEY_SPENT_SEC", "3600"))
+
+
+def pick_key(model: str) -> int:
+  now = time.monotonic()
+  for i in range(len(KEYS)):
+    t = _spent.get((i, model))
+    if t is None or now - t > SPENT_FOR:
+      return i
+  return min(range(len(KEYS)), key=lambda i: _spent[(i, model)])
 PROXY_KEY = os.environ.get("MODEL_PROXY_KEY", "")
 SERVED_AS = os.environ["SERVED_AS"]
 TARGET = os.environ.get("AISTUDIO_MODEL", SERVED_AS)
@@ -64,12 +80,13 @@ async def chat(request: web.Request) -> web.StreamResponse:
   body["model"] = JUDGE_TARGET if asked.endswith("-judge") else TARGET
   stream = bool(body.get("stream"))
   data = json.dumps(body).encode()
-  headers = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
   start = time.monotonic()
   session: ClientSession = request.app["session"]
   while True:
     await pace()
     stats["requests"] += 1
+    ki = pick_key(body["model"])
+    headers = {"Authorization": f"Bearer {KEYS[ki]}", "Content-Type": "application/json"}
     resp = await session.post(UPSTREAM, data=data, headers=headers)
     if resp.status == 429:
       text = await resp.text()
@@ -79,8 +96,12 @@ async def chat(request: web.Request) -> web.StreamResponse:
         # daily quota: hold the request and retry, so the harness waits instead of failing; the harness's own
         # retries extend this across several held requests
         stats["daily"] += 1
+        log("DAILY_QUOTA", asked, f"key{ki + 1}", quota)
+        _spent[(ki, body["model"])] = time.monotonic()
+        if any(time.monotonic() - _spent.get((i, body["model"]), -1e9) > SPENT_FOR for i in range(len(KEYS))):
+          log(f"key{ki + 1} spent for {body['model']}; switching key")
+          continue
         delay = DAILY_RETRY_SEC
-        log("DAILY_QUOTA", asked, quota)
       else:
         stats["rate_limited"] += 1
         delay = retry_delay(text)
@@ -147,5 +168,5 @@ if __name__ == "__main__":
     import subprocess
     subprocess.Popen(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "free_disk.sh")],
                      stdout=open("free_disk.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
-  log(f"serving {SERVED_AS} -> {TARGET}, judge -> {JUDGE_TARGET}, one request per {INTERVAL:.1f}s")
+  log(f"serving {SERVED_AS} -> {TARGET}, judge -> {JUDGE_TARGET}, one request per {INTERVAL:.1f}s, {len(KEYS)} key(s)")
   web.run_app(app, host="0.0.0.0", port=int(os.environ.get("PORT", "4000")), print=None)
