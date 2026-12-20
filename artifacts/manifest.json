@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-20T05:19:42Z",
+  "created": "2026-12-20T16:53:36Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/gemini-3.8-flash",
@@ -19,7 +19,7 @@
       "submission.yaml": "100644 9bda34e44c1c0a2f775700a42a4e75ea19788c5f",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "8b57cf68d0a12843317bd9902f97fec20609b3e9",
+    "commit": "4ba467d65e7126b356e6d375fa57784828291beb",
     "dirty": false
   },
   "tasks": {
@@ -531,18 +531,6 @@
       "deleted": [],
       "skipped": []
     },
-    "fire-solve-convergence": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-fire-solve-convergence",
-      "trial": "fire-solve-convergence__xJUY2X8",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "c7e4fcb4ef2b514221b23b2649f456e58093d31091e8e7264fdd406756ac05f3",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
     "fire-test-validation-memo": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-fire-test-validation-memo",
@@ -718,12 +706,12 @@
       "skipped": []
     },
     "solar-witness-test-package": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-solar-witness-test-package",
       "trial": "solar-witness-test-package__wiVpDfh",
       "ended": "ok",
       "reward": 0.731343,
       "tree": "c7e4fcb4ef2b514221b23b2649f456e58093d31091e8e7264fdd406756ac05f3",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/tools/.apps_data/mysql/database_dump.sql": "3e8a7c3735030ebd419484d07f5a2f205914f53a",
         "app/tools/.apps_data/nextcloud_browser/database_dump.sql": "e8295ce8088a26f580baa5af68c7e78c5127a34b",
@@ -945,6 +933,18 @@
         "filesystem/Commissioning/Municipal/Municipal_Witness_Test_Package.docx": "7f036fd495c6ae47d116d4ad7ffb69a4903129a0"
       },
       "final_message": "22e52d88cc58b5db346af0b765accb65accada84",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-solve-convergence": {
+      "run": "run-fire-solve-convergence",
+      "trial": "fire-solve-convergence__AUzHjbW",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "c7e4fcb4ef2b514221b23b2649f456e58093d31091e8e7264fdd406756ac05f3",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     }
