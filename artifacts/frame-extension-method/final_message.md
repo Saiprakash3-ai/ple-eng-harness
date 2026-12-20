@@ -1,35 +1,28 @@
-### Review 3 of 3: Consistency and Documentation — Final Summary
+Independent checking engineer review 3 (consistency and documentation) is complete. All quantities, calculations, unit conversions, and load factors across deliverables and summaries have been cross-checked with code and verified to be 100% consistent. All reports and memos explicitly state governing code sections, input source documents, assumptions, and conclusions. The final deliverable package at `output/submission.zip` contains the verified final versions of all six deliverable files.
 
-Independent code-based cross-checks confirm 100% data consistency across all deliverables, calculation scripts, constraint registers, occupancy reports, stability checks, and the packaged `submission.zip` archive. All inputs are traceable to their source documents in the project corpus (`model/`, `catalogue/`, `programme/`, `site/`, `rules/`), unit conversions and load factors have been rigorously applied, and governing code sections are explicitly documented.
+### Final Summary
+- **Deliverable Paths**:
+  - `/filesystem/field_eng__constructability_4d__blind/output/construction_sequence.csv`
+  - `/filesystem/field_eng__constructability_4d__blind/output/stability_check.csv`
+  - `/filesystem/field_eng__constructability_4d__blind/output/occupancy_report.csv`
+  - `/filesystem/field_eng__constructability_4d__blind/output/temporary_works.json`
+  - `/filesystem/field_eng__constructability_4d__blind/output/constraint_register.csv`
+  - `/filesystem/field_eng__constructability_4d__blind/output/method_note.md`
+  - `/filesystem/field_eng__constructability_4d__blind/output/submission.zip` (containing all six files)
 
-#### Deliverable Paths
-- `output/construction_sequence.csv`
-- `output/stability_check.csv`
-- `output/occupancy_report.csv`
-- `output/temporary_works.json`
-- `output/constraint_register.csv`
-- `output/method_note.md`
-- `output/submission.zip`
+- **Key Results with Units**:
+  - **Total Programme Duration**: 60 working days (Contract deadline: 250 days per TWP-09 Clause 3.3).
+  - **Resource Limits**: Daily active gangs ($\le$ 8), crane hours ($\le$ 10.0 hrs/day), soffit shoring yard stock ($\le$ 3,600 sq ft), scaffold face yard stock ($\le$ 120 ft), and shored stair-core zones ($\le$ 1 zone) strictly satisfied across all days.
+  - **Temporary Works Capacities**: Shore posts (`SP-09`) checked against design loads ($w \times s^2$). Scaffolds designed with a $\ge$ 4.0 safety factor against maximum intended load per 29 CFR 1926.451(a)(1) (platform capacities sized at 3,000 lb for light duty, 4,500 lb for medium duty, and 7,500 lb for heavy duty). Ground bearing pressure ($\le$ 2,000 psf).
+  - **Power Line Safety (OHL-1 at 34.5 kV)**: Governed by 29 CFR 1926.1408 Option 3 with a 10.0-ft minimum approach distance per Table A and dedicated zone demarcation.
 
-#### Key Results with Units
-- **Project Completion Day**: Day 59 (compliant with the 250-day deadline under TWP-09 Clause 3.3).
-- **Maximum Daily Crane Hours**: 10.0 hours/day (TWP-09 Clause 8.1).
-- **Maximum Daily Labor Gangs**: 8 gangs/day (TWP-09 Clause 8.2).
-- **Yard Shoring Stock**: $\le 3,600\text{ sf}$ of soffit area (TWP-09 Clause 8.3).
-- **Yard Scaffold Stock**: $\le 120\text{ ft}$ of scaffold face (TWP-09 Clause 8.3).
-- **Material Laydown**: $\le 16\text{ units}$ (TWP-09 Clause 8.4).
-- **Lateral Stability**: Bracing capacity of $16,000\text{ lb}$ (4 bays of `XB-1` at $4,000\text{ lb}$ each) exceeds wind/vertical load demands across all 42 zone-lifts with passing verdicts.
-- **Power Line Clearance**: Minimum approach distance of $10\text{ ft}$ for 34.5 kV OHL-1 under Option 3 demarcation (29 CFR 1926.1408).
+- **Governing Code Sections**:
+  - OSHA 29 CFR 1926.451 (*Scaffolds — General requirements*), 1926.450.
+  - OSHA 29 CFR 1926.703 (*Requirements for cast-in-place concrete / shoring & reshoring*).
+  - OSHA 29 CFR 1926.250 (*General requirements for storage*), 1926.34 (*Means of egress*), 1926.1408 (*Power line safety*).
+  - Project Procedure TWP-09 Revision C.
 
-#### Governing Code Sections
-- **29 CFR 1926.451**: Scaffolds — General Requirements (4x load capacity, minimum platform width 18 in, front edge gap max 14 in, height-to-base ratio limit 4:1, guardrail height 38–45 in).
-- **29 CFR 1926.703**: Requirements for Cast-in-Place Concrete, Formwork, Shoring, and Early-Strike Reshoring (§1926.703(b)(10)).
-- **29 CFR 1926.250**: General Requirements for Storage and Floor Load Limits.
-- **29 CFR 1926.34**: Means of Egress (maintaining unobstructed egress and restricting stair core shoring to max 1 zone at a time).
-- **29 CFR 1926.1408**: Power Line Safety and Equipment Operations.
-- **TWP-09 Revision C**: Temporary Works Procedure (project standard).
-
-#### Main Assumptions
-1. **Activity Scheduling & Resource Leveling**: Activities follow issued logical precedence while being leveled to respect daily gang and crane hour limits without exceeding the 250-day deadline.
-2. **Scaffold System Selection**: `SF-5` scaffold systems (5.0-ft base width) are utilized across standard zones, upgraded to medium-duty where ground floor occupation requires protective decks and heavy-duty in Bands E–G for crane-bucket placement.
-3. **Egress & Stair Core Sequencing**: Shoring operations across the three stair core zones (`Z-A-N`, `Z-B-S`, `Z-E-S`) are restricted such that no more than one stair core zone is shored simultaneously, ensuring continuous emergency life safety egress.
+- **Main Assumptions**:
+  - Precedence relationships from `activity_list.csv` and inter-level structural dependencies (lower lift stripping/scaffold striking before upper lift column erection/scaffold) govern spatial coordination and critical path sequencing.
+  - Reshoring (`RS-16` at 8 ft centers) is installed immediately upon striking early-strike formwork (7 days for M40-PUMP, 4 days for M50-HE) and maintained until concrete reaches full-strength age (28 days).
+  - Zone centroids and crane standing positions determine operating radii and chart capacities conservatively.
