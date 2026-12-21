@@ -1,0 +1,17 @@
+- **Deliverable Path**: `/filesystem/ALN-108_PreApplication_Response.docx` (Word document filed in the DER Program Office correspondence folder; OpenProject Work Package #44 updated, commented, and closed).
+- **Key Results with Units**:
+  - Published available capacity (HCM-2024-Q2, published 05/15/2024): **3.0 MW-AC** (Feeder ALN-108, Elderpine Substation, 13.2 kV, pure-generation category).
+  - Subsequent queue additions (as of 07/14/2025): Grantwyck Solar LLC (`PXA-2024-0231`) = **1.2 MW-AC**; Cindermere Renewables LLC (`PXA-2025-0044`) = **1.0 MW-AC** (Total intervening queue = **2.2 MW-AC**).
+  - True net available capacity as of 07/14/2025: **0.8 MW-AC (800 kW-AC)**.
+  - Requested capacity: **3.0 MW-AC** (Elderpine Solar I by Northline Renewables LLC).
+  - Determination: Cannot confirm 3.0 MW available capacity; requested capacity exceeds available headroom by 2.2 MW-AC, resulting in fast-track screening failure under Screen A (aggregate DER penetration).
+  - Pathways offered: (1) Project downsizing to 800 kW-AC; (2) Alternative feeder investigation within Elderpine substation area (e.g., Feeder ALN-097 at 6.1 MW or Feeder ALN-103 at 5.5 MW); (3) Formal application and Medium-Scale System Impact Study.
+- **Governing Code Sections**:
+  - IEEE 1547-2018 (Interconnection and Interoperability of Distributed Energy Resources).
+  - Alleniom DER Interconnection Standard DIS-01 Rev 4 (§3 DER classification, §3.1 aggregate nameplate, Table 3-1 medium-scale review path).
+  - Supplemental Review Procedure SRP-3 Rev 3 (§3 Screen A aggregate penetration, §3.1-3.5 data sources).
+  - APUC Interconnection Tariff (§12 queue management, pre-application requests, studies).
+  - Internal Directive DIR-2025-0627 and Regulatory Affairs Tasking Memo (07/01/2025) governing commercial DER backlog review.
+- **Main Assumptions**:
+  - Earlier active queue entries on Feeder ALN-108 (Ravenford Data Services at 1.1 MW, ISA executed; Fenwyn Industries at 690 kW, construction) were fully accounted for in the baseline April 2024 planning study underlying the published 3.0 MW figure.
+  - Pre-application dialogue and impact study scoping will be scheduled jointly between Distribution Planning and Interconnection Studies upon developer response.

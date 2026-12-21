@@ -1,8 +1,8 @@
-### Review 3 of 3: Consistency and Documentation — Final Summary
+### Independent Checking Engineer Review 3 of 3: Consistency & Documentation — Final Submission Summary
 
-All independent reviews (specification compliance, engineering depth, and consistency/documentation) have been completed with rigorous code checks, cross-deliverable validations, and complete verification from scratch.
+All deliverables have undergone rigorous cross-file consistency checks, recalculation from raw project source data, unit verification, and documentation review. The final submission package is verified, complete, and fully compliant.
 
-#### Deliverable Paths (`output/`)
+#### Deliverable Paths
 - `/filesystem/field_eng__constructability_4d__blind/output/construction_sequence.csv`
 - `/filesystem/field_eng__constructability_4d__blind/output/stability_check.csv`
 - `/filesystem/field_eng__constructability_4d__blind/output/occupancy_report.csv`
@@ -11,21 +11,24 @@ All independent reviews (specification compliance, engineering depth, and consis
 - `/filesystem/field_eng__constructability_4d__blind/output/method_note.md`
 - `/filesystem/field_eng__constructability_4d__blind/output/submission.zip`
 
-#### Key Results with Units
-- **Programme Duration:** Completed by day **132** (within the 250-day maximum limit).
-- **Shoring & Falsework:** `SP-16` adjustable steel posts at **3.5 ft** spacing supporting design loads up to ~4,960 lb/post (below the 6,000 lb rating). Reshoring via `RS-16` posts at **8.0 ft** centers maintained until 28-day full strength.
-- **Scaffolding:** `SF-5` scaffold systems (5.0 ft base width) designed for heavy, medium, and light duty classes, meeting the **4×** maximum intended load capacity factor, with guardrails (38–45 in height) and mud sills under 2,000 psf bearing pressure.
-- **Stability:** Lateral wind demand (12 psf) and notional lateral load (2% of vertical load) resisted by `XB-1` temporary cross-bracing (`capacity_lb >= demand_lb` verified for all 42 zone-lifts).
-- **Crane Operations:** Operating radii ranging from **38.5 ft to 82.3 ft** from optimal standing positions (`CP-W`, `CP-C`, `CP-E`), with rated capacities exceeding the maximum pick of **8,746 lb**, operating under Option 3 clearance for the 34.5 kV overhead power line (`OHL-1`).
+#### Key Results & Metrics
+- **Programme Completion:** **Day 79** (Contract Limit: 250 days; TWP-09 Clause 3.3).
+- **Resource Utilization Peaks (Site-Wide Limits):**
+  - Active gangs/crews: **8** (Limit: 8; TWP-09 Clause 8.2).
+  - Crane hours per shift: **9.88 hours** (Limit: 10.0 hours; TWP-09 Clause 8.1).
+  - Yard soffit shoring area: **3,490.7 sq ft** (Limit: 3,600 sq ft; TWP-09 Clause 8.3).
+  - Yard scaffold face length: **119.8 ft** (Limit: 120 ft; TWP-09 Clause 8.3).
+- **Shoring & Reshoring Design:** `SP-16` adjustable shores at **3.5 ft grid spacing** yielding design loads of 4,564 lb to 4,870 lb per post (well within 6,000 lb rated capacity). Reshoring via `RS-16` at 8 ft centers retained until 28-day full strength.
+- **Crane Operations & Safety:** Optimal crane standing position assignment (`CP-W`, `CP-C`, `CP-E`) providing radial distances of 38.5 ft to 82.3 ft and rated capacities of 14,897 lb to 38,000 lb, safely exceeding all heaviest picks. Option 3 power line safety implemented for the 34.5 kV overhead line (`OHL-1`).
 
-#### Governing Code Sections & Standards
-- **TWP-09 Revision C** (Temporary Works Procedure, superseding Revision B)
-- **29 CFR 1926.451** (Scaffolds — General Requirements)
-- **29 CFR 1926.703** (Requirements for Cast-in-Place Concrete, Formwork, and Reshoring)
-- **29 CFR 1926.250** (General Requirements for Storage)
-- **29 CFR 1926.34** (Means of Egress)
-- **29 CFR 1926.1408** (Power Line Safety)
+#### Governing Code Sections
+- **TWP-09 Revision C** — Temporary Works Procedure.
+- **29 CFR 1926.451** — Scaffolds, General Requirements (Subpart L).
+- **29 CFR 1926.703** — Cast-in-Place Concrete, Formwork, Shoring, and Reshoring (Subpart Q).
+- **29 CFR 1926.250 & 1926.34** — General Requirements for Storage and Means of Egress (Subpart G).
+- **29 CFR 1926.1408** — Power Line Safety up to 350 kV (Subpart CC).
 
 #### Main Assumptions
-- Activities without explicit cross-zone precedence were scheduled using topological ordering combined with resource leveling across crane hours (max 10 hrs/day), crew cap (max 8 gangs), yard stock limits (3600 sf soffit, 120 ft scaffold face), laydown units (max 16 units), and egress core shoring limits (max 1 stair core shored at any time).
-- Building geometry and design schedules are derived from the LivingBIM Dataset (DOI 10.5281/zenodo.17934615) under CC BY 4.0.
+1. The construction schedule respects all logical precedence relationships, concrete curing and early-strike age requirements (7 days for M40-PUMP, 4 days for M50-HE), and single-lift zone progression constraints.
+2. Crane positioning is optimized across available standing locations (`CP-W`, `CP-C`, `CP-E`) to maximize lift capacity headroom and satisfy all site geometry and setback constraints.
+3. Continued ground floor occupancy in zones A–C requires protective decking and medium-duty scaffolds, accounted for in structural design loads.
