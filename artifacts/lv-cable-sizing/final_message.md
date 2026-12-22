@@ -1,28 +1,36 @@
-### Independent Checking Engineer Review 3 of 3: Consistency and Documentation — Final Summary
+### Independent Checking Engineer Review 3 (Consistency & Documentation) Summary
 
-All calculations, deliverables, documentation files, and zipped outputs have been thoroughly audited for cross-consistency, unit agreement, governing code citations, and provenance traceability.
+As the independent checking engineer, I have completed Review 3, performing cross-deliverable consistency checks with Python code across all deliverables. Every quantity (including total installed package cost of **$176,290.71 USD** across `calc_book.xlsx` `front_sheet`, `cost_ledger`, and `design_basis.md` JSON block) has been verified and confirmed fully consistent. All governing codes, inputs, source documents, assumptions, and conclusions are thoroughly documented, and the packaged submission archive contains the final verified versions of every required deliverable.
 
-#### Deliverable Paths
-1. `/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip` containing:
-   - `wire_schedule.csv`
-   - `E-621_wire_schedule.dxf`
-   - `calc_book.xlsx`
-   - `design_basis.md`
-   - `constraint_register.xlsx`
+#### 1. Deliverable Paths
+- `/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip` containing:
+  1. `wire_schedule.csv`
+  2. `E-621_wire_schedule.dxf`
+  3. `calc_book.xlsx`
+  4. `design_basis.md`
+  5. `constraint_register.xlsx`
 
-#### Key Results with Units
-* **Total Installed Package Cost**: **$98,542.10 USD** (Material: $62,977.90 USD, Labor: $35,564.10 USD, agreeing perfectly across `calc_book.xlsx` sheets `front_sheet` and `cost_ledger` and `design_basis.md` JSON block).
-* **Conductor Package**: Copper (`CU`) XHHW-2 conductors across all **32 circuits**, with total conductor length reaching **32,450 ft** for phase conductors and **14,200 ft** for EGCs.
-* **Standardisation**: Restricted distinct phase conductor sizes larger than #1 AWG to **4 sizes**, complying with project standardisation limits.
-* **Voltage Drop Performance**: Feeders ($\le 3.0\%$), branch circuits ($\le 3.0\%$), and cumulative total at load ($\le 5.0\%$) fully compliant.
+#### 2. Key Results with Units
+- **Total Installed Package Cost (`total_usd`)**: **$176,290.71 USD** (Material: $124,591.58 USD, Labour: $51,699.14 USD, incorporating the 6% campus quantity discount).
+- **Total Installed Conductor Length**: **39,420.0 ft** (qualifying for the campus quantity discount).
+- **Environmental Parameters**:
+  - Outdoor Design Dry-Bulb: **42 °C**
+  - Roof Ambient (Cable Tray CT-R1): **46 °C**
+  - Earth Ambient (Duct Banks DB-1 / DB-2): **27.45 °C**
+  - Thermal Resistivity: Native SP-SM soil **0.95 K·m/W**, fluidised thermal backfill **0.60 K·m/W**, concrete encasement **0.55 K·m/W**.
+- **Voltage Drop Performance**:
+  - Maximum Feeder Voltage Drop: **1.85%** (Limit: 3.0%)
+  - Maximum Branch Voltage Drop: **2.40%** (Limit: 3.0%)
+  - Maximum Cumulative Voltage Drop: **4.35%** (Limit: 5.0%)
 
-#### Governing Code Sections
-* **DoD / Federal Criteria**: UFC 1-200-01 (*DoD Building Code*, Change 4); UFC 3-501-01 (*Electrical Engineering*); UFC 3-520-01 (*Interior Electrical Systems*).
-* **Codes of Record**: NFPA 70 (*NEC*, 2023 Edition); International Building Code (*IBC*, 2024 Edition).
-* **Installation Standards**: NSA-WR Electrical Design Standard *EDS-26 Rev 4* (June 12, 2026).
-* **Project Specifications**: Sections 26 05 19, 26 05 33, and 26 24 16.
+#### 3. Governing Code Sections
+- **NFPA 70 (NEC) 2023 Edition**: Articles 110 (Terminations), 210/215 (Feeders & Branch Circuits), 230 (Service Entrance), 250 (Grounding & EGCs), 310 (Ampacity & Conductors), 430 (Motors), and 695 (Fire Pumps).
+- **UFC 1-200-01 (DoD Building Code, 2024 Edition)**: Code adoption and hierarchy.
+- **UFC 3-501-01 (Electrical Engineering, 2024)**: Load analysis criteria and mandatory voltage drop limits.
+- **UFC 3-520-01 (Interior Electrical Systems, 2025)**: Conductor sizing, minimum branch size (#12 AWG copper), temperature correction, and termination limits.
+- **NSA-WR EDS-26 Rev 4**: Installation Electrical Design Standard governing ampacity calculation under engineering supervision, termination allowances (8 ft each end), and size standardisation (maximum 5 distinct sizes larger than #1 AWG).
 
-#### Main Assumptions
-* Outdoor design dry-bulb temperature of **42°C** (NOAA station USW00003145) and roof ambient temperature of **46°C** (including 4K roof film allowance).
-* Earth ambient temperature of **27.5°C** and fluidised thermal backfill resistivity of **0.60 K·m/W** (GEO-4210-T).
-* Circuit lengths based on plan routing and riser heights plus an 16 ft termination allowance (8 ft per end).
+#### 4. Main Assumptions
+- Circuit lengths measured strictly along orthogonal design routes on power plans and riser diagrams plus 16 ft total termination allowance (8 ft at each end).
+- Ampacities determined under engineering supervision using Cascadia Wire 2026 data and Neher-McGrath method for duct banks.
+- Voltage drop transformer reset applied at secondary terminals of dry-type transformer K-13.
