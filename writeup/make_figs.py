@@ -40,11 +40,11 @@ for r in rows:
     if r["tin"]==0: continue
     c=GREEN if r["reward"]>0 else (BLUE if r["ended"]=="ok" else GREY)
     ax.scatter(r["tin"]/1e6,r["reward"],s=60+r["steps"]*2,color=c,edgecolor=INK,lw=.6,zorder=3)
-LAB={"shoring-design-verification":(8,-12),"solar-witness-test-package":(8,4),"pre-application-capacity-response":(8,4),"fill-compaction-acceptance":(8,-12),"lv-cable-sizing":(-30,10),"data-center-site-model":(-40,-17)}
+LAB={"solar-witness-test-package":(8,4),"fill-compaction-acceptance":(10,-3),"les-mesh-resolution":(8,4),"footing-settlement-verification":(8,4)}
 hi=[r for r in rows if r["reward"]>=0.99]
 for r in rows:
     if r["task"] in LAB: ax.annotate(r["task"],(r["tin"]/1e6,r["reward"]),xytext=LAB[r["task"]],textcoords="offset points",fontsize=8,color=INK)
-ax.annotate("3 tasks at 1.0 (fire-solve-convergence,\nfire-test-validation-memo, landscape-sheet-revision)",(max(r["tin"] for r in hi)/1e6,1.0),xytext=(30,-62),textcoords="offset points",fontsize=8,color=INK)
+ax.text(4.55,0.84,f"{len(hi)} tasks at 1.0 (top left):\n"+"\n".join(sorted(r["task"] for r in hi)),va="top",fontsize=8,color=INK)
 from matplotlib.lines import Line2D
 ax.legend(handles=[Line2D([],[],marker="o",ls="",color=c,mec=INK,label=l) for c,l in [(GREEN,"finished, scored > 0"),(BLUE,"finished, scored 0")]],frameon=False,loc="upper right")
 ax.set_xlabel("Input tokens per task (millions; median 90% served from cache; bubble size = agent steps)");ax.set_ylabel("Task score (0–1)")

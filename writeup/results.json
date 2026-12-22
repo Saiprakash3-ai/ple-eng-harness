@@ -1,0 +1,292 @@
+[
+ {
+  "task": "data-hall-mep-routing",
+  "ended": "ok",
+  "reward": 0.0,
+  "tin": 4081293,
+  "tout": 51156,
+  "cached": 3568648,
+  "steps": 83,
+  "reviews": 0
+ },
+ {
+  "task": "data-hall-mep-routing-offset",
+  "ended": "ok",
+  "reward": 0.0,
+  "tin": 1894324,
+  "tout": 33497,
+  "cached": 1671296,
+  "steps": 59,
+  "reviews": 0
+ },
+ {
+  "task": "fire-test-validation-memo",
+  "ended": "ok",
+  "reward": 1.0,
+  "tin": 1930193,
+  "tout": 24506,
+  "cached": 1216505,
+  "steps": 30,
+  "reviews": 0
+ },
+ {
+  "task": "foundation-strategy",
+  "ended": "ok",
+  "reward": 0.1375,
+  "tin": 6997607,
+  "tout": 50904,
+  "cached": 6032339,
+  "steps": 99,
+  "reviews": 0
+ },
+ {
+  "task": "data-center-site-model",
+  "ended": "ok",
+  "reward": 0.0,
+  "tin": 1937173,
+  "tout": 28938,
+  "cached": 1779741,
+  "steps": 53,
+  "reviews": 0
+ },
+ {
+  "task": "engineers-estimate-check",
+  "ended": "ok",
+  "reward": 0.086957,
+  "tin": 3813605,
+  "tout": 17825,
+  "cached": 3614249,
+  "steps": 59,
+  "reviews": 0
+ },
+ {
+  "task": "eor-review-corrections",
+  "ended": "ok",
+  "reward": 0.115686,
+  "tin": 3902122,
+  "tout": 25103,
+  "cached": 3696108,
+  "steps": 62,
+  "reviews": 0
+ },
+ {
+  "task": "footing-settlement-verification",
+  "ended": "ok",
+  "reward": 0.274194,
+  "tin": 2039925,
+  "tout": 21541,
+  "cached": 1853664,
+  "steps": 38,
+  "reviews": 0
+ },
+ {
+  "task": "landscape-sheet-revision",
+  "ended": "ok",
+  "reward": 1.0,
+  "tin": 1271472,
+  "tout": 18801,
+  "cached": 1158803,
+  "steps": 25,
+  "reviews": 0
+ },
+ {
+  "task": "solar-supplemental-review",
+  "ended": "ok",
+  "reward": 0.0,
+  "tin": 1758436,
+  "tout": 16521,
+  "cached": 1545337,
+  "steps": 50,
+  "reviews": 0
+ },
+ {
+  "task": "solar-witness-test-package",
+  "ended": "ok",
+  "reward": 0.731343,
+  "tin": 2825221,
+  "tout": 24951,
+  "cached": 2577911,
+  "steps": 46,
+  "reviews": 0
+ },
+ {
+  "task": "cooling-water-flush-plan",
+  "ended": "ok",
+  "reward": 0.088889,
+  "tin": 4557134,
+  "tout": 34751,
+  "cached": 2919188,
+  "steps": 64,
+  "reviews": 0
+ },
+ {
+  "task": "data-hall-device-takeoff",
+  "ended": "ok",
+  "reward": 0.156522,
+  "tin": 5354719,
+  "tout": 25802,
+  "cached": 4940242,
+  "steps": 96,
+  "reviews": 0
+ },
+ {
+  "task": "division-26-specifications",
+  "ended": "ok",
+  "reward": 0.086545,
+  "tin": 4659308,
+  "tout": 28064,
+  "cached": 4149983,
+  "steps": 52,
+  "reviews": 0
+ },
+ {
+  "task": "fire-solve-convergence",
+  "ended": "ok",
+  "reward": 1.0,
+  "tin": 1347866,
+  "tout": 21432,
+  "cached": 1176561,
+  "steps": 36,
+  "reviews": 0
+ },
+ {
+  "task": "heat-rejection-life-cycle-cost",
+  "ended": "ok",
+  "reward": 0.15,
+  "tin": 3977414,
+  "tout": 31855,
+  "cached": 3641772,
+  "steps": 55,
+  "reviews": 0
+ },
+ {
+  "task": "les-mesh-resolution",
+  "ended": "ok",
+  "reward": 0.341463,
+  "tin": 1640422,
+  "tout": 18847,
+  "cached": 1479824,
+  "steps": 42,
+  "reviews": 0
+ },
+ {
+  "task": "mv-conveyance-study",
+  "ended": "ok",
+  "reward": 0.10213,
+  "tin": 4466669,
+  "tout": 42283,
+  "cached": 3883780,
+  "steps": 62,
+  "reviews": 0
+ },
+ {
+  "task": "emergency-spillway-check",
+  "ended": "ok",
+  "reward": 1.0,
+  "tin": 1950166,
+  "tout": 25347,
+  "cached": 1782935,
+  "steps": 37,
+  "reviews": 0
+ },
+ {
+  "task": "fill-compaction-acceptance",
+  "ended": "ok",
+  "reward": 0.805556,
+  "tin": 1562761,
+  "tout": 19475,
+  "cached": 1242437,
+  "steps": 32,
+  "reviews": 0
+ },
+ {
+  "task": "frame-extension-method",
+  "ended": "ok",
+  "reward": 0.2344,
+  "tin": 4086562,
+  "tout": 48653,
+  "cached": 3407730,
+  "steps": 69,
+  "reviews": 0
+ },
+ {
+  "task": "pre-application-capacity-response",
+  "ended": "ok",
+  "reward": 1.0,
+  "tin": 1962436,
+  "tout": 21536,
+  "cached": 1813192,
+  "steps": 45,
+  "reviews": 0
+ },
+ {
+  "task": "roof-deck-design",
+  "ended": "ok",
+  "reward": 0.109524,
+  "tin": 3877429,
+  "tout": 37525,
+  "cached": 3500413,
+  "steps": 73,
+  "reviews": 0
+ },
+ {
+  "task": "shoring-design-verification",
+  "ended": "ok",
+  "reward": 1.0,
+  "tin": 1388149,
+  "tout": 31639,
+  "cached": 1252174,
+  "steps": 29,
+  "reviews": 0
+ },
+ {
+  "task": "backfeed-energization-reply",
+  "ended": "ok",
+  "reward": 0.131148,
+  "tin": 1738045,
+  "tout": 16760,
+  "cached": 1586943,
+  "steps": 34,
+  "reviews": 0
+ },
+ {
+  "task": "permission-to-operate-memo",
+  "ended": "ok",
+  "reward": 0.068182,
+  "tin": 1469760,
+  "tout": 15832,
+  "cached": 1267987,
+  "steps": 36,
+  "reviews": 0
+ },
+ {
+  "task": "seismic-diaphragm-shear",
+  "ended": "ok",
+  "reward": 0.157983,
+  "tin": 4849436,
+  "tout": 35183,
+  "cached": 4452000,
+  "steps": 62,
+  "reviews": 0
+ },
+ {
+  "task": "wind-diaphragm-shear",
+  "ended": "ok",
+  "reward": 0.047619,
+  "tin": 4655245,
+  "tout": 45792,
+  "cached": 3887815,
+  "steps": 74,
+  "reviews": 0
+ },
+ {
+  "task": "lv-cable-sizing",
+  "ended": "ok",
+  "reward": 0.052468,
+  "tin": 5333060,
+  "tout": 63112,
+  "cached": 4319820,
+  "steps": 62,
+  "reviews": 0
+ }
+]
