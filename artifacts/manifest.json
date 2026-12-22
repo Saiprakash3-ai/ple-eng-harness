@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T17:03:20Z",
+  "created": "2026-12-22T04:55:42Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/gemini-3.8-flash",
@@ -19,7 +19,7 @@
       "submission.yaml": "100644 9bda34e44c1c0a2f775700a42a4e75ea19788c5f",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "b36fb16f4acea5600ebbc9dc71af7a9fb2441bb4",
+    "commit": "2cce655ef5ec4d010799acd1aabe22406c5fca46",
     "dirty": false
   },
   "tasks": {
@@ -944,12 +944,12 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-wind-diaphragm-shear",
       "trial": "wind-diaphragm-shear__YrmRFGu",
       "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.065079,
       "tree": "c7e4fcb4ef2b514221b23b2649f456e58093d31091e8e7264fdd406756ac05f3",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "c761a1fbe479c2e7e3af514599d24d5ea13760a9"
       },
