@@ -10,7 +10,7 @@ on:
         required: true
       budget_min:
         description: "Agent per-task maximum minutes; report actual budget"
-        default: '40'
+        default: '100'
         required: true
       max_parallel:
         description: "Parallel independent runners (1-4)"
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 env:
   PLE_REF: 40357c967e22240509792623c54ffd4a61e044d3
-  LOCAL_MODEL: qwen3:4b
+  LOCAL_MODEL: qwen3-vl:8b-instruct
   TASKS: ${{ inputs.tasks }}
   BUDGET: ${{ inputs.budget_min }}
   PARALLEL: ${{ inputs.max_parallel }}
@@ -94,9 +94,9 @@ jobs:
           import os,re,pathlib
           p=pathlib.Path('entry/submission.yaml');s=p.read_text()
           s=re.sub(r'^model_api:.*$', 'model_api: openai-compatible/'+os.environ['LOCAL_MODEL']+'\nmodel_base_url: https://llm.example.org/v1',s,flags=re.M)
-          s=re.sub(r'^  COMPACT_AT_TOKENS:.*$', '  COMPACT_AT_TOKENS: "10000"',s,flags=re.M)
+          s=re.sub(r'^  COMPACT_AT_TOKENS:.*$', '  COMPACT_AT_TOKENS: "8000"',s,flags=re.M)
           s=re.sub(r'^  TASK_TIME_CAP_MIN:.*$', '  TASK_TIME_CAP_MIN: "'+os.environ['BUDGET']+'"',s,flags=re.M)
-          s+='\n  MAX_OUTPUT_TOKENS: "3072"\n  REASONING_EFFORT: "low"\n';p.write_text(s)
+          s+='\n  MAX_OUTPUT_TOKENS: "2048"\n  REASONING_EFFORT: "low"\n';p.write_text(s)
           PY
       - name: Start an isolated local open-weight model and authenticated host gate
         run: |
@@ -121,6 +121,37 @@ jobs:
           for i in $(seq 1 25); do curl -fs -H "Authorization: Bearer $key" http://127.0.0.1:8090/v1/models >/dev/null && break; sleep 2; done
           curl -fs -H "Authorization: Bearer $key" http://127.0.0.1:8090/v1/models >/dev/null
           echo 'Local model and gate are available.'
+      - name: Verify local model tool streaming and vision on synthetic inputs
+        run: |
+          python3 - <<'PYCODE'
+          import urllib.request,json,os,struct,zlib,base64
+          model=os.environ['LOCAL_MODEL']
+          def invoke(body,stream=False):
+            req=urllib.request.Request('http://127.0.0.1:8090/v1/chat/completions',data=json.dumps({'model':model,**body,'stream':stream}).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+os.environ['MODEL_API_KEY']})
+            return urllib.request.urlopen(req,timeout=240)
+          calls=[]
+          try:
+            with invoke({'messages':[{'role':'user','content':'Call the lookup tool for the key test. Do not answer in plain text.'}],'tools':[{'type':'function','function':{'name':'lookup','description':'Retrieve a value by key','parameters':{'type':'object','properties':{'key':{'type':'string'}},'required':['key']}}}],'tool_choice':'auto','max_completion_tokens':256,'stream_options':{'include_usage':True}},True) as resp:
+              for line in resp:
+                if not line.startswith(b'data: '):continue
+                part=line[6:].strip()
+                if part==b'[DONE]':break
+                for choice in json.loads(part).get('choices',[]):calls.extend(choice.get('delta',{}).get('tool_calls',[]))
+            assert any(c.get('function',{}).get('name')=='lookup' for c in calls)
+          except Exception:
+            raise SystemExit('Synthetic streaming function-call check failed (no benchmark content involved)')
+          print('Synthetic streaming function-call check: PASS')
+          def chunk(t,b):return struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b)&0xffffffff)
+          w=h=64
+          img=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*w)*h))+chunk(b'IEND',b'')
+          try:
+            with invoke({'messages':[{'role':'user','content':[{'type':'text','text':'Name the dominant color in this image in one word.'},{'type':'image_url','image_url':{'url':'data:image/png;base64,'+base64.b64encode(img).decode()}}]}],'max_tokens':64}) as resp:
+              content=json.load(resp)['choices'][0]['message']['content']
+            assert 'red' in content.lower()
+          except Exception:
+            raise SystemExit('Synthetic vision check failed (no benchmark content involved)')
+          print('Synthetic vision check: PASS')
+          PYCODE
       - name: Run official evaluator without exporting or printing gated content
         working-directory: ple
         run: |
@@ -140,12 +171,12 @@ jobs:
           try:
            result=json.loads(source.read_text()); tb=result.get('tasks',[])
            assert len(tb)==1 and tb[0].get('id')==task
-           row=tb[0]; score=row.get('score');seconds=row.get('seconds'); measured=row.get('measured') is True
+           row=tb[0]; kind=row.get("kind"); out["kind"]=kind if kind in ("ok","harness","grader failed","no reward","task error","not started","no trial","harbor failed","evaluator","checks failed") else "other"; score=row.get('score');seconds=row.get('seconds'); measured=row.get('measured') is True
            if measured and isinstance(score,(int,float)) and math.isfinite(score) and 0<=score<=1:out.update({'measured':True,'score':score})
            if isinstance(seconds,(int,float)) and math.isfinite(seconds) and seconds>=0:out['seconds']=seconds
            if isinstance(row.get('tokens'),dict):out['tokens']={k:v for k,v in row['tokens'].items() if k in ('input','output','cache','cached','total','input_tokens','output_tokens','cached_tokens','total_tokens') and isinstance(v,(int,float))}
           except (OSError,ValueError,TypeError,AssertionError): pass
-          pathlib.Path('safe-report/result.json').write_text(json.dumps(out,indent=2));print('Task:',task,'measured:',out['measured'],'score:',out.get('score'))
+          pathlib.Path('safe-report/result.json').write_text(json.dumps(out,indent=2));print('Task:',task,'measured:',out['measured'],'score:',out.get('score'),'kind:',out.get('kind'),'seconds:',out.get('seconds'))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
