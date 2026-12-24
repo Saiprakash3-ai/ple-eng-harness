@@ -70,14 +70,41 @@ def retry_delay(body: str) -> float:
   return float(m.group(1)) + 1 if m else 30.0
 
 
+def sanitize(body: dict) -> None:
+  """Drop what only a Claude endpoint accepts, for a harness that believes it talks to Claude.
+
+  Claude needs explicit `cache_control` breakpoints and takes `reasoning_effort: max`; the Gemini
+  OpenAI-compatible endpoint rejects the first and knows no `max`, so text parts collapse back to strings
+  and the effort maps to Gemini's highest level.
+  """
+  for m in body.get("messages") or []:
+    m.pop("cache_control", None)
+    c = m.get("content")
+    if isinstance(c, list):
+      for part in c:
+        if isinstance(part, dict):
+          part.pop("cache_control", None)
+      if all(isinstance(p, dict) and p.get("type") == "text" for p in c):
+        m["content"] = "".join(p.get("text", "") for p in c)
+  for t in body.get("tools") or []:
+    if isinstance(t, dict):
+      t.pop("cache_control", None)
+  if body.get("reasoning_effort") in ("max", "xhigh"):
+    body["reasoning_effort"] = "high"
+  body.pop("thinking", None)
+
+
 async def chat(request: web.Request) -> web.StreamResponse:
   if PROXY_KEY and request.headers.get("Authorization", "") != f"Bearer {PROXY_KEY}":
     return web.json_response({"error": {"message": "bad proxy key"}}, status=401)
   body = await request.json()
   asked = str(body.get("model", ""))
   if asked.removesuffix("-judge") != SERVED_AS:
-    return web.json_response({"error": {"message": f"model {asked} not served"}}, status=404)
+    # a run planned before submission.yaml changed model may still start jobs on the new harness: answer any
+    # sponsored name the same way rather than fail them
+    log("serving", asked, "as", SERVED_AS)
   body["model"] = JUDGE_TARGET if asked.endswith("-judge") else TARGET
+  sanitize(body)
   stream = bool(body.get("stream"))
   data = json.dumps(body).encode()
   start = time.monotonic()
