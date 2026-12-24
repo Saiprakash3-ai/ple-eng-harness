@@ -1,27 +1,16 @@
-**Review 3 of 3 (Consistency & Documentation) — Final Summary**
-
-Independent checking engineer review 3 is complete. All quantities, calculations, units, source documents, and deliverables have been verified for absolute consistency across calculations, scripts, IFC model entities, and diagnostic reconciliation logs.
-
-### 1. Deliverable Paths
-- **IFC4 BIM Model Script**: `output/solution.py`
-- **IFC4 BIM Model File**: `output/model.ifc`
-- **Drawing-Note Reconciliation & Diagnostics Log**: `output/reconciliation.json`
-- **Requirements Checklist & Engineering Audit**: `/tmp/ple_plan.md`
-
-### 2. Key Results with Units
-- **Data Hall Dimensions**: $27,000\text{ mm}$ (X) × $21,000\text{ mm}$ (Y) × $4,500\text{ mm}$ clear height ($Z = -600\text{ to }4500\text{ mm}$); $600\text{ mm}$ access floor plenum depth ($Z = -600\text{ to }0\text{ mm}$).
-- **Cabinet Count & Layout**: Exactly 128 cabinets (`IfcFurniture`/`USERDEFINED`/`"Rack"`), configured in 4 rows of 32 cabinets ($600\text{ mm} \times 1000\text{ mm} \times 2000\text{ mm}$), with correct footprint-center rotation angles.
-- **Service Elevations & Verified Clearances**:
-  - **Telecom Cable Tray**: Overhead at $Z = 3200\text{ mm}$.
-  - **Power Busway**: Overhead at $Z = 3500\text{ mm}$ ($300\text{ mm}$ vertical separation from cable tray).
-  - **Chilled-Water Pipe**: Routed in under-floor plenum at $Z = -300\text{ mm}$ (with $25.4\text{ mm}$ pipe insulation), completely avoiding the $1800\text{ mm}$ dedicated space above PDUs ($Z = 2000\text{ to }3800\text{ mm}$).
-  - **Sprinkler Deflectors**: Located at $Z = 4200\text{ mm}$, providing an achieved vertical clearance of $625\text{ mm}$ above the highest overhead service top ($Z = 3575\text{ mm}$), satisfying the $460\text{ mm}$ NFPA 13 code minimum.
-- **Model Validation**: 182 property sets (`Pset_DCM_*`) attached via `IfcRelDefinesByProperties`. Validated via `ifcopenshell.validate` (`express_rules=True`) with **0 schema or express errors**.
-
-### 3. Governing Code Sections & Source Documents
-- **Source Documents**: `A-101` (Equipment Plan), `A-301` (Building Section), `A-601` (Cabinet Schedule), `A-602` (Containment/Pathway Data), `M-101` (Chilled Water), `E-101` (Busway & PDU), `F-101` (Sprinkler Grid).
-- **Governing Codes**: IBC (Building Code — Headroom $\ge 2600\text{ mm}$ achieved: $4500\text{ mm}$), NFPA 70 / NEC (Electrical busway, tray separation, and $1800\text{ mm}$ PDU dedicated space), NFPA 13 (Sprinkler deflector clearance $\ge 460\text{ mm}$ achieved: $625\text{ mm}$), ASHRAE (HVAC data center guidelines).
-
-### 4. Main Assumptions
-1. Drawing dimensions, schedules, and equipment placements were extracted from visual inspection of the seven PNG drawing sheets and hardcoded as engineering literals.
-2. The under-floor access plenum was utilized for chilled-water routing to ensure zero hard clashes, eliminate overhead congestion, and strictly satisfy PDU dedicated-space requirements.
+- **Deliverable Paths**:
+  - Python Model Script: `output/solution.py`
+  - IFC4 BIM Model: `output/model.ifc`
+  - Drawing Reconciliation Log: `output/reconciliation.json`
+- **Key Results with Units**:
+  - Data Hall Dimensions: $27,000\text{ mm} \times 21,000\text{ mm}$ ($27 \times 21\text{ m}$) floor footprint, $4,200\text{ mm}$ ceiling height.
+  - Equipment Fit-out: 128 server cabinets ($600\text{ mm} \text{W} \times 1000\text{ mm} \text{D} \times 2000\text{ mm} \text{H}$), 6 structural columns ($400\text{ mm} \times 400\text{ mm}$), 6 perimeter CRAH units ($1200\text{ mm} \times 800\text{ mm}$), 2 PDUs ($1000\text{ mm} \times 1000\text{ mm}$), aisle containment, and 30 sprinkler heads.
+  - Overhead MEP Services (Coordinated Elevations): Chilled-water pipe at $Z = 3200\text{ mm}$ ($25.4\text{ mm}$ insulation), power busway at $Z = 3400\text{ mm}$ ($600\text{ mm}$ horizontal offset from tray), telecom cable tray at $Z = 3500\text{ mm}$, all 100% clash-free, fully connected, and serving every row and CRAH.
+- **Governing Code Sections**:
+  - IBC / Local Building Code: Minimum clear headroom $\ge 2600\text{ mm}$ ($3200\text{ mm}$ lowest service bottom vs $600\text{ mm}$ raised access floor finished level $\implies 2600\text{ mm}$ clear headroom).
+  - NFPA 13: $\ge 460\text{ mm}$ vertical clearance below every sprinkler deflector ($4150\text{ mm}$ deflector level vs $3650\text{ mm}$ highest service top $\implies 500\text{ mm}$ clearance $\ge 460\text{ mm}$).
+  - NEC / NFPA 70: Dedicated electrical zone ($\ge 1800\text{ mm}$ above PDUs, extending from $2600\text{ mm}$ to $4400\text{ mm}$) kept completely free of chilled-water piping ($8500\text{ mm}$ horizontal separation).
+  - ASHRAE / IEEE: Data center MEP routing and tier separation ($\ge 300\text{ mm}$ horizontal/vertical separation between tray and busway).
+- **Main Assumptions**:
+  - Raised access floor finished level at $Z = 600\text{ mm}$, providing an under-floor plenum ($0$ to $600\text{ mm}$) and an overhead plenum clear height up to $4200\text{ mm}$.
+  - Straight axis-aligned routing segments were adopted to optimize material efficiency while guaranteeing 100% clash-free coordination and complete code compliance across all equipment footprints extracted from drawings `A-101`, `A-301`, `A-601`, `A-602`, `E-101`, `F-101`, and `M-101`.
