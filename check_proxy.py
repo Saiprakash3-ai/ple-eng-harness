@@ -8,7 +8,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from pathlib import Path
 os.environ.update(GEMINI_API_KEY="dummy-primary", GEMINI_API_KEY_2="dummy-unused",
                   SERVED_AS="declared", AISTUDIO_MODEL="agent-test", JUDGE_AISTUDIO_MODEL="judge-test",
-                  RPM="1000000", MODEL_PROXY_KEY="dummy-proxy")
+                  RPM="1000000", MODEL_PROXY_KEY="dummy-proxy", AGENT_BACKEND="gemini", DISABLE_CLOUD="0")
 import pace_proxy as p
 
 async def main():
@@ -51,6 +51,34 @@ async def main():
             checks["next_day_and_minute_retry"] = r.status==200 and p.stats["rate_limited"]==1 and len(calls)==4
             r=await c.get("/health/liveliness"); h=await r.json()
             checks["health_actual_model_and_counters"] = h["agent_model"]=="agent-test" and h["judge_model"]=="judge-test" and h["requests"]==4 and h["ok"]==2 and h["daily"]==1
+            # Switch only the agent to local Qwen. The judge retains the same cloud mapping.
+            p.BACKEND = "local-qwen"
+            p.TARGET = p.LOCAL_MODEL = "qwen-local-test"
+            local_calls = []
+            async def local(request):
+                b = await request.json()
+                local_calls.append((b, request.headers.get("Authorization")))
+                if b.get("stream"):
+                    return web.Response(text='data: {"choices":[]}\n\ndata: [DONE]\n\n',content_type="text/event-stream")
+                return web.json_response({"model":b["model"],"choices":[{"message":{"content":"local"}}]})
+            local_app=web.Application()
+            local_app.router.add_post("/v1/chat/completions",local)
+            async with TestServer(local_app) as local_server:
+                p.LOCAL_UPSTREAM=str(local_server.make_url("/v1/chat/completions"))
+                before=len(calls)
+                r=await post("declared",False)
+                checks["local_requires_proxy_auth"]=r.status==401 and not local_calls
+                r=await post("declared")
+                checks["local_agent_no_cloud_or_secret"]=r.status==200 and (await r.json())["model"]=="qwen-local-test" and len(calls)==before and local_calls[-1][1] is None
+                r=await c.post("/v1/chat/completions",json={"model":"declared","stream":True,"messages":[]},headers={"Authorization":"Bearer dummy-proxy"})
+                checks["local_stream_passthrough"]=r.status==200 and "data: [DONE]" in await r.text() and len(calls)==before
+                r=await post("declared-judge")
+                checks["local_agent_fixed_cloud_judge"]=r.status==200 and (await r.json())["model"]=="judge-test" and len(calls)==before+1 and all(auth=="Bearer dummy-primary" for _,auth in calls)
+                h=await (await c.get("/health/liveliness")).json()
+                checks["local_route_health"]=h["agent_backend"]=="local-qwen" and h["agent_model"]=="qwen-local-test" and h["local_requests"]==2 and h["requests"]==5
+                p.CLOUD_DISABLED=True
+                r=await post("declared-judge")
+                checks["local_smoke_blocks_cloud"]=r.status==503 and len(calls)==before+1
     report={"scope":"synthetic local HTTP test; no actual engineering rewards", "checks":checks,"passed":sum(checks.values()),"total":len(checks),"upstream_calls":len(calls)}
     Path("proxy-checks.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2)); assert all(checks.values())

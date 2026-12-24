@@ -20,6 +20,7 @@ import sys
 import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+from urllib.parse import urlsplit
 
 from aiohttp import ClientSession, ClientTimeout, web
 
@@ -51,9 +52,19 @@ def daily_response(model: str):
 
 PROXY_KEY = os.environ.get("MODEL_PROXY_KEY", "")
 SERVED_AS = os.environ["SERVED_AS"]
-TARGET = os.environ.get("AISTUDIO_MODEL", SERVED_AS)
+CLOUD_DISABLED = os.environ.get("DISABLE_CLOUD", "0") == "1"
+BACKEND = os.environ.get("AGENT_BACKEND", "gemini")
+if BACKEND not in ("gemini", "local-qwen"):
+  raise ValueError("Invalid agent backend")
+LOCAL_MODEL = os.environ.get("LOCAL_MODEL", "qwen3-vl:8b-instruct")
+LOCAL_UPSTREAM = os.environ.get("LOCAL_UPSTREAM", "http://127.0.0.1:11434/v1/chat/completions")
+local_parts = urlsplit(LOCAL_UPSTREAM)
+if (local_parts.scheme != "http" or local_parts.hostname not in ("127.0.0.1", "localhost", "::1")
+    or local_parts.username or local_parts.password or local_parts.query or local_parts.fragment):
+  raise ValueError("Local agent upstream must be loopback HTTP")
+TARGET = LOCAL_MODEL if BACKEND == "local-qwen" else os.environ.get("AISTUDIO_MODEL", SERVED_AS)
 # a fixed judge model keeps scores comparable when the agent model changes between runs
-JUDGE_TARGET = os.environ.get("JUDGE_AISTUDIO_MODEL") or TARGET
+JUDGE_TARGET = os.environ.get("JUDGE_AISTUDIO_MODEL") or os.environ.get("AISTUDIO_MODEL", SERVED_AS)
 INTERVAL = 60.0 / float(os.environ.get("RPM", "5"))
 # longest a request is held waiting for quota: below the harness's 900 s client timeout
 MAX_WAIT = float(os.environ.get("MAX_WAIT_SEC", "120"))
@@ -61,7 +72,7 @@ MAX_TRANSIENT_RETRIES = int(os.environ.get("MAX_TRANSIENT_RETRIES", "3"))
 
 _lock = asyncio.Lock()
 _next = 0.0
-stats = {"requests": 0, "ok": 0, "rate_limited": 0, "daily": 0, "daily_cached": 0, "model_mismatch": 0, "errors": 0}
+stats = {"requests": 0, "ok": 0, "rate_limited": 0, "daily": 0, "daily_cached": 0, "model_mismatch": 0, "errors": 0, "local_requests": 0, "local_ok": 0, "local_errors": 0}
 
 
 def log(*a):
@@ -107,6 +118,38 @@ def sanitize(body: dict) -> None:
   body.pop("thinking", None)
 
 
+async def forward_response(request, resp):
+  """Pass through JSON and SSE bytes without preserving provider credentials."""
+  try:
+    if resp.status != 200:
+      return web.Response(status=resp.status, body=await resp.read(),
+                          content_type="application/json")
+    out = web.StreamResponse(status=200, headers={"Content-Type": resp.headers.get("Content-Type", "application/json")})
+    await out.prepare(request)
+    async for chunk in resp.content.iter_any():
+      await out.write(chunk)
+    await out.write_eof()
+    return out
+  finally:
+    resp.release()
+
+
+async def local_agent(request, body):
+  # The cloud provider key must never be sent to the local server.
+  body["model"] = LOCAL_MODEL
+  sanitize(body)
+  body.pop("reasoning_effort", None)
+  stats["local_requests"] += 1
+  try:
+    resp = await request.app["session"].post(
+        LOCAL_UPSTREAM, json=body, headers={"Content-Type": "application/json"})
+  except (OSError, asyncio.TimeoutError):
+    stats["local_errors"] += 1
+    return web.json_response({"error": {"message": "Local agent unavailable"}}, status=503)
+  stats["local_ok" if resp.status == 200 else "local_errors"] += 1
+  return await forward_response(request, resp)
+
+
 async def chat(request: web.Request) -> web.StreamResponse:
   if PROXY_KEY and request.headers.get("Authorization", "") != f"Bearer {PROXY_KEY}":
     return web.json_response({"error": {"message": "bad proxy key"}}, status=401)
@@ -118,6 +161,10 @@ async def chat(request: web.Request) -> web.StreamResponse:
     log("MODEL_MISMATCH", asked, "expected", SERVED_AS)
     return web.json_response({"error": {"message": "Unexpected proxy model; restart against the pinned entry.",
                                         "type": "invalid_request_error"}}, status=400)
+  if BACKEND == "local-qwen" and asked == SERVED_AS:
+    return await local_agent(request, body)
+  if CLOUD_DISABLED:
+    return web.json_response({"error": {"message": "Cloud disabled in local-only smoke"}}, status=503)
   body["model"] = JUDGE_TARGET if asked.endswith("-judge") else TARGET
   sanitize(body)
   data = json.dumps(body).encode()
@@ -171,15 +218,9 @@ async def chat(request: web.Request) -> web.StreamResponse:
     log("ERROR", status, asked)
     return web.Response(status=status, text=text, content_type="application/json")
   stats["ok"] += 1
-  out = web.StreamResponse(status=200, headers={"Content-Type": resp.headers.get("Content-Type", "application/json")})
-  await out.prepare(request)
-  async for chunk in resp.content.iter_any():
-    await out.write(chunk)
-  await out.write_eof()
-  resp.release()
   if stats["ok"] % 20 == 0:
     log("stats", json.dumps(stats))
-  return out
+  return await forward_response(request, resp)
 
 
 async def models(_request):
@@ -189,7 +230,7 @@ async def models(_request):
 
 async def health(_request):
   return web.json_response({"healthy": True, **stats, "served_as": SERVED_AS,
-                            "agent_model": TARGET, "judge_model": JUDGE_TARGET,
+                            "agent_model": TARGET, "agent_backend": BACKEND, "judge_model": JUDGE_TARGET,
                             "daily_blocked_models": sorted(m for m in _daily_blocked if daily_blocked(m))})
 
 
