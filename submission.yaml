@@ -1,7 +1,7 @@
 # ple-harness: engineering-aware agent harness for Physical-Engineering's Last Exam.
 # Base transport/streaming/compaction adapted from the PLE custom-openai reference harness (Apache-2.0).
 name: ple-eng-harness
-model_api: google-cloud/gemini-3.8-flash
+model_api: google-cloud/claude-opus-5-5
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
