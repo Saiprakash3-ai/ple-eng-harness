@@ -4,13 +4,13 @@ Local dev runs only (docs/models.md allows any proxy that serves the sponsored n
 submitted harness. It forwards OpenAI Chat Completions requests to AI Studio's OpenAI-compatible endpoint and:
 - paces all requests (harness and judge) to RPM per minute, since free-tier quotas are per project;
 - on a per-minute 429, waits the server's retryDelay and retries instead of failing the harness;
-- on a per-day 429, logs DAILY_QUOTA and returns 429 so the harness's own retries take over;
+- on a per-day 429, opens a per-model circuit breaker until the next Pacific date;
+- never rotates credentials to bypass a quota;
 - serves `<model>-judge` (what eval/run.py asks a proxied judge for) with JUDGE_AISTUDIO_MODEL, else the same model.
 
-Several keys (separate projects, so separate free quotas): GEMINI_API_KEY plus optional GEMINI_API_KEY_2..5;
-on a per-day 429 the proxy moves that model to the next key, and only waits once every key is spent.
+Uses one authorized project key. A daily quota is a stop signal, not a transient error.
 
-env: GEMINI_API_KEY[_2.._5], MODEL_PROXY_KEY, SERVED_AS, AISTUDIO_MODEL, RPM (default 5), PORT (default 4000)
+env: GEMINI_API_KEY, MODEL_PROXY_KEY, SERVED_AS, AISTUDIO_MODEL, RPM (default 5), PORT (default 4000)
 """
 import asyncio
 import json
@@ -18,24 +18,37 @@ import os
 import re
 import sys
 import time
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from aiohttp import ClientSession, ClientTimeout, web
 
 UPSTREAM = os.environ.get("UPSTREAM_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
-KEYS = [os.environ["GEMINI_API_KEY"]] + [
-    k for k in (os.environ.get(f"GEMINI_API_KEY_{i}", "").strip() for i in range(2, 6)) if k]
-# (key index, upstream model) -> monotonic time its daily quota ran out
-_spent: dict = {}
-SPENT_FOR = float(os.environ.get("KEY_SPENT_SEC", "3600"))
+API_KEY = os.environ["GEMINI_API_KEY"]
+# Model-specific daily quotas reset at midnight Pacific. Never test a second key
+# or repeatedly probe a spent quota during the same date.
+PACIFIC = ZoneInfo("America/Los_Angeles")
+_daily_blocked: dict[str, object] = {}
 
 
-def pick_key(model: str) -> int:
-  now = time.monotonic()
-  for i in range(len(KEYS)):
-    t = _spent.get((i, model))
-    if t is None or now - t > SPENT_FOR:
-      return i
-  return min(range(len(KEYS)), key=lambda i: _spent[(i, model)])
+def quota_day():
+  return datetime.now(PACIFIC).date()
+
+
+def daily_blocked(model: str) -> bool:
+  return _daily_blocked.get(model) == quota_day()
+
+
+def daily_response(model: str):
+  tomorrow = quota_day() + timedelta(days=1)
+  reset = datetime.combine(tomorrow, datetime.min.time(), tzinfo=PACIFIC)
+  retry_after = max(1, int(reset.timestamp() - time.time()))
+  return web.json_response(
+      {"error": {"message": f"Daily free-tier quota exhausted for {model}; defer until the next Pacific date.",
+                 "type": "insufficient_quota", "code": "daily_quota_exhausted"}},
+      status=429, headers={"Retry-After": str(retry_after)})
+
+
 PROXY_KEY = os.environ.get("MODEL_PROXY_KEY", "")
 SERVED_AS = os.environ["SERVED_AS"]
 TARGET = os.environ.get("AISTUDIO_MODEL", SERVED_AS)
@@ -43,12 +56,12 @@ TARGET = os.environ.get("AISTUDIO_MODEL", SERVED_AS)
 JUDGE_TARGET = os.environ.get("JUDGE_AISTUDIO_MODEL") or TARGET
 INTERVAL = 60.0 / float(os.environ.get("RPM", "5"))
 # longest a request is held waiting for quota: below the harness's 900 s client timeout
-MAX_WAIT = float(os.environ.get("MAX_WAIT_SEC", "840"))
-DAILY_RETRY_SEC = float(os.environ.get("DAILY_RETRY_SEC", "120"))
+MAX_WAIT = float(os.environ.get("MAX_WAIT_SEC", "120"))
+MAX_TRANSIENT_RETRIES = int(os.environ.get("MAX_TRANSIENT_RETRIES", "3"))
 
 _lock = asyncio.Lock()
 _next = 0.0
-stats = {"requests": 0, "ok": 0, "rate_limited": 0, "daily": 0, "errors": 0}
+stats = {"requests": 0, "ok": 0, "rate_limited": 0, "daily": 0, "daily_cached": 0, "model_mismatch": 0, "errors": 0}
 
 
 def log(*a):
@@ -99,46 +112,51 @@ async def chat(request: web.Request) -> web.StreamResponse:
     return web.json_response({"error": {"message": "bad proxy key"}}, status=401)
   body = await request.json()
   asked = str(body.get("model", ""))
-  if asked.removesuffix("-judge") != SERVED_AS:
-    # a run planned before submission.yaml changed model may still start jobs on the new harness: answer any
-    # sponsored name the same way rather than fail them
-    log("serving", asked, "as", SERVED_AS)
+  if asked not in (SERVED_AS, SERVED_AS + "-judge"):
+    # A mutable branch or stale dispatch must not silently change the model label.
+    stats["model_mismatch"] += 1
+    log("MODEL_MISMATCH", asked, "expected", SERVED_AS)
+    return web.json_response({"error": {"message": "Unexpected proxy model; restart against the pinned entry.",
+                                        "type": "invalid_request_error"}}, status=400)
   body["model"] = JUDGE_TARGET if asked.endswith("-judge") else TARGET
   sanitize(body)
-  stream = bool(body.get("stream"))
   data = json.dumps(body).encode()
   start = time.monotonic()
   session: ClientSession = request.app["session"]
+  transient_retries = 0
   while True:
+    if daily_blocked(body["model"]):
+      stats["daily_cached"] += 1
+      return daily_response(body["model"])
     await pace()
+    # Recheck after waiting: another request might have opened the circuit.
+    if daily_blocked(body["model"]):
+      stats["daily_cached"] += 1
+      return daily_response(body["model"])
     stats["requests"] += 1
-    ki = pick_key(body["model"])
-    headers = {"Authorization": f"Bearer {KEYS[ki]}", "Content-Type": "application/json"}
+    headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
     resp = await session.post(UPSTREAM, data=data, headers=headers)
     if resp.status == 429:
       text = await resp.text()
       resp.release()
       quota = ",".join(sorted(set(re.findall(r'quotaId"?\s*:\s*"([\w-]+)', text)))) or text[:200]
-      if "PerDay" in quota:
-        # daily quota: hold the request and retry, so the harness waits instead of failing; the harness's own
-        # retries extend this across several held requests
+      if "perday" in quota.casefold() or "per day" in quota.casefold() or "daily" in quota.casefold():
         stats["daily"] += 1
-        log("DAILY_QUOTA", asked, f"key{ki + 1}", quota)
-        _spent[(ki, body["model"])] = time.monotonic()
-        if any(time.monotonic() - _spent.get((i, body["model"]), -1e9) > SPENT_FOR for i in range(len(KEYS))):
-          log(f"key{ki + 1} spent for {body['model']}; switching key")
-          continue
-        delay = DAILY_RETRY_SEC
-      else:
-        stats["rate_limited"] += 1
-        delay = retry_delay(text)
-      if time.monotonic() - start + delay > MAX_WAIT:
+        _daily_blocked[body["model"]] = quota_day()
+        log("DAILY_QUOTA", asked, "upstream", body["model"], quota)
+        return daily_response(body["model"])
+      stats["rate_limited"] += 1
+      delay = retry_delay(text)
+      transient_retries += 1
+      if transient_retries > MAX_TRANSIENT_RETRIES or time.monotonic() - start + delay > MAX_WAIT:
         log("GIVE_UP_429", asked)
         return web.Response(status=429, text=text, content_type="application/json")
       log(f"429 {quota}, waiting {delay:.0f}s ({asked})")
       await asyncio.sleep(delay)
       continue
-    if resp.status in (500, 502, 503, 504) and time.monotonic() - start < MAX_WAIT:
+    if (resp.status in (500, 502, 503, 504) and transient_retries < MAX_TRANSIENT_RETRIES
+        and time.monotonic() - start + 20 <= MAX_WAIT):
+      transient_retries += 1
       text = await resp.text()
       resp.release()
       log(f"{resp.status} upstream, retrying in 20s:", text[:200].replace("\n", " "))
@@ -148,8 +166,10 @@ async def chat(request: web.Request) -> web.StreamResponse:
   if resp.status != 200:
     text = await resp.text()
     stats["errors"] += 1
-    log("ERROR", resp.status, asked, text[:500].replace("\n", " "))
-    return web.Response(status=resp.status, text=text, content_type="application/json")
+    status = resp.status
+    resp.release()
+    log("ERROR", status, asked)
+    return web.Response(status=status, text=text, content_type="application/json")
   stats["ok"] += 1
   out = web.StreamResponse(status=200, headers={"Content-Type": resp.headers.get("Content-Type", "application/json")})
   await out.prepare(request)
@@ -168,7 +188,9 @@ async def models(_request):
 
 
 async def health(_request):
-  return web.json_response({"ok": True, **stats})
+  return web.json_response({"healthy": True, **stats, "served_as": SERVED_AS,
+                            "agent_model": TARGET, "judge_model": JUDGE_TARGET,
+                            "daily_blocked_models": sorted(m for m in _daily_blocked if daily_blocked(m))})
 
 
 async def startup(app):
@@ -195,5 +217,5 @@ if __name__ == "__main__":
     import subprocess
     subprocess.Popen(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "free_disk.sh")],
                      stdout=open("free_disk.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
-  log(f"serving {SERVED_AS} -> {TARGET}, judge -> {JUDGE_TARGET}, one request per {INTERVAL:.1f}s, {len(KEYS)} key(s)")
+  log(f"serving {SERVED_AS} -> {TARGET}, judge -> {JUDGE_TARGET}, one request per {INTERVAL:.1f}s, single authorized key")
   web.run_app(app, host="0.0.0.0", port=int(os.environ.get("PORT", "4000")), print=None)
