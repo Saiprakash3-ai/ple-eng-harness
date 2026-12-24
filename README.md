@@ -1,43 +1,23 @@
-# ple-eng-harness
+# PLE Engineering Evidence Harness — V8 candidate (source-only)
+This is a proposed improvement to the user's V7 candidate. It is not yet a submitted or officially evaluated entry. Only source files are newly uploaded. This experimental branch may inherit historical artifacts and workflows from main; these are NOT V8 evidence. Do not submit or use inherited artifacts. Run the guarded evaluation from ci-quota-guard-v9 with this exact entry SHA and regenerate evaluation exports using only the official kit. The existing main branch remains unchanged.
 
-An agent harness for [Physical-Engineering's Last Exam](https://www.kaggle.com/competitions/physical-engineerings-last-exam).
-It is built on the PLE `custom-openai` reference harness (Apache-2.0), which handles streaming, retries, MCP tools and context compaction. On top of that it adds an engineering layer in `harness.py`:
+## Features
+- Plan-first project checklist; evidence register; explicit units, code scope, assumptions, hard constraints, feasible checkpoints, independent numerical/geometric verification.
+- Review gate: tool failures, no calls, writes and tool lookups do not count as successful inspection. One retry is allowed if time remains. A successful read or shell exit is only an observable proxy; report requested rounds with no observed inspection.
+- Deadline reservation between calls in a batch; local await timeout with uncertain remote mutation warning. No automatic replay of mutations.
+- Complete tool-free summaries only; confirmed-write fallback after provider failure. A write confirmation is not proof of final file presence or engineering quality.
+- Optional image inspection (PNG/JPEG up to 2 MiB, 2 per batch) delivered as native multimodal content. Off by default pending actual endpoint compatibility and image-understanding verification. No external image service or network endpoint.
+- Existing provider adaptation, streamed arguments, task-local MCP, context compaction, retries, Apache-2.0 license and reference taskbridge remain.
 
-| Feature | Setting | What it does |
-|---|---|---|
-| Plan first | `PLAN_FIRST=1` | Before starting, the agent writes a requirements checklist to `/tmp/ple_plan.md` in the task container. The checklist covers deliverables (path and format), the quantities asked for, governing codes, hard constraints and the objective, and inputs with the file each came from. It is kept on disk, so it survives context compaction. |
-| Domain discipline | system prompt | Read every project file before designing. Compute every number with code and carry units through. Cite code clauses by edition and section. Check results against a hand estimate. Treat hard constraints as fatal. Optimise the objective rather than stopping at the first design that passes. |
-| Checking-engineer pass | `VERIFY_ROUNDS=1` | The first time the agent says it is done, it is sent back as an independent checker. It reopens every deliverable, re-runs the key calculations and checks consistency. This only happens if at least `max(VERIFY_MIN_SEC, VERIFY_MIN_SHARE × task time)` remains. |
-| Compute budget | `TASK_TIME_CAP_MIN=200` | Stops a task after this many minutes. Sweeping it gives the score-vs-budget curve. |
+## Configuration
+The default model_api is the historical target, google-cloud/gemini-3.8-flash, not a claim of optimality. Test Gemini 4 Neon and cheaper candidates using a fixed benchmark before changing the target; a native-harness leaderboard is not a result for this harness. VERIFY_ROUNDS=3, PLAN_FIRST=1, TASK_TIME_CAP_MIN=200. Set ENABLE_VISION=1 only after compatibility testing. Configuration changes require fresh evaluation for the corresponding version. Never use the gated dataset for training, fine-tuning, distillation or task-specific branching.
 
-Ablations: set `VERIFY_ROUNDS=0` and/or `PLAN_FIRST=0` under `env:` in `submission.yaml`.
+## Local use
+Use pinned official google-research/ple kit and comply with its prerequisites and data terms. On eligible, approved zero-cost compute:
+  uv run python -m kit check /path/to/candidate
+  uv run python eval/run.py /path/to/candidate
+  uv run python -m kit artifacts /path/to/candidate
 
-## Files
+Local experimental model and judge choices must be disclosed. Current Kaggle evaluation page allows local/personal models to generate artifacts while targeting one sponsored model at Stage 2; upstream fair-play text is stricter, so confirm any conflict with organizers. Never manually edit or transfer outputs across distinct harness code. Use actual evaluator exports, commit required files, and verify the exact SHA. No paid compute or API access is authorized.
 
-- `serve.py`: transport, the agent loop, tools, compaction (adapted from `custom-openai`)
-- `harness.py`: prompts and the plan/verify policy
-- `taskbridge.py`: PLE serve protocol (unchanged from the kit)
-- `submission.yaml`: model and build/serve commands
-- `artifacts/`: dev-set outputs from `uv run python eval/run.py` (to be generated)
-
-## Free dev runs on GitHub Actions
-
-GitHub runners are free for public repositories. `.github/workflows/` runs the official kit on them, with the model and judge served by the free AI Studio Gemini API through a small proxy (`pace_proxy.py` on the `ci-tools` branch, kept out of the harness so CI fixes do not change the harness version) that paces requests to the free quota (free tier: Gemini 3.1 Flash-Lite, 15 requests per minute per project; 3.8 Flash allows only 20 requests per day) and waits out rate limits. The proxy serves the `google-cloud/<id>` name in `submission.yaml`, as `docs/models.md` allows for local runs. In Stage 2 the evaluator's proxy serves the real model.
-
-1. Add the repository secrets `GEMINI_API_KEY` (from aistudio.google.com/apikey) and `HF_TOKEN` (a Hugging Face read token, after accepting the dataset terms).
-2. Actions → **kit-check** → Run workflow.
-3. Actions → **dev-run** → Run workflow (`tasks: all`). Each dev task runs in its own job. The final job exports the artifacts with `kit artifacts --from` and commits `artifacts/`.
-
-Local dev judge: the same AI Studio Gemini model, through the same proxy (organizers re-score with the official judge).
-
-## Run with Docker locally
-
-From a clone of `google-research/ple`:
-
-```bash
-uv run python -m kit check ../ple-harness
-uv run python eval/run.py ../ple-harness
-uv run python -m kit artifacts ../ple-harness
-```
-
-License: Apache-2.0.
+Offline regression scripts live outside the candidate directory in the evidence kit. Do not copy analysis, historical results, fixtures or baseline code into the submitted harness.

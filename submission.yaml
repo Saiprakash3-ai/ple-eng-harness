@@ -1,7 +1,7 @@
 # ple-harness: engineering-aware agent harness for Physical-Engineering's Last Exam.
 # Base transport/streaming/compaction adapted from the PLE custom-openai reference harness (Apache-2.0).
 name: ple-eng-harness
-model_api: google-cloud/claude-opus-5-5
+model_api: google-cloud/gemini-3.8-flash
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
@@ -10,9 +10,9 @@ env:
   COMPACT_AT_TOKENS: "150000"
   VERIFY_ROUNDS: "3"
   PLAN_FIRST: "1"
-  # compute budget per task (minutes): most of the 6-hour Stage 2 limit, with room to finish and report
-  TASK_TIME_CAP_MIN: "330"
-  # longest single reply (memos, schedules, generated scripts)
-  MAX_OUTPUT_TOKENS: "64000"
+  # Enable only after an actual sponsored/proxy multimodal smoke test.
+  ENABLE_VISION: "0"
+  # compute budget per task (minutes); keeps a dev task inside one 6-hour CI job
+  TASK_TIME_CAP_MIN: "200"
   # patient retries for rate-limited endpoints
   RETRY_WAITS: "10,30,60,120,240,300"

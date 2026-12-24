@@ -23,6 +23,7 @@ files (see docs/rules.md, Fair play).
 """
 
 import os
+import posixpath
 import time
 
 PLAN_PATH = os.environ.get("PLAN_PATH", "/tmp/ple_plan.md")
@@ -37,8 +38,8 @@ PLAN_FIRST = os.environ.get("PLAN_FIRST", "1") != "0"
 # curve, and it keeps a dev task inside one 6-hour CI job.
 TASK_TIME_CAP_MIN = float(os.environ.get("TASK_TIME_CAP_MIN", "0"))
 
-SYSTEM = """You are a senior licensed professional engineer (structural, civil, electrical and mechanical) \
-working on a real project deliverable in a Linux container. Your tools act inside it: bash (it starts in \
+SYSTEM = """You are an engineering analysis assistant (structural, civil, electrical and mechanical); apply professional verification discipline but never claim licensure or certify outputs. \
+You work on a real project deliverable in a Linux container. Your tools act inside it: bash (it starts in \
 {workdir}), read_file, write_file and edit_file. The container has no internet access.{mcp}
 
 Your work will be reviewed the way a plan checker reviews a submittal: by automated checks of the numbers, \
@@ -67,9 +68,13 @@ code so they are real files of that format, and reopen them with code to check t
 ran on the project's data. If the project provides templates, schemas, catalogues, solvers, checkers or example \
 scripts, read them and use them: fill templates exactly as specified (sheet names, columns, units, allowed \
 values), and run provided tools instead of re-implementing them.
-- Read every document that could bear on the task before designing, not just the first few.
-- Do not stop early. Long tasks are expected: a careful engineer spends most of the time budget on analysis and \
-checking. Use the time.
+- Build a compact evidence register: requirement, source/page, governing constraint, computed value and unit, \
+verification method and status. Separate verified facts, justified assumptions and unresolved issues. Do not invent code clauses; \
+if the project does not contain a required reference, state that limitation.
+- Use the available time deliberately: identify critical constraints early, produce a valid first deliverable, \
+then test high-risk calculations, geometric invariants and deliverable schema. Prefer a small reproducible test over repeated broad rereads.
+- For iterative design, keep a feasible checkpoint and compare objective values on the same inputs. Never sacrifice a hard constraint for a better objective. \
+If an improvement is unverified, keep the last verified version. Leave time to re-open final files and report unresolved checks honestly.
 - You have about {minutes} minutes in total; the time left is shown after the results of your tools.
 
 When the work is done, answer without calling a tool: a short summary of what you delivered (the path of each \
@@ -103,9 +108,9 @@ in {plan_path}, every required deliverable, file name, sheet, column, layer, fie
 right place and format, and filled with real values. Fix anything missing or wrong.""",
     # 2: engineering depth
     """Review 2 of {n}: engineering depth.
-1. Find every value in the deliverables that is a placeholder, default, guess, copied template value, zero, \
-infinity or NaN, and every script that is too short to do the calculation it claims. Replace them with real \
-calculations on the project's data.
+1. Flag placeholders, defaults, guesses, copied template values, unexplained zero, infinity or NaN, and \
+scripts whose calculations are incomplete. Keep physically justified zeros and explicitly permitted not-applicable values. \
+Replace unsupported values with reproducible calculations on the project's data.
 2. If the project provides a solver, checker, catalogue or validation script, run it on your deliverables and act \
 on what it reports.
 3. Check every safety or capacity limit (demand vs capacity, deflection, drift, code minimums) explicitly, with \
@@ -114,13 +119,15 @@ staying compliant.""",
     # 3: consistency and documents
     """Review 3 of {n}: consistency and documentation.
 1. The same quantity must agree across calculations, every deliverable and your summary; check this with code.
-2. Re-run the key calculations from scratch and compare. Check unit conversions and load factors.
+2. Re-run the key calculations using an independent formulation or limiting-case check; compare tolerances, units and load factors. \
+For geometric or simulation outputs, inspect the serialized file or model, test applicable invariants and reproducibility.
 3. Confirm reports and memos state the governing code sections, inputs (with source documents), assumptions and \
 conclusions, and that packaged outputs (zip files and the like) contain the final versions of every file.""",
 ]
 
-NO_TOOLS_PROMPT = """You answered the review without calling any tool, so nothing was actually checked. Do the \
-review now with your tools (open and parse the deliverables, run the checks), fix what you find, then answer."""
+NO_TOOLS_PROMPT = """This review has no successful inspection operation recorded. A failed call, write alone, or tool lookup \
+does not demonstrate review. Open and parse a deliverable or execute a relevant verification/check, inspect the result, \
+fix what you find, and explain any remaining unchecked criteria. Do not claim engineering correctness from a successful exit alone."""
 
 
 SUMMARY_PROMPT = """The conversation is getting long, so the earlier turns will be removed. Write notes that let you \
@@ -179,12 +186,12 @@ EMPTY_SUMMARY_REASON = "You ended without a written answer."
 
 def fallback_summary(paths) -> str:
   """A minimal final message for a run whose model never wrote one."""
-  files = [p for p in paths if p != PLAN_PATH]
-  lines = ["The run ended without a written summary. The files it produced"
-           " are listed below; they hold the calculations, results and"
-           " assumptions."]
-  lines += [f"- {p}" for p in files] or ["- (no files were written with"
-                                         " write_file or edit_file)"]
+  files = [p for p in paths if posixpath.normpath(p) != posixpath.normpath(PLAN_PATH)]
+  lines = ["No model-written final summary was available.",
+           "The evaluator reported successful write or edit operations for the"
+           " following paths. This is an operation history, not proof of current"
+           " file existence, deliverable completeness or engineering correctness."]
+  lines += [f"- {p}" for p in files] or ["- (no confirmed non-plan write or edit operations; other tools may have produced files)"]
   return "\n".join(lines)
 
 

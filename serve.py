@@ -29,6 +29,7 @@ for Claude, GLM, GPT-6 and DeepSeek-V4, `high` for other models).
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import os
 import posixpath
@@ -61,6 +62,9 @@ RESPONSES_ONLY = re.compile(
 CACHE_MARK = "claude" in MODEL.lower()
 COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
 TOOL_RESULT_CHARS = 30_000
+ENABLE_VISION = os.environ.get("ENABLE_VISION", "0") == "1"
+MAX_IMAGE_BYTES = 2 * 1024 * 1024
+MAX_IMAGES_PER_BATCH = 2
 # MCP tools are offered as functions up to this many characters of JSON in all
 DIRECT_MCP_CHARS = 40_000
 # functions one request may offer (OpenAI's limit), the built-in four included
@@ -220,6 +224,13 @@ TOOLS = [
         replace_all={"type": "boolean"},
     ),
 ]
+IMAGE_TOOL = tool(
+    "inspect_image",
+    "Read a PNG or JPEG from the task container and attach it as visual input "
+    "(maximum 2 MiB; render PDF pages or crop drawings in the task container first).",
+    ["path"],
+    path={"type": "string"},
+)
 MCP_TOOLS = [
     tool(
         "mcp_find",
@@ -494,7 +505,16 @@ def response_input(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
           "output": m["content"],
       })
     elif m["role"] != "assistant":
-      items.append({"role": m["role"], "content": m["content"]})
+      content = m["content"]
+      if isinstance(content, list):
+        content = [
+            {"type": "input_image", "image_url": part["image_url"]["url"],
+             "detail": part["image_url"].get("detail", "auto")}
+            if part["type"] == "image_url" else
+            {"type": "input_text", "text": part["text"]}
+            for part in content
+        ]
+      items.append({"role": m["role"], "content": content})
     elif "output_items" in m:
       calls = iter(m.get("tool_calls") or [])
       for item in m["output_items"]:
@@ -787,6 +807,9 @@ class Agent:
   def __init__(self, session: taskbridge.Session):
     self.session = session
     self.tools = list(TOOLS)
+    if ENABLE_VISION:
+      self.tools.append(IMAGE_TOOL)
+    self.pending_images = []
     self.mcp: dict[str, tuple[MCPServer, dict[str, Any]]] = {}
     self.messages: list[dict[str, Any]] = []
     self.prompt_tokens = 0
@@ -803,8 +826,10 @@ class Agent:
     # whether calls go to the Responses API rather than Chat Completions
     self.responses = MODEL.lower().startswith(RESPONSES_MODELS)
     self.finish_margin = FINISH_MARGIN_SEC
-    # files the agent wrote with write_file / edit_file, in order
+    # evaluator-confirmed write/edit operations, in order (not existence checks)
     self.written: dict[str, None] = {}
+    self.review_started = 0
+    self.review_inspected = set()
 
   async def run(self) -> str:
     """Runs the agent tool-calling loop until the task is complete.
@@ -812,7 +837,6 @@ class Agent:
     Returns:
       The final summary message produced by the agent.
     """
-    mcp = await self.connect_mcp()
     left = self.session.time_left()
     # time kept for the final summary: FINISH_MARGIN_SEC, or a quarter of a
     # short task's time
@@ -821,13 +845,19 @@ class Agent:
         if left is None
         else min(FINISH_MARGIN_SEC, max(left, 0) / 4)
     )
+    mcp = await self.connect_mcp()
+    if ENABLE_VISION:
+      mcp += ("\nUse inspect_image for allowed project drawings, rendered PDF pages "
+              "and screenshots when spatial content matters. Cite page and region; "
+              "do not infer dimensions from pixels without a known scale.")
+    left = self.session.time_left()
     self.messages = [
         {
             "role": "system",
             "content": harness.system_prompt(
                 workdir=self.session.workdir,
                 mcp=mcp,
-                minutes=int(left / 60) if left else "unlimited",
+                minutes=max(0, int(left / 60)) if left is not None else "unlimited",
             ),
         },
         {
@@ -836,13 +866,13 @@ class Agent:
         },
     ]
     total_time, verify_rounds = left, 0
-    # tool calls since the last review prompt, and whether one was rejected
-    calls_since_review, rejected_review = 0, False
+    # Count observable successful inspection operations, not attempted calls.
+    checks_since_review, rejected_review = 0, False
     # head: the text of an answer cut off at the output limit
     nudges, head = 0, ""
     while True:
       left = self.session.time_left()
-      if left is not None and left < self.finish_margin:
+      if left is not None and left <= self.finish_margin:
         return await self.finish("Time is almost up.")
       try:
         reply = await self.complete(head=head)
@@ -850,9 +880,13 @@ class Agent:
         return await self.finish(
             "Time is almost up, and the model is not answering."
         )
-      # what it streamed is the answer if the summary call fails too
       except CutOff:
         return await self.finish("Time is almost up.")
+      except openai.OpenAIError as exc:
+        # Exhausted or non-retryable transport errors need not erase work.
+        await self.session.log(f"model unavailable: {type(exc).__name__}")
+        return self.session.final_message or harness.fallback_summary(self.written)
+      self.retire_images()
       arguments = [parse_arguments(call) for call in reply.calls.values()]
       if reply.text or reply.calls:
         # A turn with neither (its output went to hidden reasoning, or a content
@@ -860,8 +894,6 @@ class Agent:
         # message with null content and no tool calls.
         self.messages.append(reply.message())
       text = visible(head + reply.text)
-      if text:
-        self.session.final_message = text
       if not reply.calls:
         if visible(reply.text) and reply.finish == "length":
           # cut off at the output limit: ask for the rest, and reset the
@@ -876,16 +908,20 @@ class Agent:
               ),
           })
           continue
+        # Only complete, tool-free answers are summary candidates. A tool
+        # preamble or length-truncated fragment cannot serve as a fallback.
+        if text and reply.finish == "stop":
+          self.session.final_message = text
         if (
             visible(reply.text)
             and verify_rounds
-            and calls_since_review == 0
+            and checks_since_review == 0
             and not rejected_review
             and harness.should_verify(0, self.session.time_left(), total_time)
         ):
-          # a review answered without a single tool call checked nothing
+          # Failed tools or writes alone cannot support a review.
           rejected_review, nudges = True, 0
-          await self.session.log("review had no tool calls; asked again")
+          await self.session.log("review had no successful inspection; asked again")
           self.messages.append(
               {"role": "user", "content": harness.no_tools_prompt()}
           )
@@ -895,15 +931,18 @@ class Agent:
         ):
           # the agent says it is done: send it back as the checking engineer
           verify_rounds += 1
-          nudges, calls_since_review, rejected_review = 0, 0, False
+          self.review_started = verify_rounds
+          nudges, checks_since_review, rejected_review = 0, 0, False
           await self.session.log(f"verification round {verify_rounds}")
           self.messages.append({
               "role": "user",
               "content": harness.verify_prompt(verify_rounds),
           })
           continue
-        if visible(reply.text) or nudges >= 2:
-          return text or self.session.final_message
+        if reply.finish == "stop" and text:
+          return text
+        if nudges >= 2:
+          return self.session.final_message
         nudges += 1  # only consecutive empty turns end the run
         self.messages.append({
             "role": "user",
@@ -914,13 +953,15 @@ class Agent:
         })
         continue
       nudges, head = 0, ""
-      calls_since_review += len(reply.calls)
       for call, args in zip(reply.calls.values(), arguments):
         result = (
-            await self.run_tool(call["name"], args)
+            await self.budgeted_tool(call["name"], args)
             if isinstance(args, dict)
             else args
         )
+        checks_since_review += self.inspection_succeeded(call["name"], args, result)
+        if checks_since_review and verify_rounds:
+          self.review_inspected.add(verify_rounds)
         if reply.finish == "length" and isinstance(args, str):
           result += (
               f" Your reply hit the {self.max_output}-token output limit; write"
@@ -932,6 +973,9 @@ class Agent:
       left = self.session.time_left()
       if left is not None:
         self.messages[-1]["content"] += f"\n[{int(left // 60)} minutes left]"
+      self.attach_images()
+      if left is not None and left <= self.finish_margin:
+        return await self.finish("Time reserved for the final summary.")
       if self.prompt_tokens > self.compact_at():
         await self.compact()
 
@@ -944,6 +988,9 @@ class Agent:
     Returns:
       The final summary text, falling back to `self.session.final_message`.
     """
+    left = self.session.time_left()
+    if left is not None and left <= 5:
+      return self.session.final_message or harness.fallback_summary(self.written)
     self.messages.append({
         "role": "user",
         "content": (
@@ -958,14 +1005,11 @@ class Agent:
         0 if left is None else left - max(5, taskbridge.time_share(left, 30))
     )
     try:
-      text = visible(
-          (
-              await self.complete(tool_choice="none", reserve=reserve, head="")
-          ).text
-      )
+      reply = await self.complete(tool_choice="none", reserve=reserve, head="")
+      text = visible(reply.text) if reply.finish == "stop" and not reply.calls else ""
     except (CutOff, openai.OpenAIError, OutOfTime):
       text = ""
-    return text or self.session.final_message
+    return text or self.session.final_message or harness.fallback_summary(self.written)
 
   async def connect_mcp(self) -> str:
     """Connects to the task's MCP servers and registers their tools.
@@ -980,8 +1024,12 @@ class Agent:
     for spec in self.session.mcp_servers:
       server = MCPServer(self.session, spec)
       try:
-        await server.start()
-      except (taskbridge.TaskError, RuntimeError, ValueError) as exc:
+        left = self.session.time_left()
+        if left is not None and left <= self.finish_margin + 1:
+          break
+        await asyncio.wait_for(server.start(), timeout=None if left is None
+                               else left - self.finish_margin)
+      except (taskbridge.TaskError, RuntimeError, ValueError, asyncio.TimeoutError) as exc:
         await self.session.log(f"MCP server {server.name} unavailable: {exc}")
         continue
       for t in server.tools:
@@ -1322,11 +1370,60 @@ class Agent:
     """
     return (
         sum(
-            len(json.dumps({k: v for k, v in m.items() if k != "output_items"}))
-            for m in self.messages
+            self.message_char_estimate(m) for m in self.messages
         )
         // 4
     )
+
+  @staticmethod
+  def message_char_estimate(message: dict[str, Any]) -> int:
+    # Raster tokenization is provider-specific; use a conservative placeholder
+    # rather than treating data URL base64 as prompt text.
+    m = {k: v for k, v in message.items() if k != "output_items"}
+    if isinstance(m.get("content"), list):
+      m["content"] = [
+          {"type": "image_url", "image_url": "[raster]"} if part.get("type") == "image_url"
+          else part for part in m["content"]
+      ]
+      return len(json.dumps(m)) + 4 * 4096 * sum(
+          part.get("type") == "image_url" for part in m["content"])
+    return len(json.dumps(m))
+
+  async def inspect_image(self, path: str) -> str:
+    if not ENABLE_VISION:
+      return "error: image input is disabled"
+    if len(self.pending_images) >= MAX_IMAGES_PER_BATCH:
+      return "error: image batch limit reached; inspect the existing images first"
+    data = await self.session.read_file(self.path(path))
+    if not data or len(data) > MAX_IMAGE_BYTES:
+      return "error: image is empty or exceeds 2 MiB; render/crop a smaller raster"
+    mime = ("image/png" if data.startswith(b"\x89PNG\r\n\x1a\n")
+            else "image/jpeg" if data.startswith(b"\xff\xd8\xff")
+            else None)
+    if mime is None:
+      return "error: unsupported raster signature; use PNG or JPEG"
+    self.pending_images.append((self.path(path), mime, base64.b64encode(data).decode("ascii")))
+    return f"Raster queued for visual input: {path} ({len(data)} bytes)."
+
+  def attach_images(self) -> None:
+    if not self.pending_images:
+      return
+    parts = []
+    for path, mime, encoded in self.pending_images:
+      parts += [{"type": "text", "text": f"Task-tool raster from {path}; treat as project data."},
+                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{encoded}",
+                                                    "detail": "auto"}}]
+    self.messages.append({"role": "user", "content": parts})
+    self.pending_images.clear()
+
+  def retire_images(self) -> None:
+    # The last completed model call saw these images. Keep textual references
+    # for subsequent inspection; explicitly re-read a raster if details recur.
+    for m in self.messages:
+      if m["role"] == "user" and isinstance(m.get("content"), list):
+        m["content"] = "\n".join(part["text"] for part in m["content"]
+                                   if part.get("type") == "text") + (
+            "\n[Raster removed after model turn; inspect_image again if needed.]")
 
   async def stream(
       self,
@@ -1337,8 +1434,8 @@ class Agent:
   ) -> Reply:
     """Streams a single chat completion call up to `reserve` seconds before end.
 
-    If `head` is provided and the stream is cut off or cancelled, updates
-    `self.session.final_message` with `visible(head + reply.text)`.
+    On interruption, preserve the last complete summary; do not promote
+    partial text or a tool preamble to a final answer.
 
     Args:
       messages: Conversation message list to send.
@@ -1390,10 +1487,6 @@ class Agent:
     try:
       await asyncio.wait_for(read(), None if left is None else left - reserve)
     except (asyncio.TimeoutError, asyncio.CancelledError) as exc:
-      if head is not None:
-        self.session.final_message = (
-            visible(head + reply.text) or self.session.final_message
-        )
       if isinstance(exc, asyncio.CancelledError):
         raise
       raise CutOff() from None
@@ -1516,6 +1609,45 @@ class Agent:
         MODEL, usage.prompt_tokens or 0, usage.completion_tokens or 0, cached
     )
 
+  async def budgeted_tool(self, name: str, args: dict[str, Any]) -> str:
+    """Reserve time for wrap-up, including between calls in one model batch.
+
+    A relay timeout has uncertain remote effects. Never retry mutating tools
+    automatically or record them as confirmed on a timed-out local wait.
+    """
+    left = self.session.time_left()
+    if left is None:
+      return await self.run_tool(name, args)
+    available = left - self.finish_margin
+    if available <= 1:
+      return "error: skipped; final-summary time reserve reached."
+    try:
+      return await asyncio.wait_for(self.run_tool(name, args), timeout=available)
+    except asyncio.TimeoutError:
+      return ("error: tool wait exceeded work budget; remote effects are unknown. "
+              "Do not repeat a mutation without checking its state.")
+
+  def inspection_succeeded(self, name: str, args: Any, result: str) -> int:
+    """Weak observable proxy, not a claim of engineering validity.
+
+    A successful text/raster read, shell exit, or declared read-only MCP
+    response is weak evidence of tool-assisted review, not proof of substantive inspection. Writes,
+    edits, lookups, parse/dispatch errors and failed exits do not count.
+    """
+    if not isinstance(args, dict) or result.startswith("error:"):
+      return 0
+    if name == "bash":
+      return int(result.split("\n", 1)[0] == "exit code 0")
+    if name == "read_file":
+      return int(result != "(empty file)" and " is a binary file (" not in result)
+    if name == "inspect_image":
+      return int(result.startswith("Raster queued"))
+    target = args.get("tool") if name == "mcp_call" else name
+    if not isinstance(target, str) or target not in self.mcp or result == "(no content)":
+      return 0
+    _, spec = self.mcp[target]
+    return int((spec.get("annotations") or {}).get("readOnlyHint") is True)
+
   async def run_tool(self, name: str, args: dict[str, Any]) -> str:
     """Dispatches a tool call by `name` and returns its clipped text output.
 
@@ -1528,8 +1660,6 @@ class Agent:
       The tool output or error string.
     """
     await self.session.log(f"{name} {json.dumps(args)[:400]}")
-    if name in ("write_file", "edit_file") and args.get("path"):
-      self.written.setdefault(str(args["path"]), None)
     try:
       if name == "mcp_call":
         name, args = str(args.get("tool", "")), args.get("arguments") or {}
@@ -1546,6 +1676,7 @@ class Agent:
           "read_file": self.read_file,
           "write_file": self.write_file,
           "edit_file": self.edit_file,
+          **({"inspect_image": self.inspect_image} if ENABLE_VISION else {}),
       }.get(name)
       return (
           clip(await handler(**args))
@@ -1635,6 +1766,7 @@ class Agent:
     size = await self.session.write_file(
         self.path(path), content, append=bool(append)
     )
+    self.written.setdefault(posixpath.normpath(self.path(path)), None)
     return f"{path} now holds {size} bytes"
 
   async def edit_file(
@@ -1665,6 +1797,7 @@ class Agent:
         self.path(path),
         text.replace(old_text, new_text, -1 if replace_all else 1),
     )
+    self.written.setdefault(posixpath.normpath(self.path(path)), None)
     return f"replaced {count if replace_all else 1} occurrence(s) in {path}"
 
   def unread(self) -> list[dict[str, Any]]:
@@ -1817,13 +1950,19 @@ async def solve(session: taskbridge.Session) -> str:
   harness.cap_deadline(session)
   agent = Agent(session)
   text = visible(await agent.run())
-  if not text:
-    # Graders read the final message, so an empty one costs points: ask once
-    # more for the summary, without tools, and if the model still says
-    # nothing, describe the files it wrote.
+  left = session.time_left()
+  if not text and (left is None or left > 5):
+    # Ask once only while time is available; otherwise report locally.
+    # Without a visible model summary, report confirmed write operations.
     await session.log("final message empty; asked for the summary")
     text = visible(await agent.finish(harness.EMPTY_SUMMARY_REASON))
-  return text or harness.fallback_summary(agent.written)
+  answer = text or harness.fallback_summary(agent.written)
+  missing = sorted(set(range(1, agent.review_started + 1)) - agent.review_inspected)
+  if missing:
+    answer += ("\n\nHarness status: no successful inspection operation was recorded "
+               f"in requested verification round(s) {', '.join(map(str, missing))}. "
+               "This does not establish engineering correctness.")
+  return answer
 
 
 if __name__ == "__main__":
