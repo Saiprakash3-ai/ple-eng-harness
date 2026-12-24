@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-24T09:57:06Z",
+  "created": "2026-12-24T21:06:30Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/claude-opus-5-5",
-    "tree": "7058ddfa62b8d4d0cf300d9a9546805ff593f7cd507bdb458abb4594dd43adaa",
+    "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
     "files": {
       ".gitattributes": "100644 6313b56c57848efce05faa7aa7e901ccfc2886ea",
       ".github/workflows/dev-run.yml": "100644 3ce39d49a0491731db4851c316c65e89bf68e736",
@@ -16,10 +16,10 @@
       "harness.py": "100644 060277d67e3f782c6a688ba87c31e04692a05929",
       "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
       "serve.py": "100644 0a092bd2884460b11af561be737d7f8afaa8d9ab",
-      "submission.yaml": "100644 9386eabb137607124c91d6061b9fcceaffab78fb",
+      "submission.yaml": "100644 7193a953dc355d6e2056ba4cde8b41a34a4f44fc",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "f80a7f0a2685d37b65e220a7685995888537bfe0",
+    "commit": "b985847b43118b34d03e11ea3aa499b91ab50543",
     "dirty": false
   },
   "tasks": {
@@ -917,45 +917,41 @@
       "deleted": [],
       "skipped": []
     },
+    "fire-test-validation-memo": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-fire-test-validation-memo",
+      "trial": "fire-test-validation-memo__vbunMUC",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "7058ddfa62b8d4d0cf300d9a9546805ff593f7cd507bdb458abb4594dd43adaa",
+      "files": {
+        "app/files/output/CFDME-2025-041_E119_validation_memo.docx": "3f168ac8523a6b06bd8ec7391734320ecd778723"
+      },
+      "final_message": "3839cdd0b2b2d11bbc310ae81eb2cbf3ea75e02f",
+      "deleted": [],
+      "skipped": []
+    },
     "data-hall-mep-routing": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-data-hall-mep-routing",
-      "trial": "data-hall-mep-routing__QGoyHZh",
-      "ended": "ok",
+      "trial": "data-hall-mep-routing__NW4emcs",
+      "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
-      "tree": "7058ddfa62b8d4d0cf300d9a9546805ff593f7cd507bdb458abb4594dd43adaa",
-      "files": {
-        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "deaece3e304e168226f87a451e924c1830f006e3"
-      },
-      "final_message": "5ad585a4f4c74850a7eb1447dcb2b8605cf2ebfd",
+      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     },
     "data-hall-mep-routing-offset": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-data-hall-mep-routing-offset",
-      "trial": "data-hall-mep-routing-offset__oAHovQy",
-      "ended": "ok",
+      "trial": "data-hall-mep-routing-offset__qSmNBqy",
+      "ended": "harness: NonZeroAgentExitCodeError",
       "reward": 0.0,
-      "tree": "7058ddfa62b8d4d0cf300d9a9546805ff593f7cd507bdb458abb4594dd43adaa",
-      "files": {
-        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "3c62ebba272f66a015fbce5f5700e3a394f517fe"
-      },
-      "final_message": "5857dcf61041b3693c4e2fe57ef1b07ca3a52f0a",
-      "deleted": [],
-      "skipped": []
-    },
-    "fire-test-validation-memo": {
-      "run": "run-fire-test-validation-memo",
-      "trial": "fire-test-validation-memo__vbunMUC",
-      "ended": "ok",
-      "reward": 1.0,
-      "tree": "7058ddfa62b8d4d0cf300d9a9546805ff593f7cd507bdb458abb4594dd43adaa",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "files": {
-        "app/files/output/CFDME-2025-041_E119_validation_memo.docx": "3f168ac8523a6b06bd8ec7391734320ecd778723"
-      },
-      "final_message": "3839cdd0b2b2d11bbc310ae81eb2cbf3ea75e02f",
+      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     }
