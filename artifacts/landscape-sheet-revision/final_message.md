@@ -1,25 +1,28 @@
-### Independent Checking Engineer Final Summary (Review 3 of 3 Complete)
+I have completed Review 3 of 3 (consistency and documentation) with code execution, re-verified all calculations and unit conversions from scratch, confirmed document consistency across all deliverables, and verified that governing codes, source inputs, assumptions, and conclusions are fully documented.
 
-**Deliverable Paths:**
-- `output/Callaway_Memo_L4_Street_Tree_Resubmittal_10312026.docx` (Formal Executive Memorandum to Callaway Land Partners, signed by Max Braddock, PE, dated October 31, 2026).
-- `/tmp/ple_plan.md` (Requirements checklist and specification compliance plan, fully completed and checked).
+### Deliverable Paths
+- `output/DSR_Ph3_Memo_to_Callaway_10312026.docx` — Professional engineering memorandum in Microsoft Word format, dated October 31, 2026, addressed to Garrett Nokes (Callaway Land Partners) from Max Braddock (Sundial Engineering & Survey).
+- `output/DSR_Ph3_Memo_to_Callaway_10312026.pdf` — Exact PDF conversion of the memorandum, generated via headless LibreOffice (4 pages, fully formatted).
 
-**Key Results with Units:**
-- **Street Frontage:** 4,160 linear feet (lf) total across Phase 3 (Windmill Ln. south frontage: 2,560 lf; Interior Collector both sides: 1,180 lf; Rainbow Blvd. entry frontage: 420 lf).
-- **Street Tree Spacing Standard & Count:** Clark County Code Title 30 ch. 30.64 requires 1 tree per 20 linear feet $\rightarrow 4,160\text{ lf} / 20\text{ lf} = \mathbf{208\text{ trees required}}$.
-- **Current Sheet Count vs. Deficit:** Submitted sheets L-1 through L-2 showed 58 trees, resulting in a verified deficit of **150 additional 24-box trees** to be added.
-- **Schedule & Recordation Targets:** 
-  - Memo Date: October 31, 2026.
-  - Internal Review & QC Target: November 22, 2026.
-  - Resubmittal Target to Clark County Public Works (Dale Yeoman): November 30, 2026.
-  - Target Final Map Recordation Date: December 18, 2026.
-  - Tentative Map Entitlement Runway (TM-22-500041, including 2-year statutory extension per NRS 278.360): Active through March 14, 2028.
+### Key Results with Units
+- **Street Frontage (Title 30 Standard)**: 4,160 linear feet (lf) total across Windmill Ln. (2,560 lf), Phase 3 Interior Collector (1,180 lf), and Rainbow Blvd. entry frontage (420 lf).
+- **Street Tree Count Check (Comment L-4)**: 
+  - Required trees (1 tree per 20 lf): **208 trees**
+  - Currently shown on L-1 / L-2: **58 trees**
+  - **Net Deficit**: **150 additional trees** required.
+- **Irrigation Demand & Water Budget**:
+  - Tree water allowance increases from 0.45 ac-ft/yr (74 trees) to **1.38 ac-ft/yr (224 total trees: 208 street + 6 entry + 10 park interior)**.
+  - **Total Revised Annual Irrigation Demand**: **4.21 acre-feet/year (ac-ft/yr)** across 40,600 sf of planted area plus trees (comprising 2.32 ac-ft turf, 0.51 ac-ft drip planting, and 1.38 ac-ft trees).
+- **Schedule Commitment Decision**: 
+  - **Yes, we can commit** to the **November 30, 2026** resubmittal target to Dale Yeoman (Clark County Public Works), **provided** that mandatory prerequisite actions (CAD updates, utility clash review, irrigation recount, Enterprise TAB coordination) occur immediately. This maintains alignment with the **December 18, 2026** final map recordation target.
 
-**Governing Code Sections:**
-- **Clark County Code Title 30:** Ch. 30.64 (Landscaping and Screening Standards, street frontage tree spacing of 1 tree per 20 lf; Section 30.64.030(j) regarding turf restrictions and 10-ft curb setback).
-- **Nevada Revised Statutes (NRS):** NRS 278.360 (Tentative map presentation and recordation timeline).
-- **Engineering Design Standards:** RFCD Hydrologic Criteria & Drainage Design Manual, UDACS utility separation standards (10-ft horizontal / 18-in vertical), and Construction Site BMP Manual (NDEP NVR100000 ESC).
+### Governing Code Sections
+- **Clark County Code Title 30 (Zoning)**: 
+  - Chapter 30.64 (Landscaping), Section 30.64.030(j): Turf restrictions, 10-foot curb buffer, and nonfunctional turf prohibition exemption for R-2 single-family residential.
+  - Street Tree Standard: 1 tree per 20 linear feet of dedicated street frontage.
+- **Statutes**: NRS 278.360 (Tentative map presentation deadline); Nevada AB 356 (2021) / SNWA nonfunctional turf prohibition (inapplicable per Adrienne Vogel, Esq. / Vogel & Marsh LLP legal opinion dated 10/20/2026).
+- **Design Manuals**: Clark County UDACS; RFCD Hydrologic Criteria and Drainage Design Manual.
 
-**Main Assumptions:**
-1. **Non-Discretionary Compliance:** Complying with Comment L-4 (adding 150 street trees) is a mandatory staff compliance correction and not a discretionary design change, thereby avoiding a "significant change" determination under Condition 14 of TM-22-500041 and bypassing Enterprise TAB review.
-2. **Utility Coordination:** The addition of 150 24-box trees along the 4,160 lf street frontage can be accommodated within the 10-ft landscape strip without major utility relocations or civil redesign, provided Sundial's utility lead and Ocotillo coordinate placements against recorded easements and utility alignments.
+### Main Assumptions
+- **Utility Clash Review**: Although Garrett directed treating the revision as a "clerical redline", tripling the street tree count from 58 to 208 requires a rapid multi-discipline utility check against dry and wet utilities to prevent field clashes or utility shutoffs.
+- **Administrative Plan Check Correction**: Assumed that adding street trees to meet Title 30 minimums qualifies as an administrative plan check correction under Advisory A-3 and does not trigger a formal Enterprise TAB re-hearing.
