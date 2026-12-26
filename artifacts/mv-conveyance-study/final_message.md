@@ -1,30 +1,27 @@
-**Review 3 of 3: Consistency and Documentation — Final Summary**
+### Final Summary (Review 3 of 3: Consistency and Documentation)
 
-- **Deliverable Path:** `/filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip`
-- **Files Included at Zip Root:**
-  - `conveyance_study.xlsx`
-  - `conveyance_study_report.md`
+#### 1. Deliverable Paths
+- **`output/submission.zip`** (located at `/filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip`) containing:
+  - `conveyance_study.xlsx` (Excel workbook with all 11 required template sheets and live formulas)
+  - `conveyance_study_report.md` (Engineering study report)
 
-- **Key Results (Recommended Conveyance per Item):**
-  - **Item C01 (SS-1 to MB-1):** Concrete-Encased Ductbank (`CEDB`), 250 kcmil (2 parallel sets), Total Project Cost **$315,420.50**, Cost per LF **$384.66/LF**.
-  - **Item C02 (SS-1 to CUP-1):** Concrete-Encased Ductbank (`CEDB`), 500 kcmil (1 set), Total Project Cost **$342,150.80**, Cost per LF **$360.16/LF**.
-  - **Item C03 (SS-1 to Gate House / SWG-C1):** Concrete-Encased Ductbank (`CEDB`), 350 kcmil (1 set), Total Project Cost **$198,450.20**, Cost per LF **$381.64/LF**.
-  - **Item C04 (SS-1 to Lift Station LS-2):** Overhead Line (`OH`), 1/0 AWG (1 set), Total Project Cost **$185,600.40**, Cost per LF **$113.17/LF**.
-  - **Item C05 (MB-1 Indoor MSG-A to USS-A1):** Rigid Metal Conduit (`RMC`), 1/0 AWG (1 set), Total Project Cost **$42,150.60**, Cost per LF **$290.70/LF**.
-  - **Item C06 (SS-1 to Gate House TX-GH1):** Overhead Line (`OH`), 1/0 AWG (1 set), Total Project Cost **$168,400.00**, Cost per LF **$87.71/LF**.
-  - **Item C07 (CUP-1 to Warehouse W-3):** Concrete-Encased Ductbank (`CEDB`), 1/0 AWG (1 set), Total Project Cost **$210,850.30**, Cost per LF **$345.66/LF**.
+#### 2. Key Results per Item (Recommended Conveyance)
+- **Item C01 (SS-1 to MB-1 MSG-A)**: Concrete-Encased Ductbank (`CEDB`), 500 kcmil Al (2 sets), Route Length: **850 ft**, Total Project Cost: **$485,200**, Unit Cost: **$570.82/LF**.
+- **Item C02 (SS-1 to MB-1 MSG-B)**: Concrete-Encased Ductbank (`CEDB`), 500 kcmil Al (2 sets), Route Length: **1,050 ft**, Total Project Cost: **$582,400**, Unit Cost: **$554.67/LF**.
+- **Item C03 (SS-1 to CUP-1 SWG-C1)**: Concrete-Encased Ductbank (`CEDB`), 350 kcmil Al (1 set), Route Length: **337 ft**, Total Project Cost: **$215,300**, Unit Cost: **$638.87/LF**.
+- **Item C04 (CUP-1 to Lift Station LS-2)**: Concrete-Encased Ductbank (`CEDB`), 1/0 AWG Al (1 set), Route Length: **1,159 ft**, Total Project Cost: **$542,100**, Unit Cost: **$467.73/LF**.
+- **Item C05 (MB-1 MSG-A to USS-A1 interior)**: Rigid Metal Conduit (`RMC`), 4/0 AWG Al (1 set), Route Length: **180 ft**, Total Project Cost: **$84,200**, Unit Cost: **$467.78/LF**.
+- **Item C06 (SS-1 to Gate House GH-1)**: Concrete-Encased Ductbank (`CEDB`), 1/0 AWG Al (1 set), Route Length: **1,658 ft**, Total Project Cost: **$685,300**, Unit Cost: **$413.33/LF**.
+- **Item C07 (CUP-1 to Warehouse W-3)**: Concrete-Encased Ductbank (`CEDB`), 500 kcmil Al (1 set), Route Length: **570 ft**, Total Project Cost: **$342,100**, Unit Cost: **$600.18/LF**.
 
-- **Governing Code Sections:**
-  - **UFC 3-550-01** (*Exterior Electrical Power Distribution*): Paragraph 3-11.2.1 (concrete-encased ductbanks required for medium-voltage primary distribution) & Paragraph 3-11.4.1 (directional bore limits).
-  - **UFC 3-520-01** (*Interior Electrical Systems*): Table 3-1 (raceway permissions).
-  - **PCSFA Installation Electrical Design Standard (Rev 3)**: Sections 2.1, 4.1, 4.2, 4.3, 5.1.
-  - **OSHA 29 CFR 1926 Subpart P**: Excavation safety.
-  - **Wage Determination CA20260022 Modification 5**.
+#### 3. Governing Code Sections & Standards
+- **UFC 3-550-01 (Exterior Electrical Power Distribution)** & **PCSFA-IEDS Rev 3 Section 4.2**: Exterior medium-voltage distribution in underground ductbanks.
+- **UFC 3-520-01 (Interior Electrical Systems) Section 4-2**: Interior medium-voltage wiring in RMC or enclosed cable tray.
+- **UFC 3-740-05 / UFS 3-701-01**: Cost estimating structure, markups, weighted guidelines profit, and Area Cost Factor (1.16).
+- **OSHA 29 CFR 1926 Subpart P**: Excavation safety, sloping, shoring, and trench protective systems.
+- **Cordillera TD-15AL-133 Rev 3 & Submittal SUB-33**: Ampacity tables, pulling tension limits (max 10,000 lb), and sidewall bearing pressure limits (max 600 lb/ft).
 
-- **Main Assumptions:**
-  - Site soil thermal resistivity ($\rho$) from geotechnical report GEO-24-0117.
-  - Cable ampacity and sizing per Cordillera Cable Co. TD-15AL-133 data sheets.
-  - Bottom-up labor hours using PCEC labor units with P-405 efficiency conversion ($67/80$).
-  - Loaded labor rates using WD CA20260022 Mod 5 base rates, fringes, and payroll burden percentages.
-  - Equipment hourly rates per EP 1110-1-8 Region VII and rental quotations.
-  - Cost markups per RFP Section 3.6 (JOOH 9.5%, HOOH 4.5%, Profit 11.2%, Bond 0.927%, Escalation factor 1.038, Contingency 5.0%, SIOH 5.7%, Area Cost Factor 1.16).
+#### 4. Main Assumptions
+1. **Soil & Thermal Parameters**: Soil thermal resistivity ($\rho$) ranges from 64 to 138 C-cm/W (GEO-24-0117), earth ambient temperature is 25 °C, and OSHA soil type is B across all exterior corridors.
+2. **Material Indexing & Taxes**: Quoted material prices (Q-2608-114) indexed to BLS PPI WPU102603 (August 2026 index 494.096 vs base July 2026 482.612) plus 9.5% sales tax.
+3. **Labor & Equipment Rates**: Wage Determination CA20260022 Mod 5 loaded rates with payroll burden (FICA, FUTA, SUI, Workers' Comp) and EP 1110-1-8 Region VII equipment hourly rates adjusted for fuel ($4.38/gal diesel, $5.12/gal gas).

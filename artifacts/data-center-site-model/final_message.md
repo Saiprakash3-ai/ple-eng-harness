@@ -1,0 +1,29 @@
+### Review 3 of 3: Consistency and Documentation — Final Summary
+
+- **Deliverable Path**: `submission/model.ifc` (ISO-10303-21 STEP physical file, IFC4 schema).
+- **Key Results with Units**:
+  - **Aggregate Building Footprint**: 11,360 m² (12.68% of gross parcel area of 89,600 m²), satisfying the $\le 15.1\%$ limit (13,529.6 m² max).
+  - **Building Program Capacities & Dimensions**:
+    - `DH_P1` (Phase 1 Data Hall): Footprint 4,500 m² ($75\text{ m} \times 60\text{ m}$), 2 storeys, Height 9.0 m, Gross Floor Area 9,000 m² ($\ge 7,200\text{ m}^2$ required, $\ge 4,500\text{ m}^2$ footprint required). Floor-to-floor height = 4.5 m (within 3.2–5.5 m range).
+    - `DH_P2` (Phase 2 Data Hall): Footprint 4,500 m², 2 storeys, Height 9.0 m, Gross Floor Area 9,000 m².
+    - `SUB` (Substation): Footprint 1,050 m² ($\ge 1,000\text{ m}^2$ required), Height 4.5 m (1 storey).
+    - `GEN` (Generator Yard): Footprint 500 m² ($\ge 500\text{ m}^2$ required), Height 3.0 m.
+    - `CTP` (Cooling Plant): Footprint 810 m² ($\ge 800\text{ m}^2$ required), Height 6.0 m (1 storey).
+    - `BRM` (Landscape Berm): Footprint 360 m² ($\ge 300\text{ m}^2$ required), Height 3.0 m.
+    - `RET` (Stormwater Retention Basin): Footprint 2,000 m², extrusion depth 0.3 m below grade ($Z \in [-0.3, 0]$), satisfying the $\ge 11.8\%$ impervious area requirement (1,712.2 m² required against 14,510 m² total impervious area of roofs and paved roads).
+  - **Safety & Capacity Limits**:
+    - Lot line setbacks: All buildings $\ge 18.0$ m from all parcel boundaries.
+    - Wetland buffers: All structures $\ge 8.0$ m from WET1 and WET2 polygons (minimum distance 9.1 m). Roads do not cross wetlands.
+    - Hazard separation (Schedule B): Class H-1 generator yard to all occupied structures $\ge 28.0$ m (minimum distance 33.6 m).
+    - Apparatus access (Schedule C): All structures within 18 m of a continuous drivable road network from the south frontage entrance (`[160, 0]`).
+  - **Cost Caps & Phasing**:
+    - Phase 1 weighted sum ($1.0 \times \text{MV}_1 + 0.3 \times \text{Road}_1$): 153.2 ($\le 314$ cap).
+    - Total weighted sum: well below the 473 cap.
+    - Phase 1 independently complies with every requirement.
+- **Governing Code Sections**:
+  - Development Standards and Conditions of Approval (Prose brief in `agent_view.json`), sections 2.2, 2.3, 2.5, 3.1, 3.2, 3.3, 4.1, 4.2, 4.4, 5.1, 5.2, 6.2, 6.4, 6.5, 7.1, 7.3, 7.5, 8.1, 8.3, 8.4, Schedules B & C, and Addendum A.
+  - IFC4 schema conventions per `docs/ifc_contract.md` and `docs/example.ifc`.
+- **Main Assumptions**:
+  - Local CRS coordinate system in meters; site parcel bounds $320 \times 280$ m.
+  - Access road entrance on the southern frontage edge ($Y=0$).
+  - Equipment point sources and line-of-sight sound attenuation evaluated per project specifications.

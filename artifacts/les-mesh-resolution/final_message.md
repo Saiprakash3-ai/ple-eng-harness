@@ -1,21 +1,27 @@
-**Final Summary:**
+### Independent Checking Engineer Review 3 of 3: Consistency & Documentation — Final Summary
 
-- **Deliverable Path**: `/filesystem/CFDME-2025-041_resolution_note_revA.docx` (Professional Word technical memorandum prepared for Marguerite Falk, PE, settling the peer-review resolution basis item for Ocotillo Phase 1 rev B).
-- **Key Results with Units**:
-  - Fine-grid cell size: $dx = 0.5\text{ m}$ (background representative edge length in the buoyancy-dominated sub-domain over the OAS-WUI-01_revC geometry of record; fire-source cylinder carries two additional refinement levels above background).
-  - Design fire heat release rate: $Q = 30.1\text{ MW}$ (derived from a $3.0\text{ m}$ fire-front segment at Byram fireline intensity $I = 10,040\text{ kW/m}$).
-  - Plume characteristic diameter: $D^* = 3.76\text{ m}$ (evaluated at standard reference atmosphere $\rho_\infty = 1.204\text{ kg/m}^3$, $c_p = 1005\text{ J/(kg}\cdot\text{K)}$, $T_\infty = 293.15\text{ K}$, $g = 9.81\text{ m/s}^2$).
-  - Plume resolution index: $D^*/dx = 7.5$ (dimensionless).
-  - Required firm band: $5\text{--}10$ (QA Standard §5.1) $\rightarrow$ **Met**.
-  - Pope resolved-TKE fraction: $84\%$ (QA Standard §5.2) $\rightarrow$ **Exceeds $\ge 80\%$ minimum**.
-  - Probe location for resolved-energy figure: Plume centreline at $z = 0.75 \cdot D^*$ above source top surface (inside buoyancy-dominated core).
-  - Site ambient sensitivity: Standard reference atmosphere vs site summer ambient ($35\text{--}42\text{^\circ C}$). Due to isobaric ideal-gas expansion ($\rho \cdot T = \text{const}$), site conditions alter $D^*$ by $< 1\%$ ($D^* \approx 3.74\text{ m}$), demonstrating that normalization introduces no perceptible error.
-  - Item closure status: Item 4 can close immediately on existing file server data (`three_grid_study_outputs.txt` and Phase 1 Report rev B, Appendix C).
-- **Governing Code Sections**:
-  - *CFDME QA Verification Standard — Mesh & Resolution rev 3*: §5.1 (Plume resolution index band $5\text{--}10$), §5.2 (Pope resolved-TKE fraction $\ge 80\%$), §6 (Verification reporting requirements).
-  - *CFD Modeling Standards — Fire & Buoyant Flows rev 4*: §2 (Froude regime classification), §3 (fireFoam solver stack), §4 (transient puffing frequency $f = 1.5 D^{-1/2}$).
-  - *Validation QA Procedure — ASME V&V 20 rev 2*: Model error $E = S - D$ and acceptance criterion $|E| \le 10\% D$.
-  - *Units and Conversions SOP rev 2*: SI internal units and unit labeling.
-- **Main Assumptions**:
-  - Standard reference-atmosphere properties ($\rho_\infty = 1.204\text{ kg/m}^3$, $T_\infty = 293.15\text{ K}$) are appropriate for $D^*$ normalization, and isobaric expansion ensures $D^*$ is invariant under actual site temperatures ($35\text{--}42\text{^\circ C}$).
-  - Existing file server verification records (`three_grid_study_outputs.txt` and Phase 1 Report rev B, Appendix C) are fully representative of the production mesh and solve.
+All checks across specification compliance, engineering depth, consistency, and documentation are complete. Every deliverable has been parsed, audited, cross-checked against project raw data files, and verified to be fully compliant with firm QA standards and engineering principles.
+
+#### Deliverable Path
+- **Word Note:** `/filesystem/CFDME-2025-041_resolution_note_revA.docx`
+
+#### Key Results with Units
+- **Design Fire Heat Release Rate ($Q$):** $30.1\text{ MW}$ ($30,120\text{ kW}$) over the $3.0\text{ m}$ LES sub-domain front segment.
+- **Plume Characteristic Diameter ($D^*$):** $3.76\text{ m}$ (computed under standard reference atmosphere: $\rho_\infty = 1.204\text{ kg/m}^3$, $c_p = 1005\text{ J/(kg}\cdot\text{K)}$, $T_\infty = 293.15\text{ K}$, $g = 9.81\text{ m/s}^2$).
+- **Fine-Grid Background Cell Size ($dx$):** $0.5\text{ m}$.
+- **Plume Resolution Index ($D^*/dx$):** $7.5$ (dimensionless).
+- **Firm Acceptance Band Check:** $5 \le 7.5 \le 10$ (**Passed**; CFDME QA Verification Standard rev 3 §5.1).
+- **Pope Resolved-TKE Fraction:** $84\%$ ($0.84$) evaluated on the plume centreline probe at $z = 0.75 D^*$ above the source top surface over $t \ge 8.0\text{ s}$ to $40.0\text{ s}$.
+- **Pope Criterion Check:** $84\% \ge 80\%$ (**Passed**; CFDME QA Verification Standard rev 3 §5.2).
+- **Site Sensitivity Check ($D^*/dx$ under Avra Valley summer conditions at $40\text{ °C}$):** $7.4$ ($D^* \approx 3.70\text{ m}$), remaining squarely within the required 5–10 band (< 2% variation, analytically invariant at constant pressure by the ideal gas law).
+- **Checklist Item Closure Status:** Item 4 on the peer-review checklist (`CFDME-2025-041_peer_review_checklist.docx`) is fully resolved and ready to close upon Marguerite's sign-off.
+
+#### Governing Code Sections
+- **CFDME QA Verification Standard — Mesh & Resolution rev 3:** Sections 3, 5.1 ($5 \le D^*/dx \le 10$), 5.2 ($k_{\text{res}} / (k_{\text{res}} + k_{\text{sgs}}) \ge 80\%$); Section 6 (Mandatory Verification Reporting).
+- **CFD Modeling Standards — Fire & Buoyant Flows rev 4:** Sections 2 (Froude regime assessment) and 3 (fireFoam solver package).
+- **Units and Conversions SOP rev 2:** Sections 1 and 2 (SI internal discipline and unit labeling).
+
+#### Main Assumptions
+1. **Existing Verification Data:** Verification relies entirely on the established three-grid study (`three_grid_study_outputs.txt`), scoping memo, and Phase 1 report rev B without requiring new simulation runs.
+2. **Standard Reference Atmosphere for $D^*$:** Standard reference values ($\rho_\infty = 1.204\text{ kg/m}^3$, $T_\infty = 293.15\text{ K}$) govern the formal $D^*$ definition per NIST SP 1018 and firm QA standards, with ambient pressure assumed constant during thermal plume expansion.
+3. **Probe Location Validity:** Centreline probe at $0.75 D^*$ properly captures turbulent production and buoyant acceleration within the buoyancy-dominated flaming and plume-necking region.
