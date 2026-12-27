@@ -22,6 +22,6 @@ if __name__=="__main__":
     judge=[r for r in rows if r["grading"]!="checks"]
     assert len(checks)==24 and len(judge)==34
     with open(sys.argv[2],"a") as f:
-        for key,rs in [("probe",probe),("remaining",remaining),("checks",checks),("judge",judge),("all",rows)]:
+        for key,rs in [("probe",probe),("remaining",remaining),("checks",checks),("judge",judge),("judge_remaining",[r for r in judge if r["task"]!=PROBE]),("all",rows)]:
             print(key+"="+json.dumps({"include":rs},separators=(",",":")),file=f)
     print("Pinned index:",len(rows),"planned distinct task/model cells; probes:",len(probe),"remaining:",len(remaining),"checks-only:",len(checks),"judge-required:",len(judge))
