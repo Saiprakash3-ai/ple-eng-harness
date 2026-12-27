@@ -27,6 +27,17 @@ import posixpath
 import time
 
 PLAN_PATH = os.environ.get("PLAN_PATH", "/tmp/ple_plan.md")
+MANIFEST_PATH = "/tmp/ple_deliverables.json"
+ARTIFACT_MANIFEST = os.environ.get("ARTIFACT_MANIFEST", "0") == "1"
+MANIFEST_PROMPT = (
+    "\nBefore your first completion message and after changes to deliverables, use write_file "
+    "to replace /tmp/ple_deliverables.json with a JSON array of up to 64 exact file paths "
+    "for intended final deliverables, including those created by bash, CAD or other tools. "
+    "Use absolute or workdir-relative paths from this task only; exclude inputs, drafts, "
+    "temporary files, the plan and the manifest itself. This is a private working inventory, "
+    "not a task deliverable. Reopen each file and independently verify its engineering contents. "
+    "Listing a path does not establish existence or correctness."
+)
 VERIFY_ROUNDS = int(os.environ.get("VERIFY_ROUNDS", "3"))
 # a verification round only starts if at least this share of the task's time is
 # left (and at least VERIFY_MIN_SEC), so it never costs the deliverables
@@ -139,7 +150,7 @@ and decisions so far, and what remains to do. Be specific."""
 def system_prompt(workdir: str, mcp: str, minutes: object) -> str:
   return SYSTEM.format(
       workdir=workdir, mcp=mcp, minutes=minutes, plan_path=PLAN_PATH
-  )
+  ) + (MANIFEST_PROMPT if ARTIFACT_MANIFEST else "")
 
 
 def first_message(instruction: str) -> str:
@@ -173,6 +184,7 @@ def verify_prompt(round_number: int) -> str:
   return (
       _REVIEW_HEAD
       + body.format(n=n, plan_path=PLAN_PATH)
+      + (MANIFEST_PROMPT if ARTIFACT_MANIFEST else "")
       + _REVIEW_TAIL
   )
 
@@ -186,12 +198,12 @@ EMPTY_SUMMARY_REASON = "You ended without a written answer."
 
 def fallback_summary(paths) -> str:
   """A minimal final message for a run whose model never wrote one."""
-  files = [p for p in paths if posixpath.normpath(p) != posixpath.normpath(PLAN_PATH)]
+  files = [p for p in paths if posixpath.normpath(p) not in {posixpath.normpath(PLAN_PATH), posixpath.normpath(MANIFEST_PATH)}]
   lines = ["No model-written final summary was available.",
            "The evaluator reported successful write or edit operations for the"
            " following paths. This is an operation history, not proof of current"
            " file existence, deliverable completeness or engineering correctness."]
-  lines += [f"- {p}" for p in files] or ["- (no confirmed non-plan write or edit operations; other tools may have produced files)"]
+  lines += [f"- {p}" for p in files] or ["- (no confirmed deliverable write or edit operations; other tools may have produced files)"]
   return "\n".join(lines)
 
 
