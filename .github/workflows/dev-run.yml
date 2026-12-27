@@ -12,6 +12,7 @@ on:
           - gemini-smoke
           - checks-only
           - judge-only
+          - export-diagnostic
         default: probe
       entry_ref:
         description: "Exact 40-hex candidate commit"
@@ -28,7 +29,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ple-local-judge-v18
+  group: ple-local-export-v20
   cancel-in-progress: false
 env:
   PLE_REF: "40357c967e22240509792623c54ffd4a61e044d3"
@@ -142,9 +143,25 @@ jobs:
       stage: independent-check
     secrets:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  export-diagnostic:
+    needs: plan
+    if: ${{ inputs.mode == 'export-diagnostic' }}
+    uses: ./.github/workflows/local-paired-worker.yml
+    with:
+      task: data-hall-mep-routing
+      slot: llama
+      agent: llama3.1:8b
+      grading: checks
+      entry_ref: ${{ inputs.entry_ref }}
+      dataset_revision: ${{ inputs.dataset_revision }}
+      budget_min: ${{ inputs.budget_min }}
+      verify_rounds: ${{ inputs.verify_rounds }}
+      stage: export-diagnostic
+    secrets:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
   aggregate:
     needs: [plan, prove, batch, checks-only]
-    if: ${{ always() && needs.plan.result == 'success' }}
+    if: ${{ always() && needs.plan.result == 'success' && inputs.mode != 'export-diagnostic' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
