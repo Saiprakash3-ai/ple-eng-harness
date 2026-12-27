@@ -9,6 +9,7 @@ on:
         options:
           - probe
           - all-after-probe
+          - gemini-smoke
         default: probe
       entry_ref:
         description: "Exact 40-hex candidate commit"
@@ -30,7 +31,24 @@ concurrency:
 env:
   PLE_REF: "40357c967e22240509792623c54ffd4a61e044d3"
 jobs:
+  gemini-smoke:
+    if: ${{ inputs.mode == 'gemini-smoke' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test credential handling on fake responses
+        run: python3 -m unittest test_gemini_smoke
+      - name: Test Gemini structured response on invented data
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: ${{ vars.GEMINI_FREE_TIER_CONFIRMED }}
+        run: python3 gemini_smoke.py
   plan:
+    if: ${{ inputs.mode != 'gemini-smoke' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
