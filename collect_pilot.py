@@ -23,6 +23,13 @@ def collect(data, provenance):
     rev = data.get("tasks_revision")
     if isinstance(rev,str) and re.fullmatch(r"[0-9a-f]{40}", rev):
         out["dataset_revision"] = rev
+    # Reject comparisons against a missing or changed revision.
+    expected_rev = provenance.get("expected_dataset_revision")
+    if expected_rev is not None and (not isinstance(expected_rev, str)
+            or not re.fullmatch(r"[0-9a-f]{40}", expected_rev)
+            or out.get("dataset_revision") != expected_rev):
+        out["kind"] = "dataset_revision_mismatch"
+        return out
     rows = data.get("tasks")
     if not isinstance(rows,list) or len(rows)!=1 or not isinstance(rows[0],dict) or rows[0].get("id")!=expected:
         out["kind"]="invalid_result_identity"
