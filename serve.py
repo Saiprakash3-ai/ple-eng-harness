@@ -40,6 +40,7 @@ from typing import Any
 import openai
 import harness
 import taskbridge
+import artifact_audit
 
 MODEL = os.environ.get("MODEL_NAME", "")
 # The model's highest reasoning level: max for Claude, GLM, GPT-6 and
@@ -61,6 +62,7 @@ RESPONSES_ONLY = re.compile(
 CACHE_MARK = "claude" in MODEL.lower()
 COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
 TOOL_RESULT_CHARS = 30_000
+ARTIFACT_AUDIT = os.environ.get("ARTIFACT_AUDIT", "0") == "1"
 # MCP tools are offered as functions up to this many characters of JSON in all
 DIRECT_MCP_CHARS = 40_000
 # functions one request may offer (OpenAI's limit), the built-in four included
@@ -897,9 +899,14 @@ class Agent:
           verify_rounds += 1
           nudges, calls_since_review, rejected_review = 0, 0, False
           await self.session.log(f"verification round {verify_rounds}")
+          review_content = harness.verify_prompt(verify_rounds)
+          if ARTIFACT_AUDIT:
+            report = await self.audit_written_artifacts()
+            if report:
+              review_content += "\n\n" + report
           self.messages.append({
               "role": "user",
-              "content": harness.verify_prompt(verify_rounds),
+              "content": review_content,
           })
           continue
         if visible(reply.text) or nudges >= 2:
@@ -1515,6 +1522,24 @@ class Agent:
     await self.session.usage(
         MODEL, usage.prompt_tokens or 0, usage.completion_tokens or 0, cached
     )
+
+  async def audit_written_artifacts(self) -> str:
+    """Bounded read-only check before review; no claim about engineering reward."""
+    paths, omitted = artifact_audit.select_paths(self.written, harness.PLAN_PATH)
+    if not paths:
+      return ""
+    left = self.session.time_left()
+    available = 15.0 if left is None else min(15.0, left - self.finish_margin - 45)
+    if available < 2:
+      return ""
+    try:
+      reply = await asyncio.wait_for(
+          self.session.exec(artifact_audit.command(paths), int(available)),
+          timeout=available,
+      )
+    except (asyncio.TimeoutError, taskbridge.TaskError, RuntimeError, ValueError):
+      return "Read-only artifact audit unavailable; verify files with tools."
+    return artifact_audit.summarize(reply, paths, omitted)
 
   async def run_tool(self, name: str, args: dict[str, Any]) -> str:
     """Dispatches a tool call by `name` and returns its clipped text output.
