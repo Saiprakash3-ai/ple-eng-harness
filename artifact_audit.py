@@ -1,10 +1,10 @@
 # Copyright 2026 The ple-harness authors. Apache-2.0.
-"""Bounded, read-only structural inspection of confirmed agent-written paths.
+"""Bounded, read-only structural inspection of confirmed and agent-declared paths.
 
 No task IDs, expected answers, graders, references, filesystem enumeration, or
 network. File-format sanity is *not* engineering correctness. Only paths from
-the agent's own confirmed write/edit history are considered; outputs created by
-other tools may be absent. Paths are never passed as executable shell text.
+the agent's confirmed writes and explicit intended-deliverable manifest are considered;
+the manifest is not proof that a file exists or satisfies a requirement. Paths are never passed as executable shell text.
 """
 import json
 import posixpath
@@ -13,10 +13,31 @@ import shlex
 MAX_PATHS = 16
 MAX_PATH_CHARS = 512
 MAX_OUTPUT_CHARS = 14000
+MAX_MANIFEST_BYTES = 16384
+MAX_DECLARED_PATHS = 64
+PROTECTED_PREFIXES = ("/proc", "/sys", "/dev", "/etc", "/root", "/run/secrets", "/var/run/secrets")
+def parse_manifest(content, workdir):
+    """Validate an explicitly agent-written list, not task metadata or directory enumeration."""
+    if not isinstance(content,str) or len(content.encode("utf-8",errors="replace"))>MAX_MANIFEST_BYTES:
+        return None
+    try: rows=json.loads(content)
+    except (ValueError,TypeError): return None
+    if not isinstance(rows,list) or len(rows)>MAX_DECLARED_PATHS: return None
+    paths=[]
+    for raw in rows:
+        if (not isinstance(raw,str) or not raw or len(raw)>MAX_PATH_CHARS
+            or any(ord(c)<32 for c in raw) or ".." in raw.split("/")):
+            return None
+        path=posixpath.normpath("/"+raw.lstrip("/") if raw.startswith("/") else posixpath.join(workdir,raw))
+        if not path.startswith("/") or path=="/" or len(path)>MAX_PATH_CHARS or any(path==x or path.startswith(x+"/") for x in PROTECTED_PREFIXES):
+            return None
+        if path not in paths: paths.append(path)
+    return paths
 # The following program runs inside the ordinary allowed task container.
-# It never executes an artifact, decompresses a ZIP member, or modifies a file.
+# It never executes an artifact or modifies a file. Only bounded core Office XML is decompressed.
 CHECKER = r'''
 import ast,csv,io,json,os,stat,sys,zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 MAX_READ=1024*1024
 MAX_ZIP=32*1024*1024
@@ -26,7 +47,7 @@ def nonfinite(_):
     raise ValueError("non-finite JSON constant")
 def inspect(p):
     try: st=os.lstat(p)
-    except FileNotFoundError: return result(p,"review","missing since confirmed write")
+    except FileNotFoundError: return result(p,"review","declared or written file is missing")
     except OSError: return result(p,"unknown","stat failed")
     if not stat.S_ISREG(st.st_mode): return result(p,"unknown","not a regular file; not followed")
     if st.st_size==0: return result(p,"review","empty file; verify intended")
@@ -43,7 +64,16 @@ def inspect(p):
                           ".pptx":{"[Content_Types].xml","ppt/presentation.xml"}}.get(ext,set())
                 if not required<=names: return result(p,"review","expected standard package entries absent")
                 if not entries: return result(p,"review","empty archive")
-            return result(p,"basic_ok","ZIP directory/package structure only; no member content or engineering validation")
+                if len(names)!=len(entries): return result(p,"review","duplicate archive member names")
+                # Parse only the two known core XML entries with explicit bounded reads.
+                for member in sorted(required):
+                    info=z.getinfo(member)
+                    if info.file_size>MAX_READ: return result(p,"unknown","core XML exceeds bounded inspection size")
+                    with z.open(info) as f: core=f.read(MAX_READ+1)
+                    if len(core)>MAX_READ: return result(p,"unknown","core XML read limit reached")
+                    try: ET.fromstring(core)
+                    except ET.ParseError: return result(p,"review","core Office package XML is malformed")
+            return result(p,"basic_ok","ZIP directory and bounded core XML only; engineering semantics not checked")
         if ext in {".py",".json",".csv",".tsv"} and st.st_size<=MAX_READ:
             with open(p,"r",encoding="utf-8-sig",errors="strict",newline="") as f:
                 text=f.read(MAX_READ+1)
@@ -52,8 +82,14 @@ def inspect(p):
             elif ext==".json": json.loads(text,parse_constant=nonfinite)
             else:
                 rows=csv.reader(io.StringIO(text),delimiter="\t" if ext==".tsv" else ",",strict=True)
-                if next(rows,None) is None: return result(p,"review","no delimited rows")
-                for _ in rows: pass
+                first=next(rows,None)
+                if first is None: return result(p,"review","no delimited rows")
+                count=0
+                for row in rows:
+                    if not row: continue
+                    count+=1
+                    if len(row)!=len(first): return result(p,"review","inconsistent delimited row width; verify intended format")
+                if not count: return result(p,"review","single delimited row; verify required data are present")
             return result(p,"basic_ok","parsed common text format; values and requirements not checked")
         if ext in {".pdf",".ifc"}:
             with open(p,"rb") as f:
@@ -71,15 +107,16 @@ def inspect(p):
 paths=json.loads(sys.argv[1])
 print(json.dumps([inspect(p) for p in paths],ensure_ascii=True,separators=(",",":")))
 '''
-def select_paths(written,plan_path):
-    """Prioritize recent confirmed path operations; exclude the plan file."""
-    plan=posixpath.normpath(plan_path)
+def select_paths(written,plan_path,declared=(),manifest_path=None):
+    """Prioritize explicitly declared deliverables, then confirmed operations; bounded."""
+    ignored={posixpath.normpath(plan_path)}
+    if manifest_path: ignored.add(posixpath.normpath(manifest_path))
     paths=[]
-    for raw in reversed(tuple(written)):
+    for raw in (*declared,*reversed(tuple(written))):
         if not isinstance(raw,str) or not raw.startswith("/") or len(raw)>MAX_PATH_CHARS:
             continue
         p=posixpath.normpath(raw)
-        if p!=plan and p not in paths: paths.append(p)
+        if p not in ignored and p not in paths: paths.append(p)
     return paths[:MAX_PATHS],max(0,len(paths)-MAX_PATHS)
 def command(paths):
     if not paths or len(paths)>MAX_PATHS: raise ValueError("bounded path set required")
@@ -94,12 +131,12 @@ def summarize(reply,paths,omitted=0):
     except (TypeError,ValueError): return "Read-only artifact audit returned invalid output; verify files with tools."
     if not isinstance(rows,list) or len(rows)!=len(paths):
         return "Read-only artifact audit identity mismatch; verify files with tools."
-    text=["Read-only audit of confirmed write/edit paths (not a complete deliverable inventory or engineering validation):"]
+    text=["Read-only audit of confirmed write/edit and explicitly declared deliverable paths (not a complete inventory or engineering validation):"]
     for p,row in zip(paths,rows):
         if (not isinstance(row,dict) or row.get("path")!=p or row.get("status") not in {"review","basic_ok","unknown"}
             or not isinstance(row.get("detail"),str) or len(row["detail"])>180):
             return "Read-only artifact audit identity mismatch; verify files with tools."
         text.append(f"- {json.dumps(p)}: {row['status']} — {row['detail']}")
-    if omitted: text.append(f"- {omitted} additional confirmed paths not inspected due to bound.")
+    if omitted: text.append(f"- {omitted} additional paths not inspected due to bound.")
     text.append("Investigate review flags, use actual engineering checks, and explicitly check deliverables produced by other tools. Do not equate basic_ok with correctness.")
     return "\n".join(text)
