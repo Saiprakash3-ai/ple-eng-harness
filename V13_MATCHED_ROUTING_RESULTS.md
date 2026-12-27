@@ -1,0 +1,14 @@
+# V13 matched routing pilot — measured diagnostic evidence (Dec 27, 2026)
+
+Official evaluator: 40357c967e22240509792623c54ffd4a61e044d3; dataset: a10b6d1b56534e2b029615b9df903e13d0a20ad7. Exact V13 entry e88b81505a208daf405afc89c67917e08871b880; tools 90aa02c0cf512380d7c0f8c2d2107a11ae6fc963. Parameters: same 50-minute cap, 3 verification rounds, 8,000 compaction threshold, 2,048 max output, vision disabled, checks-only, no cloud. Config SHA-256 a1da2e93e64658f8a6888fb596e0fc6049f3cac71d54f43f4d0917b822d5eec9. Pinned local models Qwen3-VL 8B (`70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb`) and Llama 3.1 8B (`46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e`).
+
+| Public dev task | Model | Normalized diagnostic reward | Runtime (s) | Input tokens | Output tokens | GitHub job |
+|---|---|---:|---:|---:|---:|---:|
+| data-hall-mep-routing | Qwen | 0.0 | 2973 | 281147 | 6445 | 161225804000 |
+| data-hall-mep-routing | Llama | 0.0 | 1506 | 56298 | 2034 | 161225804021 |
+| data-hall-mep-routing-offset | Qwen | 0.0 | 2973 | 626250 | 7362 | 161225804128 |
+| data-hall-mep-routing-offset | Llama | 0.0 | 1902 | 128104 | 2176 | 161238295287 |
+
+All four official summaries report measured=true, kind=ok, evaluator exit 1, collector exit 0, measurement_valid=true, local_export_ok=false; no accepted local deliverable bundle. They are paired diagnostic measurements, **not submission-ready artifacts** or full 29-task results. Qwen's two-task reported total input+output token count is 921,204; Llama's is 188,612, 79.53% lower. Llama's combined runtime was 42.68% lower. Both had zero measured reward. This is a model/cost comparison on two failed tasks, not evidence that the cheaper model has better engineering accuracy or that lower compute is inherently optimal. Reported token counts include cached input and are not monetary charges; model tokenizer differences limit comparisons.
+
+The public evaluator separates measurement and artifact export. The exact historical export error category was not retained; no specific engineering root cause has been established. V19 candidate 45e6829d05d4d9f9d3a6a61d10e9ecdcd0ff15d2 adds bounded agent-declared artifact inspection and format checks. New isolated V20 tooling 920f32d810afe306e781590fa4ce4a68a38fb3b9 run [#63](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52148533206) is testing V19 on the same Llama routing task with the same pinned 50-minute cap and three review rounds, adding safe error categories. Do not assume an accuracy gain until its reward is measured. The full V13 run [#61](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52139726502) and rubric probes [#62](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52140047754) are separate. No gated contents, task files, or raw logs are reproduced here.
