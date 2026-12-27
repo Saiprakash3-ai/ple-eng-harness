@@ -84,6 +84,10 @@ jobs:
           git -C ple fetch --quiet --depth 1 https://github.com/google-research/ple.git "$PLE_REF"
           git -C ple checkout --quiet --detach FETCH_HEAD
           python3 tools/paired_worker.py
+      - name: Test read-only artifact review reporting on synthetic files
+        if: inputs.stage == 'export-diagnostic'
+        working-directory: ple
+        run: PYTHONPATH="$PWD" uv run python ../tools/test_safe_artifact_review.py
       - name: Require exact dataset revision before any model request
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -157,6 +161,14 @@ jobs:
           set -e
           printf 'Official evaluator exit code: %s\n' "$rc"
           bash ../tools/finish_measurement.sh "$rc" ../pilot-run/results.json ../safe-evidence/ci.json ../safe-evidence ../run.log
+      - name: Classify run-local artifact review without raw content
+        if: always() && inputs.stage == 'export-diagnostic'
+        continue-on-error: true
+        run: |
+          if [[ -d ple && -d pilot-run ]]; then
+            cd ple
+            PYTHONPATH="$PWD" uv run python ../tools/safe_artifact_review.py ../pilot-run "$TASKS" ../safe-evidence/artifact-review.json
+          fi
       - name: Collect only aggregate request health
         if: always()
         run: curl -sf localhost:4000/health/liveliness > safe-evidence/proxy-health.json || rm -f safe-evidence/proxy-health.json
