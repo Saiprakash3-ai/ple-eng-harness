@@ -16,18 +16,19 @@ on:
           - gemini
           - local-qwen
         default: gemini
-      max_tasks:
-        description: "Set 1"
-        default: "1"
+      checks_only:
+        description: "True = local open weights and official programmatic checks only; no cloud"
+        type: boolean
+        default: false
       verify_rounds:
         description: "Blank = 3; 0 to 3 = explicit ablation"
         default: ""
       budget_min:
         description: "Matched per-task cap in minutes: 50, 100 or 200"
         default: "100"
-      max_parallel:
-        description: "Set 1"
-        default: "1"
+      dataset_revision:
+        description: "Exact dataset SHA for matched runs; blank = record current revision before solver"
+        default: ""
       free_rpm:
         description: "Authorized requests per minute (1 to 10)"
         default: "5"
@@ -50,8 +51,8 @@ env:
   VERIFY_OVERRIDE: ${{ inputs.verify_rounds || '3' }}
   BUDGET_MIN: ${{ inputs.budget_min || '100' }}
   RPM: ${{ inputs.free_rpm || '5' }}
-  MAX_TASKS: ${{ inputs.max_tasks || '1' }}
-  PARALLEL: ${{ inputs.max_parallel || '1' }}
+  CHECKS_ONLY: ${{ inputs.checks_only }}
+  EXPECTED_DATASET_REVISION: ${{ inputs.dataset_revision }}
   EXPORT: ${{ inputs.export }}
   PLE_REF: "40357c967e22240509792623c54ffd4a61e044d3"
   MODEL_PROXY_URL: http://localhost:4000
@@ -80,12 +81,19 @@ jobs:
           mkdir -p safe-evidence
           uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/check_proxy.py
           python3 tools/collect_pilot.py --selftest
+          python3 tools/test_pilot_report.py
+          python3 tools/test_task_gate.py
           mv proxy-checks.json safe-evidence/
           git -C tools rev-parse HEAD > safe-evidence/tools_sha.txt
       - name: Validate bounded free-only inputs
         if: env.TASKS != 'smoke'
         run: |
-          [[ "$MAX_TASKS" = 1 && "$PARALLEL" = 1 && "$EXPORT" = false ]]
+          [[ "$EXPORT" = false ]]
+          [[ "$CHECKS_ONLY" = true || "$CHECKS_ONLY" = false ]]
+          [[ -z "$EXPECTED_DATASET_REVISION" || "$EXPECTED_DATASET_REVISION" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$CHECKS_ONLY" = true ]]; then
+            [[ "$AGENT_BACKEND" = local-qwen && "$TASKS" != local-smoke ]]
+          fi
           [[ "$AGENT_BACKEND" = gemini || "$AGENT_BACKEND" = local-qwen ]]
           [[ "$RPM" =~ ^([1-9]|10)$ && "$VERIFY_OVERRIDE" =~ ^[0-3]$ ]]
           [[ "$BUDGET_MIN" =~ ^(50|100|200)$ ]]
@@ -110,12 +118,13 @@ jobs:
           git -C ple remote add origin https://github.com/google-research/ple.git
           git -C ple fetch --quiet --depth 1 origin "$PLE_REF"
           git -C ple checkout --quiet --detach FETCH_HEAD
+          python3 tools/task_gate.py ple/eval/dev_set.yaml "$TASKS" "$AGENT_BACKEND" "$CHECKS_ONLY" > safe-evidence/task-mode.json
           python3 - <<'PY'
           import hashlib,json,os,re,subprocess
           from pathlib import Path
-          ids = re.findall(r"^- id: (\S+)", Path("ple/eval/dev_set.yaml").read_text(), re.M)
           task = os.environ["TASKS"]
-          assert len(ids)==29 and len(set(ids))==29 and task in ids, "Expected one official dev task ID"
+          gate=json.loads(Path("safe-evidence/task-mode.json").read_text())
+          assert gate["task"]==task
           p=Path("entry/submission.yaml")
           src = p.read_text()
           m = re.search(r"^model_api:\s*['\"]?google-cloud/([\w.-]+)", src, re.M)
@@ -137,12 +146,43 @@ jobs:
           provenance={"task":task,"entry_sha":sha("entry"),"tools_sha":sha("tools"),"evaluator_sha":sha("ple"),
               "declared_model_api":"google-cloud/"+m[1],
               "actual_agent_model":os.environ["LOCAL_MODEL"] if backend=="local-qwen" else os.environ["AISTUDIO_MODEL"],
-              "actual_agent_backend":backend,"actual_judge_model":os.environ["JUDGE_AISTUDIO_MODEL"],
+              "actual_agent_backend":backend,"grading_mode":gate["grading"],
+              "cloud_disabled":gate["cloud_disabled"],
+              "actual_judge_model":None if gate["cloud_disabled"] or gate["grading"]=="checks" else os.environ["JUDGE_AISTUDIO_MODEL"],
               "config":config,"config_sha256":hashlib.sha256(src.encode()).hexdigest(),
               "mode":"manual_one_task_non_exporting_matched_config"}
           Path("safe-evidence/ci.json").write_text(json.dumps(provenance,indent=2)+"\n")
           with open(os.environ["GITHUB_ENV"],"a") as f:
               f.write("SERVED_AS="+m[1]+"\nJUDGE_MODEL="+m[1]+"\n")
+          PY
+      - name: Resolve dataset revision metadata before any model request
+        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        working-directory: ple
+        run: |
+          test -n "$HF_TOKEN"
+          uv run python - <<'PY'
+          from huggingface_hub import HfApi
+          import json, os, re, yaml
+          from pathlib import Path
+          try:
+              repo = yaml.safe_load(Path("eval/dev_set.yaml").read_text())["tasks_repo"]
+              observed = HfApi().repo_info(repo, repo_type="dataset", revision="main",
+                                          token=os.environ["HF_TOKEN"]).sha
+          except Exception:
+              raise SystemExit("Dataset revision preflight unavailable; no solver run")
+          if not isinstance(observed,str) or not re.fullmatch(r"[0-9a-f]{40}",observed):
+              raise SystemExit("Unavailable revision; no solver run")
+          expected = os.environ["EXPECTED_DATASET_REVISION"]
+          if expected and observed != expected:
+              raise SystemExit("Dataset revision changed; no solver run")
+          p=Path("../safe-evidence/ci.json")
+          d=json.loads(p.read_text())
+          d["expected_dataset_revision"]=observed
+          d["dataset_revision_preflight"]=observed
+          p.write_text(json.dumps(d,indent=2)+"\n")
+          print("Dataset revision verified:", observed)
           PY
       - name: Prepare official evaluator runner
         if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
@@ -164,7 +204,7 @@ jobs:
           # Record the model content hash, not the task inputs.
           curl -fs http://127.0.0.1:11434/api/tags | python3 -c 'import json,os,sys; d=json.load(sys.stdin); a=[{"name":x["name"],"digest":x["digest"]} for x in d["models"] if x["name"]==os.environ["LOCAL_MODEL"]]; assert len(a)==1; print(json.dumps(a))' > safe-evidence/local-model-digest.json
       - name: Start local-only proxy (cloud route disabled)
-        if: env.TASKS == 'local-smoke'
+        if: env.TASKS == 'local-smoke' || env.CHECKS_ONLY == 'true'
         run: |
           key=$(openssl rand -hex 24)
           echo "::add-mask::$key"
@@ -173,7 +213,7 @@ jobs:
           for i in $(seq 30); do curl -sf localhost:4000/health/liveliness && exit 0; sleep 2; done
           exit 1
       - name: Start single-key quota aware cloud judge and agent router
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
+        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke' && env.CHECKS_ONLY != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
@@ -188,7 +228,7 @@ jobs:
         if: env.TASKS != 'smoke' && env.AGENT_BACKEND == 'local-qwen'
         run: python3 tools/local_preflight.py
       - name: Confirm limited cloud judge capacity before downloading dev tasks
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
+        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke' && env.CHECKS_ONLY != 'true'
         run: |
           # One minimal synthetic probe; never print prompt or raw response.
           code=$(curl -s -o "$RUNNER_TEMP/quota-probe.json" -w '%{http_code}' --max-time 160 \
@@ -210,8 +250,8 @@ jobs:
           rc=$?
           set -e
           printf 'Official evaluator exit code: %s\n' "$rc"
-          python3 ../tools/collect_pilot.py ../pilot-run/results.json ../safe-evidence/ci.json ../safe-evidence/pilot-summary.json
-          exit "$rc"
+          bash ../tools/finish_pilot.sh "$rc" ../pilot-run/results.json \
+            ../safe-evidence/ci.json ../safe-evidence
       - name: Collect aggregate proxy health only
         if: always() && env.TASKS != 'smoke'
         run: curl -sf localhost:4000/health/liveliness > safe-evidence/proxy-health.json || rm -f safe-evidence/proxy-health.json
