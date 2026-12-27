@@ -7,6 +7,8 @@ async def main():
     calls=[]
     async def local(r):
         b=await r.json(); calls.append((b,r.headers.get("Authorization")))
+        if b.get("messages",[{}])[0].get("content")=="synthetic failure":
+            return web.json_response({"error":{"message":"context length exceeded, private text"}},status=400)
         if b.get("stream"): return web.Response(text="data: [DONE]\n\n",content_type="text/event-stream")
         return web.json_response({"model":b["model"],"choices":[{"message":{"content":"synthetic"}}]})
     a=web.Application();a.router.add_post("/v1/chat/completions",local)
@@ -25,5 +27,10 @@ async def main():
             assert all(x[1] is None for x in calls)
             h=await (await c.get("/health/liveliness")).json()
             assert h["cloud_disabled"] and h["agent_ok"]==h["judge_ok"]==1 and h["rejected"]==2
-            print("Local paired proxy: 7/7 synthetic assertions passed")
+            r=await post("alias-judge",messages=[{"role":"user","content":"synthetic failure"}])
+            assert r.status==400 and "private text" not in await r.text()
+            h=await (await c.get("/health/liveliness")).json()
+            assert h["judge_http_400"]==1 and h["judge_reason_context_limit"]==1 and h["judge_errors"]==1
+            assert "private text" not in str(h) and h["judge_request_bytes_lt16k"]==2
+            print("Local paired proxy diagnostic assertions passed")
 asyncio.run(main())
