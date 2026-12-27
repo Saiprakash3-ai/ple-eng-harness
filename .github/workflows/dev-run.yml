@@ -10,6 +10,7 @@ on:
           - probe
           - all-after-probe
           - gemini-smoke
+          - checks-only
         default: probe
       entry_ref:
         description: "Exact 40-hex candidate commit"
@@ -54,6 +55,7 @@ jobs:
     outputs:
       probe: ${{ steps.matrix.outputs.probe }}
       remaining: ${{ steps.matrix.outputs.remaining }}
+      checks: ${{ steps.matrix.outputs.checks }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,6 +82,7 @@ jobs:
           python3 test_paired_aggregate.py ple/eval/dev_set.yaml
   prove:
     needs: plan
+    if: ${{ inputs.mode == 'probe' || inputs.mode == 'all-after-probe' }}
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -117,8 +120,28 @@ jobs:
       stage: batch
     secrets:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  checks-only:
+    needs: plan
+    if: ${{ inputs.mode == 'checks-only' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.plan.outputs.checks) }}
+    uses: ./.github/workflows/local-paired-worker.yml
+    with:
+      task: ${{ matrix.task }}
+      slot: ${{ matrix.slot }}
+      agent: ${{ matrix.agent }}
+      grading: ${{ matrix.grading }}
+      entry_ref: ${{ inputs.entry_ref }}
+      dataset_revision: ${{ inputs.dataset_revision }}
+      budget_min: ${{ inputs.budget_min }}
+      verify_rounds: ${{ inputs.verify_rounds }}
+      stage: independent-check
+    secrets:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
   aggregate:
-    needs: [plan, prove, batch]
+    needs: [plan, prove, batch, checks-only]
     if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
