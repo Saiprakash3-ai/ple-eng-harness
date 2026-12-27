@@ -71,6 +71,7 @@ jobs:
           uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/test_pair_proxy.py
           python3 tools/collect_pilot.py --selftest
           python3 tools/test_pilot_report.py
+          python3 tools/test_measurement_status.py
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.ENTRY_REF }}
@@ -155,7 +156,7 @@ jobs:
           rc=$?
           set -e
           printf 'Official evaluator exit code: %s\n' "$rc"
-          bash ../tools/finish_pilot.sh "$rc" ../pilot-run/results.json ../safe-evidence/ci.json ../safe-evidence
+          bash ../tools/finish_measurement.sh "$rc" ../pilot-run/results.json ../safe-evidence/ci.json ../safe-evidence ../run.log
       - name: Collect only aggregate request health
         if: always()
         run: curl -sf localhost:4000/health/liveliness > safe-evidence/proxy-health.json || rm -f safe-evidence/proxy-health.json
