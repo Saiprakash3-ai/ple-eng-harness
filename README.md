@@ -1,5 +1,5 @@
-# PLE Engineering Evidence Harness — V8 candidate (source-only)
-This is a proposed improvement to the user's V7 candidate. It is not yet a submitted or officially evaluated entry. Only source files are newly uploaded. This experimental branch may inherit historical artifacts and workflows from main; these are NOT V8 evidence. Do not submit or use inherited artifacts. Run the guarded evaluation from ci-quota-guard-v9 with this exact entry SHA and regenerate evaluation exports using only the official kit. The existing main branch remains unchanged.
+# PLE Engineering Evidence Harness — V13 artifact-audit candidate (source-only)
+This is a proposed improvement to the exact V8 candidate 4f4e100495ae7b14529afcc2018eaea8fdbb8c20; the V8 source remains pinned for the running paired benchmark. It is not yet a submitted or officially evaluated entry. No historical artifacts are included in this directory.
 
 ## Features
 - Plan-first project checklist; evidence register; explicit units, code scope, assumptions, hard constraints, feasible checkpoints, independent numerical/geometric verification.
@@ -21,3 +21,9 @@ Use pinned official google-research/ple kit and comply with its prerequisites an
 Local experimental model and judge choices must be disclosed. Current Kaggle evaluation page allows local/personal models to generate artifacts while targeting one sponsored model at Stage 2; upstream fair-play text is stricter, so confirm any conflict with organizers. Never manually edit or transfer outputs across distinct harness code. Use actual evaluator exports, commit required files, and verify the exact SHA. No paid compute or API access is authorized.
 
 Offline regression scripts live outside the candidate directory in the evidence kit. Do not copy analysis, historical results, fixtures or baseline code into the submitted harness.
+
+## V13 change (not measured on PLE)
+
+The opt-in `ARTIFACT_AUDIT=1` basic integrity pass inspects at most 16 confirmed write/edit paths inside the authorized task environment before each review, for at most 15 seconds with additional wrap-up reserve. It never executes artifacts, decompresses members, modifies files, scans input folders, or reads the benchmark grader. It detects missing/empty outputs, common text parse errors, ZIP package directory structure, and simple PDF/IFC boundary markers. Unknown and uninspected files are explicitly identified. This is not an engineering check or full output inventory; paths written by other tools may not appear. The gate does not credit the audit itself as independent agent model inspection.
+
+Controlled synthetic tests passed 16/16 parser/boundary assertions, 20/20 V8 agent-loop checks with audit enabled and disabled, 22/22 previous regression checks, and a paired same-script malformed-JSON test (audit off: no flag; on: flag; no mutation). No real benchmark reward improvement is claimed. Keep V8 and V13 source identities separate and use the same model/judge/dataset/configuration for a genuine comparison.
