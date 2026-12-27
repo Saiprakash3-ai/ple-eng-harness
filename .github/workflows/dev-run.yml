@@ -11,6 +11,7 @@ on:
           - all-after-probe
           - gemini-smoke
           - checks-only
+          - judge-only
         default: probe
       entry_ref:
         description: "Exact 40-hex candidate commit"
@@ -27,7 +28,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ple-local-paired-v12
+  group: ple-local-judge-v18
   cancel-in-progress: false
 env:
   PLE_REF: "40357c967e22240509792623c54ffd4a61e044d3"
@@ -56,6 +57,7 @@ jobs:
       probe: ${{ steps.matrix.outputs.probe }}
       remaining: ${{ steps.matrix.outputs.remaining }}
       checks: ${{ steps.matrix.outputs.checks }}
+      judge_remaining: ${{ steps.matrix.outputs.judge_remaining }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,7 +84,7 @@ jobs:
           python3 test_paired_aggregate.py ple/eval/dev_set.yaml
   prove:
     needs: plan
-    if: ${{ inputs.mode == 'probe' || inputs.mode == 'all-after-probe' }}
+    if: ${{ inputs.mode == 'probe' || inputs.mode == 'all-after-probe' || inputs.mode == 'judge-only' }}
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -102,11 +104,11 @@ jobs:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
   batch:
     needs: [plan, prove]
-    if: ${{ needs.prove.result == 'success' && inputs.mode == 'all-after-probe' }}
+    if: ${{ needs.prove.result == 'success' && (inputs.mode == 'all-after-probe' || inputs.mode == 'judge-only') }}
     strategy:
       fail-fast: false
       max-parallel: 3
-      matrix: ${{ fromJSON(needs.plan.outputs.remaining) }}
+      matrix: ${{ fromJSON(inputs.mode == 'judge-only' && needs.plan.outputs.judge_remaining || needs.plan.outputs.remaining) }}
     uses: ./.github/workflows/local-paired-worker.yml
     with:
       task: ${{ matrix.task }}
