@@ -2,7 +2,7 @@
 import asyncio
 import json
 import os
-from aiohttp import ClientSession, ClientTimeout, web
+from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
 AGENTS = {"qwen3-vl:8b-instruct", "llama3.1:8b"}
 JUDGE = "qwen3-vl:8b-instruct"
@@ -14,6 +14,30 @@ if AGENT not in AGENTS or not KEY:
 UPSTREAM = "http://127.0.0.1:11434/v1/chat/completions"
 stats = dict(agent_requests=0, agent_ok=0, agent_errors=0,
              judge_requests=0, judge_ok=0, judge_errors=0, rejected=0)
+
+# These keys are fixed categories only; no payloads, error text, or secrets are recorded.
+def classify_error(raw):
+    try:
+        obj=json.loads(raw)
+        msg=obj.get("error","")
+        if isinstance(msg,dict): msg=msg.get("message","")
+        if not isinstance(msg,str): return "other"
+        msg=msg.lower()
+    except (ValueError,TypeError,AttributeError):
+        return "other"
+    for category,terms in (
+        ("context_limit",("context length","context window","context_length","too many tokens","exceeds context")),
+        ("structured_output",("json schema","response_format","unsupported schema","grammar","invalid schema")),
+        ("memory",("out of memory","not enough memory","requires more system memory","unable to allocate")),
+        ("model_missing",("model not found","no such model","model is not available")),
+        ("timeout",("timeout","timed out","deadline exceeded")),
+    ):
+        if any(term in msg for term in terms): return category
+    return "other"
+
+def increment(role, category):
+    key=role+"_"+category
+    stats[key]=stats.get(key,0)+1
 
 def prepare(body, model):
     # Keep messages/tool definitions/response schema intact. Remove only explicit
@@ -42,22 +66,38 @@ async def chat(req):
     role="judge" if body["model"].endswith("-judge") else "agent"
     model=JUDGE if role=="judge" else AGENT
     stats[role+"_requests"] += 1
+    size=len(json.dumps(body,separators=(",",":"),ensure_ascii=False).encode())
+    bin_name="lt16k" if size<16384 else "lt64k" if size<65536 else "lt256k" if size<262144 else "ge256k"
+    increment(role,"request_bytes_"+bin_name)
     try:
         resp=await req.app["session"].post(UPSTREAM,json=prepare(body,model),
                     headers={"Content-Type":"application/json"})
-    except (OSError, asyncio.TimeoutError):
+    except (OSError, ClientError, asyncio.TimeoutError) as e:
         stats[role+"_errors"] += 1
+        increment(role,"transport_timeout" if isinstance(e,asyncio.TimeoutError) else "transport_error")
         return web.json_response({"error":{"message":"local model unavailable"}},status=503)
     try:
         if resp.status != 200:
             stats[role+"_errors"] += 1
+            increment(role,"http_"+str(resp.status))
+            try:
+                # Read only a bounded prefix to recognize known API failure categories.
+                increment(role,"reason_"+classify_error(await resp.content.read(8192)))
+            except (OSError,ClientError,asyncio.TimeoutError):
+                increment(role,"reason_unreadable")
             # Do not log or include model-supplied error text in public evidence.
             return web.json_response({"error":{"message":"local model rejected request"}},status=resp.status)
-        stats[role+"_ok"] += 1
         out=web.StreamResponse(status=200,headers={"Content-Type":resp.headers.get("Content-Type","application/json")})
         await out.prepare(req)
-        async for chunk in resp.content.iter_any(): await out.write(chunk)
-        await out.write_eof()
+        try:
+            async for chunk in resp.content.iter_any(): await out.write(chunk)
+            await out.write_eof()
+            stats[role+"_ok"] += 1
+        except (OSError,ClientError,asyncio.TimeoutError):
+            stats[role+"_errors"] += 1
+            increment(role,"stream_failed")
+            # Do not synthesize a successful completion or alter the stream.
+            raise
         return out
     finally:
         resp.release()
