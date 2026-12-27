@@ -1,264 +1,133 @@
-# Isolated, free-only local model/proxy validation; never exports to main.
+# Isolated, no-cloud paired evaluation. Prove both local agents and real rubric judge before batch.
 name: dev-run
 on:
   workflow_dispatch:
     inputs:
-      tasks:
-        description: "smoke (mock tests), local-smoke (actual local model), or one official dev task ID"
-        default: smoke
-      entry_ref:
-        description: "Exact harness revision for real evaluation"
-        default: "4f4e100495ae7b14529afcc2018eaea8fdbb8c20"
-      agent_backend:
-        description: "Actual agent: gemini free tier or local Qwen open weights"
+      mode:
+        description: "Run a real matched rubric pilot; all-after-probe automatically continues to 58 actual cells if both pilots measure"
         type: choice
         options:
-          - gemini
-          - local-qwen
-        default: gemini
-      checks_only:
-        description: "True = local open weights and official programmatic checks only; no cloud"
-        type: boolean
-        default: false
-      verify_rounds:
-        description: "Blank = 3; 0 to 3 = explicit ablation"
-        default: ""
-      budget_min:
-        description: "Matched per-task cap in minutes: 50, 100 or 200"
-        default: "100"
+          - probe
+          - all-after-probe
+        default: probe
+      entry_ref:
+        description: "Exact 40-hex candidate commit"
+        default: "4f4e100495ae7b14529afcc2018eaea8fdbb8c20"
       dataset_revision:
-        description: "Exact dataset SHA for matched runs; blank = record current revision before solver"
-        default: ""
-      free_rpm:
-        description: "Authorized requests per minute (1 to 10)"
-        default: "5"
-      export:
-        description: "Always false: not a submission export"
-        type: boolean
-        default: false
-
+        description: "Exact 40-hex official dataset revision"
+        default: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
+      budget_min:
+        description: "Matched per-task cap (50, 100 or 200)"
+        default: "50"
+      verify_rounds:
+        description: "Matched review rounds (0 to 3)"
+        default: "3"
 permissions:
   contents: read
 concurrency:
-  group: ple-ci-quota-guard
+  group: ple-local-paired-v12
   cancel-in-progress: false
 env:
-  TASKS: ${{ inputs.tasks || 'smoke' }}
-  ENTRY_REF: ${{ inputs.entry_ref || '4f4e100495ae7b14529afcc2018eaea8fdbb8c20' }}
-  AGENT_BACKEND: ${{ inputs.agent_backend || 'gemini' }}
-  AISTUDIO_MODEL: gemini-3.5-flash-lite
-  JUDGE_AISTUDIO_MODEL: gemini-3.5-flash-lite
-  VERIFY_OVERRIDE: ${{ inputs.verify_rounds || '3' }}
-  BUDGET_MIN: ${{ inputs.budget_min || '100' }}
-  RPM: ${{ inputs.free_rpm || '5' }}
-  CHECKS_ONLY: ${{ inputs.checks_only }}
-  EXPECTED_DATASET_REVISION: ${{ inputs.dataset_revision }}
-  EXPORT: ${{ inputs.export }}
   PLE_REF: "40357c967e22240509792623c54ffd4a61e044d3"
-  MODEL_PROXY_URL: http://localhost:4000
-  LOCAL_MODEL: qwen3-vl:8b-instruct
-  OLLAMA_HOST: 127.0.0.1:11434
-  OLLAMA_NO_CLOUD: "1"
-  OLLAMA_CONTEXT_LENGTH: "16384"
-  OLLAMA_NUM_PARALLEL: "1"
-  OLLAMA_KEEP_ALIVE: "-1"
-
 jobs:
-  pilot:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 10
+    outputs:
+      probe: ${{ steps.matrix.outputs.probe }}
+      remaining: ${{ steps.matrix.outputs.remaining }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          path: tools
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: false
-      - name: Verify mock proxy routing and structured metric extraction
+      - name: Validate exact source, evaluator, dataset and cap
+        env:
+          ENTRY_REF: ${{ inputs.entry_ref }}
+          DATASET_REV: ${{ inputs.dataset_revision }}
+          CAP: ${{ inputs.budget_min }}
+          ROUNDS: ${{ inputs.verify_rounds }}
         run: |
-          mkdir -p safe-evidence
-          uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/check_proxy.py
-          python3 tools/collect_pilot.py --selftest
-          python3 tools/test_pilot_report.py
-          python3 tools/test_task_gate.py
-          mv proxy-checks.json safe-evidence/
-          git -C tools rev-parse HEAD > safe-evidence/tools_sha.txt
-      - name: Validate bounded free-only inputs
-        if: env.TASKS != 'smoke'
+          [[ "$ENTRY_REF" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DATASET_REV" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CAP" =~ ^(50|100|200)$ && "$ROUNDS" =~ ^[0-3]$ ]]
+          git init -q ple
+          git -C ple fetch --quiet --depth 1 https://github.com/google-research/ple.git "$PLE_REF"
+          git -C ple checkout --quiet --detach FETCH_HEAD
+          test "$(git -C ple rev-parse HEAD)" = "$PLE_REF"
+      - name: Pair every official task with both local model families
+        id: matrix
         run: |
-          [[ "$EXPORT" = false ]]
-          [[ "$CHECKS_ONLY" = true || "$CHECKS_ONLY" = false ]]
-          [[ -z "$EXPECTED_DATASET_REVISION" || "$EXPECTED_DATASET_REVISION" =~ ^[0-9a-f]{40}$ ]]
-          if [[ "$CHECKS_ONLY" = true ]]; then
-            [[ "$AGENT_BACKEND" = local-qwen && "$TASKS" != local-smoke ]]
-          fi
-          [[ "$AGENT_BACKEND" = gemini || "$AGENT_BACKEND" = local-qwen ]]
-          [[ "$RPM" =~ ^([1-9]|10)$ && "$VERIFY_OVERRIDE" =~ ^[0-3]$ ]]
-          [[ "$BUDGET_MIN" =~ ^(50|100|200)$ ]]
-          [[ "$AISTUDIO_MODEL" = gemini-3.5-flash-lite && "$JUDGE_AISTUDIO_MODEL" = gemini-3.5-flash-lite ]]
-          if [[ "$TASKS" = local-smoke ]]; then
-            [[ "$AGENT_BACKEND" = local-qwen ]]
-            echo "SERVED_AS=local-smoke" >> "$GITHUB_ENV"
-          else
-            [[ "$ENTRY_REF" =~ ^[0-9a-f]{40}$ ]]
-          fi
+          python3 paired_plan.py ple/eval/dev_set.yaml "$GITHUB_OUTPUT"
+          python3 test_paired_aggregate.py ple/eval/dev_set.yaml
+  prove:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.probe) }}
+    uses: ./.github/workflows/local-paired-worker.yml
+    with:
+      task: ${{ matrix.task }}
+      slot: ${{ matrix.slot }}
+      agent: ${{ matrix.agent }}
+      grading: ${{ matrix.grading }}
+      entry_ref: ${{ inputs.entry_ref }}
+      dataset_revision: ${{ inputs.dataset_revision }}
+      budget_min: ${{ inputs.budget_min }}
+      verify_rounds: ${{ inputs.verify_rounds }}
+      stage: probe
+    secrets:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  batch:
+    needs: [plan, prove]
+    if: ${{ needs.prove.result == 'success' && inputs.mode == 'all-after-probe' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.plan.outputs.remaining) }}
+    uses: ./.github/workflows/local-paired-worker.yml
+    with:
+      task: ${{ matrix.task }}
+      slot: ${{ matrix.slot }}
+      agent: ${{ matrix.agent }}
+      grading: ${{ matrix.grading }}
+      entry_ref: ${{ inputs.entry_ref }}
+      dataset_revision: ${{ inputs.dataset_revision }}
+      budget_min: ${{ inputs.budget_min }}
+      verify_rounds: ${{ inputs.verify_rounds }}
+      stage: batch
+    secrets:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  aggregate:
+    needs: [plan, prove, batch]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
       - uses: actions/checkout@v4
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
         with:
-          ref: ${{ env.ENTRY_REF }}
-          path: entry
-          fetch-depth: 0
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Pin evaluator, validate official task and set matched experiment config
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: pair-*
+          path: safe-reports
+      - name: Verify exact comparable measurements and keep missing results missing
+        env:
+          ENTRY_REF: ${{ inputs.entry_ref }}
+          DATASET_REV: ${{ inputs.dataset_revision }}
+          CAP: ${{ inputs.budget_min }}
+          ROUNDS: ${{ inputs.verify_rounds }}
         run: |
           git init -q ple
-          git -C ple remote add origin https://github.com/google-research/ple.git
-          git -C ple fetch --quiet --depth 1 origin "$PLE_REF"
+          git -C ple fetch --quiet --depth 1 https://github.com/google-research/ple.git "$PLE_REF"
           git -C ple checkout --quiet --detach FETCH_HEAD
-          python3 tools/task_gate.py ple/eval/dev_set.yaml "$TASKS" "$AGENT_BACKEND" "$CHECKS_ONLY" > safe-evidence/task-mode.json
-          python3 - <<'PY'
-          import hashlib,json,os,re,subprocess
-          from pathlib import Path
-          task = os.environ["TASKS"]
-          gate=json.loads(Path("safe-evidence/task-mode.json").read_text())
-          assert gate["task"]==task
-          p=Path("entry/submission.yaml")
-          src = p.read_text()
-          m = re.search(r"^model_api:\s*['\"]?google-cloud/([\w.-]+)", src, re.M)
-          assert m, "Entry must declare one eligible google-cloud model"
-          def sha(path): return subprocess.check_output(["git","-C",path,"rev-parse","HEAD"],text=True).strip()
-          assert sha("entry")==os.environ["ENTRY_REF"] and sha("ple")==os.environ["PLE_REF"]
-          # Same deliberate local-dev config for both agents, including context budget.
-          config={"COMPACT_AT_TOKENS":"8000","MAX_OUTPUT_TOKENS":"2048","REASONING_EFFORT":"low",
-                  "TASK_TIME_CAP_MIN":os.environ["BUDGET_MIN"],"VERIFY_ROUNDS":os.environ["VERIFY_OVERRIDE"],
-                  "ENABLE_VISION":"0"}
-          assert re.search(r"^env:\s*$",src,re.M)
-          for k,v in config.items():
-              pat=r"^(  "+re.escape(k)+r":\s*).*$"
-              src,n=re.subn(pat,lambda match:match[1]+'"'+v+'"',src,flags=re.M)
-              if not n: src=src.rstrip()+"\n  "+k+': "'+v+'"\n'
-              else: assert n==1
-          p.write_text(src)
-          backend=os.environ["AGENT_BACKEND"]
-          provenance={"task":task,"entry_sha":sha("entry"),"tools_sha":sha("tools"),"evaluator_sha":sha("ple"),
-              "declared_model_api":"google-cloud/"+m[1],
-              "actual_agent_model":os.environ["LOCAL_MODEL"] if backend=="local-qwen" else os.environ["AISTUDIO_MODEL"],
-              "actual_agent_backend":backend,"grading_mode":gate["grading"],
-              "cloud_disabled":gate["cloud_disabled"],
-              "actual_judge_model":None if gate["cloud_disabled"] or gate["grading"]=="checks" else os.environ["JUDGE_AISTUDIO_MODEL"],
-              "config":config,"config_sha256":hashlib.sha256(src.encode()).hexdigest(),
-              "mode":"manual_one_task_non_exporting_matched_config"}
-          Path("safe-evidence/ci.json").write_text(json.dumps(provenance,indent=2)+"\n")
-          with open(os.environ["GITHUB_ENV"],"a") as f:
-              f.write("SERVED_AS="+m[1]+"\nJUDGE_MODEL="+m[1]+"\n")
-          PY
-      - name: Resolve dataset revision metadata before any model request
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        working-directory: ple
-        run: |
-          test -n "$HF_TOKEN"
-          uv run python - <<'PY'
-          from huggingface_hub import HfApi
-          import json, os, re, yaml
-          from pathlib import Path
-          try:
-              repo = yaml.safe_load(Path("eval/dev_set.yaml").read_text())["tasks_repo"]
-              observed = HfApi().repo_info(repo, repo_type="dataset", revision="main",
-                                          token=os.environ["HF_TOKEN"]).sha
-          except Exception:
-              raise SystemExit("Dataset revision preflight unavailable; no solver run")
-          if not isinstance(observed,str) or not re.fullmatch(r"[0-9a-f]{40}",observed):
-              raise SystemExit("Unavailable revision; no solver run")
-          expected = os.environ["EXPECTED_DATASET_REVISION"]
-          if expected and observed != expected:
-              raise SystemExit("Dataset revision changed; no solver run")
-          p=Path("../safe-evidence/ci.json")
-          d=json.loads(p.read_text())
-          d["expected_dataset_revision"]=observed
-          d["dataset_revision_preflight"]=observed
-          p.write_text(json.dumps(d,indent=2)+"\n")
-          print("Dataset revision verified:", observed)
-          PY
-      - name: Prepare official evaluator runner
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
-          docker system prune -af >/dev/null
-          uv tool install harbor==0.20.0 --with websockets
-      - name: Install and start local Open-Weight Qwen (no API or cloud)
-        if: env.TASKS != 'smoke' && env.AGENT_BACKEND == 'local-qwen'
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
-          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
-          sh "$RUNNER_TEMP/ollama-install.sh" > "$RUNNER_TEMP/ollama-install.log" 2>&1
-          sudo systemctl stop ollama || true
-          nohup env OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 OLLAMA_KEEP_ALIVE=-1 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
-          for i in $(seq 1 40); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
-          curl -fs http://127.0.0.1:11434/api/tags >/dev/null
-          ollama pull "$LOCAL_MODEL" > "$RUNNER_TEMP/ollama-pull.log" 2>&1
-          # Record the model content hash, not the task inputs.
-          curl -fs http://127.0.0.1:11434/api/tags | python3 -c 'import json,os,sys; d=json.load(sys.stdin); a=[{"name":x["name"],"digest":x["digest"]} for x in d["models"] if x["name"]==os.environ["LOCAL_MODEL"]]; assert len(a)==1; print(json.dumps(a))' > safe-evidence/local-model-digest.json
-      - name: Start local-only proxy (cloud route disabled)
-        if: env.TASKS == 'local-smoke' || env.CHECKS_ONLY == 'true'
-        run: |
-          key=$(openssl rand -hex 24)
-          echo "::add-mask::$key"
-          echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
-          DISABLE_CLOUD=1 GEMINI_API_KEY=synthetic-no-key MODEL_PROXY_KEY="$key" nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/pace_proxy.py > proxy.log 2>&1 &
-          for i in $(seq 30); do curl -sf localhost:4000/health/liveliness && exit 0; sleep 2; done
-          exit 1
-      - name: Start single-key quota aware cloud judge and agent router
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke' && env.CHECKS_ONLY != 'true'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          test -n "$GEMINI_API_KEY"
-          key=$(openssl rand -hex 24)
-          echo "::add-mask::$key"
-          echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
-          MODEL_PROXY_KEY="$key" nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/pace_proxy.py > proxy.log 2>&1 &
-          for i in $(seq 30); do curl -sf localhost:4000/health/liveliness && exit 0; sleep 2; done
-          exit 1
-      - name: Test actual local model on synthetic inputs
-        if: env.TASKS != 'smoke' && env.AGENT_BACKEND == 'local-qwen'
-        run: python3 tools/local_preflight.py
-      - name: Confirm limited cloud judge capacity before downloading dev tasks
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke' && env.CHECKS_ONLY != 'true'
-        run: |
-          # One minimal synthetic probe; never print prompt or raw response.
-          code=$(curl -s -o "$RUNNER_TEMP/quota-probe.json" -w '%{http_code}' --max-time 160 \
-            -H "Authorization: Bearer $MODEL_PROXY_KEY" -H 'Content-Type: application/json' \
-            -d "{\"model\":\"$SERVED_AS-judge\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply OK\"}],\"max_tokens\":8}" \
-            http://localhost:4000/v1/chat/completions)
-          printf 'Cloud judge availability HTTP %s\n' "$code"
-          echo "{\"status\":$code}" > safe-evidence/quota-probe.json
-          [[ "$code" = 200 ]]
-      - name: Run one official dev task without exporting gated content
-        if: env.TASKS != 'smoke' && env.TASKS != 'local-smoke'
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        working-directory: ple
-        run: |
-          test -n "$HF_TOKEN"
-          set +e
-          uv run python eval/run.py ../entry --tasks "$TASKS" --trials 1 --no-export --out ../pilot-run > ../run.log 2>&1
-          rc=$?
-          set -e
-          printf 'Official evaluator exit code: %s\n' "$rc"
-          bash ../tools/finish_pilot.sh "$rc" ../pilot-run/results.json \
-            ../safe-evidence/ci.json ../safe-evidence
-      - name: Collect aggregate proxy health only
-        if: always() && env.TASKS != 'smoke'
-        run: curl -sf localhost:4000/health/liveliness > safe-evidence/proxy-health.json || rm -f safe-evidence/proxy-health.json
+          test "$(git -C ple rev-parse HEAD)" = "$PLE_REF"
+          python3 aggregate_pair.py safe-reports ple/eval/dev_set.yaml "$ENTRY_REF" "$PLE_REF" "$DATASET_REV" "$CAP" "$ROUNDS"
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: sanitized-pilot-evidence
-          path: safe-evidence/
+          name: paired-aggregate
+          path: paired-report.json
           retention-days: 14
-          if-no-files-found: ignore
