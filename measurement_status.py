@@ -27,6 +27,50 @@ def export_failure(log):
                    r"[a-z0-9-]+(?:, [a-z0-9-]+)* would count 0 on the server \(see above\)"
                ))
 
+def export_category(log, task):
+    """Fixed enums only; match public pinned evaluator footer for this task.
+
+    Do not emit filenames, exception strings, paths or trial content.
+    Category is diagnostic, never a substitute for official measured reward.
+    """
+    if not isinstance(task, str) or not re.fullmatch(r"[a-z0-9-]+", task):
+        return "unknown_export_failure"
+    prefix = f"  {task}: not exported, "
+    categories = set()
+    for line in log.splitlines():
+        if line.startswith(prefix):
+            reason = line[len(prefix):]
+            if reason.startswith("its deliverables were not copied out of the task container (no capture.json)"):
+                categories.add("capture_missing")
+            elif reason.startswith("its capture.json cannot be read"):
+                categories.add("capture_invalid")
+            elif reason.startswith("copying its deliverables out failed:"):
+                categories.add("capture_copy_failed")
+            elif reason.startswith("its capture lacks "):
+                categories.add("capture_file_missing")
+            elif reason.startswith("it has no measured result in this run"):
+                categories.add("no_measured_trial")
+            else:
+                categories.add("unknown_export_failure")
+        if line.startswith("the run's artifacts could not be written: "):
+            msg = line[len("the run's artifacts could not be written: "):]
+            if "No space left on device" in msg:
+                categories.add("local_disk_full")
+            elif msg.startswith("PermissionError:"):
+                categories.add("local_write_permission")
+            else:
+                categories.add("local_write_failed")
+        if line == "the server would refuse these artifacts (the REFUSED lines above)":
+            categories.add("local_review_refused")
+        if match := re.fullmatch(r"([a-z0-9-]+(?:, [a-z0-9-]+)*) would count 0 on the server \(see above\)", line):
+            if task in match.group(1).split(", "):
+                categories.add("local_review_unusable")
+    if len(categories) == 1:
+        return next(iter(categories))
+    if len(categories) > 1:
+        return "multiple_export_failures"
+    return "unknown_export_failure"
+
 def grader_category(result, expected_task):
     rows = result.get("tasks", []) if isinstance(result, dict) else []
     if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
@@ -70,6 +114,7 @@ def classify(summary, result, log, evaluator_rc, collector_rc):
             status = "measured_local_export_failed"
     return {"schema": 1, "status": status,
             "grader_category": grader_category(result, summary.get("task")),
+            "export_category": export_category(log, summary.get("task")) if status == "measured_local_export_failed" else "not_export_failure",
             "evaluator_exit_code": evaluator_rc, "collector_exit_code": collector_rc,
             "measurement_valid": status.startswith("measured_"),
             "local_export_ok": status == "measured_local_export_ok"}
