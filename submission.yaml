@@ -11,6 +11,7 @@ env:
   VERIFY_ROUNDS: "3"
   # Read-only basic format sanity check before review, not a substitute for engineering tests.
   ARTIFACT_AUDIT: "1"
+  ARTIFACT_MANIFEST: "1"
   PLAN_FIRST: "1"
   # Enable only after an actual sponsored/proxy multimodal smoke test.
   ENABLE_VISION: "0"
