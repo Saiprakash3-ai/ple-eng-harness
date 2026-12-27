@@ -47,5 +47,40 @@ class StatusTests(unittest.TestCase):
         self.assertFalse(result["measurement_valid"])
         self.assertNotIn("private detail", str(result))
 
+    def test_export_categories(self):
+        cases = {
+            "its deliverables were not copied out of the task container (no capture.json)": "capture_missing",
+            "its capture.json cannot be read": "capture_invalid",
+            "copying its deliverables out failed: PRIVATE FILE": "capture_copy_failed",
+            "its capture lacks PRIVATE FILE": "capture_file_missing",
+            "it has no measured result in this run": "no_measured_trial",
+            "new unrecognized reason with PRIVATE FILE": "unknown_export_failure",
+        }
+        for reason, expected in cases.items():
+            with self.subTest(expected=expected):
+                got=self.call(log="artifacts: none\n  fixture: not exported, "+reason)
+                self.assertEqual(got["export_category"], expected)
+                self.assertTrue(got["measurement_valid"])
+                self.assertNotIn("PRIVATE FILE", str(got))
+    def test_export_local_write_diagnostics(self):
+        for text, category in [
+            ("OSError: [Errno 28] No space left on device: PRIVATE FILE", "local_disk_full"),
+            ("PermissionError: PRIVATE FILE", "local_write_permission"),
+            ("OSError: PRIVATE FILE", "local_write_failed"),
+        ]:
+            self.assertEqual(self.call(log="the run's artifacts could not be written: "+text)["export_category"], category)
+    def test_export_specific_review_unusable(self):
+        self.assertEqual(self.call(log="fixture would count 0 on the server (see above)")["export_category"],"local_review_unusable")
+        self.assertEqual(self.call(log="other would count 0 on the server (see above)")["export_category"],"unknown_export_failure")
+    def test_export_refused(self):
+        self.assertEqual(self.call(log="the server would refuse these artifacts (the REFUSED lines above)")["export_category"],"local_review_refused")
+    def test_export_other_task_not_attributed(self):
+        self.assertEqual(self.call(log="artifacts: none\n  other: not exported, its capture lacks PRIVATE FILE")["export_category"],"unknown_export_failure")
+    def test_export_multiple(self):
+        self.assertEqual(self.call(log="artifacts: none\n  fixture: not exported, its capture lacks PRIVATE FILE\nthe server would refuse these artifacts (the REFUSED lines above)")["export_category"],"multiple_export_failures")
+    def test_export_success_not_failure(self):
+        self.assertEqual(self.call(rc=0)["export_category"],"not_export_failure")
+    def test_unknown_exit_not_misclassified(self):
+        self.assertEqual(self.call(log="  fixture: not exported, its capture lacks PRIVATE FILE")["export_category"],"not_export_failure")
 if __name__ == "__main__":
     unittest.main()
