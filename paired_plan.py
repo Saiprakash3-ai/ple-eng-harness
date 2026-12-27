@@ -18,7 +18,10 @@ def matrices(tasks):
     return rows,[r for r in rows if r["task"]==PROBE],[r for r in rows if r["task"]!=PROBE]
 if __name__=="__main__":
     rows,probe,remaining=matrices(index(sys.argv[1]))
+    checks=[r for r in rows if r["grading"]=="checks"]
+    judge=[r for r in rows if r["grading"]!="checks"]
+    assert len(checks)==24 and len(judge)==34
     with open(sys.argv[2],"a") as f:
-        for key,rs in [("probe",probe),("remaining",remaining),("all",rows)]:
+        for key,rs in [("probe",probe),("remaining",remaining),("checks",checks),("judge",judge),("all",rows)]:
             print(key+"="+json.dumps({"include":rs},separators=(",",":")),file=f)
-    print("Pinned index:",len(rows),"planned distinct task/model cells; probes:",len(probe),"remaining:",len(remaining))
+    print("Pinned index:",len(rows),"planned distinct task/model cells; probes:",len(probe),"remaining:",len(remaining),"checks-only:",len(checks),"judge-required:",len(judge))
