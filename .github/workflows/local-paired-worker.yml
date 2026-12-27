@@ -131,7 +131,7 @@ jobs:
           if [[ "$STAGE" = batch ]]; then
             python3 tools/paired_digest.py probe-evidence/ci.json
           else
-            [[ "$STAGE" = probe || ( "$STAGE" = independent-check && "$GRADING_MODE" = checks ) ]]
+            [[ "$STAGE" = probe || ( ( "$STAGE" = independent-check || "$STAGE" = export-diagnostic ) && "$GRADING_MODE" = checks ) ]]
             python3 tools/paired_digest.py
           fi
       - name: Start authenticated local-only agent and judge proxy
