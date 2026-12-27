@@ -830,6 +830,8 @@ class Agent:
     self.finish_margin = FINISH_MARGIN_SEC
     # evaluator-confirmed write/edit operations, in order (not existence checks)
     self.written: dict[str, None] = {}
+    self.declared_deliverables: list[str] = []
+    self.manifest_status = "not recorded"
     self.review_started = 0
     self.review_inspected = set()
 
@@ -1618,9 +1620,17 @@ class Agent:
 
   async def audit_written_artifacts(self) -> str:
     """Bounded read-only check before review; no claim about engineering reward."""
-    paths, omitted = artifact_audit.select_paths(self.written, harness.PLAN_PATH)
+    declared = self.declared_deliverables if harness.ARTIFACT_MANIFEST else []
+    paths, omitted = artifact_audit.select_paths(
+        self.written, harness.PLAN_PATH, declared, harness.MANIFEST_PATH
+    )
+    manifest_note = (
+        f"Declared deliverable manifest: {self.manifest_status}. "
+        "This is an agent inventory, not proof of completeness or correctness."
+        if harness.ARTIFACT_MANIFEST else ""
+    )
     if not paths:
-      return ""
+      return manifest_note
     left = self.session.time_left()
     available = 15.0 if left is None else min(15.0, left - self.finish_margin - 45)
     if available < 2:
@@ -1632,7 +1642,7 @@ class Agent:
       )
     except (asyncio.TimeoutError, taskbridge.TaskError, RuntimeError, ValueError):
       return "Read-only artifact audit unavailable; verify files with tools."
-    return artifact_audit.summarize(reply, paths, omitted)
+    return (manifest_note + "\n" if manifest_note else "") + artifact_audit.summarize(reply, paths, omitted)
 
   async def budgeted_tool(self, name: str, args: dict[str, Any]) -> str:
     """Reserve time for wrap-up, including between calls in one model batch.
@@ -1791,7 +1801,13 @@ class Agent:
     size = await self.session.write_file(
         self.path(path), content, append=bool(append)
     )
-    self.written.setdefault(posixpath.normpath(self.path(path)), None)
+    normalized = posixpath.normpath(self.path(path))
+    if normalized != harness.MANIFEST_PATH:
+      self.written.setdefault(normalized, None)
+    if harness.ARTIFACT_MANIFEST and normalized == harness.MANIFEST_PATH:
+      declared = None if append else artifact_audit.parse_manifest(content, self.session.workdir)
+      self.declared_deliverables = [p for p in declared if p not in {harness.PLAN_PATH, harness.MANIFEST_PATH}] if declared is not None else []
+      self.manifest_status = f"{len(self.declared_deliverables)} explicit paths" if declared is not None else "invalid; replace with valid JSON array"
     return f"{path} now holds {size} bytes"
 
   async def edit_file(
@@ -1818,11 +1834,15 @@ class Agent:
           f"error: old_text occurs {count} times in {path}; add context to make"
           " it unique, or set replace_all"
       )
-    await self.session.write_file(
-        self.path(path),
-        text.replace(old_text, new_text, -1 if replace_all else 1),
-    )
-    self.written.setdefault(posixpath.normpath(self.path(path)), None)
+    updated = text.replace(old_text, new_text, -1 if replace_all else 1)
+    await self.session.write_file(self.path(path), updated)
+    normalized = posixpath.normpath(self.path(path))
+    if normalized != harness.MANIFEST_PATH:
+      self.written.setdefault(normalized, None)
+    if harness.ARTIFACT_MANIFEST and normalized == harness.MANIFEST_PATH:
+      declared = artifact_audit.parse_manifest(updated, self.session.workdir)
+      self.declared_deliverables = [p for p in declared if p not in {harness.PLAN_PATH, harness.MANIFEST_PATH}] if declared is not None else []
+      self.manifest_status = f"{len(self.declared_deliverables)} explicit paths" if declared is not None else "invalid; replace with valid JSON array"
     return f"replaced {count if replace_all else 1} occurrence(s) in {path}"
 
   def unread(self) -> list[dict[str, Any]]:
