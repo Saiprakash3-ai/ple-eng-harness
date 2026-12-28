@@ -39,6 +39,9 @@ on:
       free_rpm:
         description: "Requests per minute the free tier allows for the model, shared by parallel tasks"
         default: "10"
+      entry_ref:
+        description: "Branch to run as the entry (A/B tests); exports only from main"
+        default: "main"
       export:
         description: "Commit the runs' artifacts/ to this branch when done (only with the submitted settings)"
         type: boolean
@@ -48,7 +51,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: dev-run-${{ inputs.aistudio_model || 'scheduled' }}-${{ inputs.verify_rounds || 'as-submitted' }}
+  group: dev-run-${{ inputs.entry_ref || 'main' }}-${{ inputs.aistudio_model || 'scheduled' }}-${{ inputs.verify_rounds || 'as-submitted' }}
   cancel-in-progress: false
 
 env:
@@ -72,7 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.entry_ref || 'main' }}
           path: entry
           fetch-depth: 0  # the kit's blob-less partial clone of a shallow checkout fails (bad pack header) and times out
       - uses: actions/checkout@v4
@@ -132,7 +135,7 @@ jobs:
           df -h /
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.entry_ref || 'main' }}
           path: entry
           fetch-depth: 0  # the kit's blob-less partial clone of a shallow checkout fails (bad pack header) and times out
       # CI-only helpers live on the ci-tools branch, so changing them does not change the harness version
@@ -197,7 +200,7 @@ jobs:
 
   export:
     needs: task
-    if: ${{ always() && needs.task.result != 'skipped' && (github.event_name == 'schedule' || (inputs.export && inputs.verify_rounds == '' && inputs.aistudio_model == (vars.AISTUDIO_MODEL || 'gemini-3.5-flash-lite'))) }}
+    if: ${{ always() && needs.task.result != 'skipped' && (github.event_name == 'schedule' || (inputs.export && (inputs.entry_ref || 'main') == 'main' && inputs.verify_rounds == '' && inputs.aistudio_model == (vars.AISTUDIO_MODEL || 'gemini-3.5-flash-lite'))) }}
     runs-on: ubuntu-latest
     concurrency:
       group: export
