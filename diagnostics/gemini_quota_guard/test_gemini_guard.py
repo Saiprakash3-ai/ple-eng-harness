@@ -29,7 +29,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             calls.append(body["model"]);r=Response(429,err("GenerateRequestsPerDayPerProjectPerModel-FreeTier"));responses.append(r);return r
         p=Proxy(config(),post)
         for model in ("gemini-3.8-flash","gemini-3.8-flash","gemini-3.8-flash-judge"):
-            r=await p.handle(Request(model));self.assertEqual(r.status,429)
+            r=await p.handle(Request(model));self.assertEqual(r.status,403)
         self.assertEqual(calls,["gemini-3.8-flash"])
         self.assertEqual(p.stats["cached_quota_refusal"],2)
         self.assertTrue(responses[0].released)
@@ -38,7 +38,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         async def post(body):
             nonlocal count;count+=1;return Response(429,b"opaque synthetic")
         p=Proxy(config(),post)
-        for _ in range(2):self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,429)
+        for _ in range(2):self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,403)
         self.assertEqual(count,1)
         self.assertEqual(p.blocked,"quota_unknown")
     async def test_model_and_auth_refusal(self):
@@ -52,21 +52,23 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         async def post(body):calls.append(body["model"]);return Response(429,err("RequestsPerMinute"))
         async def sleep(s):now[0]+=s
         p=Proxy(config(max_attempts=2),post,sleep,lambda:now[0])
-        self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,429)
-        self.assertEqual(len(calls),2);self.assertIsNone(p.blocked)
+        self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,403)
+        self.assertEqual(len(calls),2);self.assertEqual(p.blocked,"retry_budget_exhausted")
+        self.assertEqual((await p.handle(Request("gemini-3.8-flash-judge"))).status,403)
+        self.assertEqual(len(calls),2)
     async def test_wait_budget_bounded(self):
         calls=[];now=[0.]
         async def post(body):calls.append(1);return Response(429,err("RequestsPerMinute","999s"))
         async def sleep(s):now[0]+=s
         p=Proxy(config(max_wait=15),post,sleep,lambda:now[0])
-        self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,429)
+        self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,403)
         self.assertEqual(len(calls),1);self.assertEqual(p.stats["budget_refused"],1)
     async def test_transient_bounded(self):
         calls=[];now=[0.]
         async def post(body):calls.append(1);return Response(503,b"synthetic")
         async def sleep(s):now[0]+=s
         p=Proxy(config(),post,sleep,lambda:now[0])
-        self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,503)
+        self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,403)
         self.assertEqual(len(calls),2)
     async def test_real_local_http_stream_and_judge_mapping(self):
         calls=[];response=Response(200,b'{"synthetic":"exact"}')

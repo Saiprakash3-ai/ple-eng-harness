@@ -68,13 +68,25 @@ def retry_delay(raw):
 def refusal(category,status):
     return web.json_response({"error":{"message":category,"code":status}},status=status)
 
+def terminal_refusal(category,upstream_status):
+    # This is a local policy denial, not a misreported upstream HTTP status.
+    # V29 retries 429 and 5xx; 403 exits its retry loop immediately.
+    return web.json_response({"error":{"message":"local_guard:"+category,
+        "type":"local_policy","code":"local_guard_"+category,
+        "upstream_status":upstream_status,"retryable":False}},status=403)
+
 class Proxy:
     def __init__(self,config,post,sleep=asyncio.sleep,clock=time.monotonic):
         self.config=config;self.post=post;self.sleep=sleep;self.clock=clock
         self.lock=asyncio.Lock()
         self.next_request=0.
-        self.blocked=None # any project-level daily or unclassified 429 blocks all models in this run
+        self.blocked=None # a terminal quota/retry decision blocks all roles in this process
+        self.blocked_status=None
         self.stats=Counter()
+    def stop(self,category,status):
+        self.blocked=category
+        self.blocked_status=status
+        return terminal_refusal(category,status)
     async def handle(self,request):
         if request.headers.get("Authorization")!="Bearer "+self.config.proxy_key:
             self.stats["auth_refused"]+=1;return refusal("proxy_auth_refused",401)
@@ -88,21 +100,21 @@ class Proxy:
         # Production Gemini clients, not a pretend Claude endpoint. Forward the actual request unchanged.
         async with self.lock:
             if self.blocked:
-                self.stats["cached_quota_refusal"]+=1;return refusal(self.blocked,429)
+                self.stats["cached_quota_refusal"]+=1;return terminal_refusal(self.blocked,self.blocked_status)
             deadline=self.clock()+self.config.max_wait
             for attempt in range(self.config.max_attempts):
                 wait=max(0.,self.next_request-self.clock())
                 if self.clock()+wait>=deadline:
-                    self.stats["budget_refused"]+=1;return refusal("wait_budget_exhausted",429)
+                    self.stats["budget_refused"]+=1;return self.stop("wait_budget_exhausted",None)
                 if wait:await self.sleep(wait)
                 self.next_request=self.clock()+60/self.config.rpm
                 self.stats["upstream_requests"]+=1
                 try:
                     remaining=deadline-self.clock()
-                    if remaining<=0:return refusal("wait_budget_exhausted",429)
+                    if remaining<=0:return self.stop("wait_budget_exhausted",None)
                     resp=await asyncio.wait_for(self.post(body),remaining)
                 except (OSError,ClientError,asyncio.TimeoutError):
-                    self.stats["transport_error"]+=1;return refusal("transport_error",503)
+                    self.stats["transport_error"]+=1;return self.stop("transport_error",None)
                 try:
                     if resp.status==200:
                         out=web.StreamResponse(status=200,headers={"Content-Type":resp.headers.get("Content-Type","application/json")})
@@ -118,13 +130,14 @@ class Proxy:
                     category=quota_category(resp.status,raw)
                     self.stats[category]+=1
                     if category in ("daily_quota","quota_unknown"):
-                        self.blocked=category
-                        return refusal(category,429)
-                    if category not in ("minute_quota","transient") or attempt+1>=self.config.max_attempts:
+                        return self.stop(category,429)
+                    if category not in ("minute_quota","transient"):
                         return refusal(category,resp.status)
+                    if attempt+1>=self.config.max_attempts:
+                        return self.stop("retry_budget_exhausted",resp.status)
                     delay=retry_delay(raw) if category=="minute_quota" else 10.
                     if self.clock()+delay>=deadline:
-                        self.stats["budget_refused"]+=1;return refusal("wait_budget_exhausted",resp.status)
+                        self.stats["budget_refused"]+=1;return self.stop("wait_budget_exhausted",resp.status)
                     await self.sleep(delay)
                 finally:resp.release()
             raise AssertionError("unreachable")
@@ -132,8 +145,8 @@ class Proxy:
         return web.json_response({"healthy":True,"agent":self.config.agent,"judge":self.config.judge,
                                   "quota_blocked":self.blocked,**dict(self.stats)})
 
-def app_for(config,post):
-    proxy=Proxy(config,post)
+def app_for(config,post,**kwargs):
+    proxy=Proxy(config,post,**kwargs)
     app=web.Application(client_max_size=32*1024*1024)
     app.router.add_post("/v1/chat/completions",proxy.handle)
     app.router.add_get("/health/liveliness",proxy.health)

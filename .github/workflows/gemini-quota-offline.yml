@@ -1,7 +1,7 @@
-name: Gemini quota guard offline verification
+name: Gemini quota guard full-client integration
 on:
   push:
-    branches: [diagnostic-gemini-quota-guard]
+    branches: [diagnostic-gemini-quota-integrated]
     paths: [".github/workflows/gemini-quota-offline.yml","diagnostics/gemini_quota_guard/**"]
   workflow_dispatch:
 permissions:
@@ -21,9 +21,15 @@ jobs:
         run: |
           set -o pipefail
           uv run --no-project --python 3.12 --with aiohttp==3.12.15 python diagnostics/gemini_quota_guard/test_gemini_guard.py 2>&1 | tee offline-test.txt
+      - name: Verify actual V29 SDK and harness against loopback guard
+        run: |
+          set -o pipefail
+          PYTHONPATH="$PWD" uv run --no-project --python 3.12 --with aiohttp==3.12.15 --with openai==3.26.1 --with websockets==15.0.1 python diagnostics/gemini_quota_guard/test_harness_quota_integration.py 2>&1 | tee integration-test.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gemini-guard-offline-test
-          path: offline-test.txt
+          path: |
+            offline-test.txt
+            integration-test.txt
           if-no-files-found: error
