@@ -825,6 +825,9 @@ class Agent:
     if DELIVERY_GATE:
       self.tools.append(DELIVERY_TOOL)
     self.delivery = delivery_gate.DeliveryGate()
+    # Bounded pre-write snapshots; only confirmed direct writes can establish prior state.
+    self.prewrite_snapshots = {}
+    self.prewrite_confirmed = set()
     self.delivery_verified = False
     self.delivery_repair_attempted = False
     self.delivery_repair_until = None
@@ -1734,6 +1737,31 @@ class Agent:
       return None
     return delivery_gate.parse_probe(reply, paths)
 
+  async def capture_prewrite(self, path):
+    """Record the first state before an explicit text-tool mutation, never after."""
+    if not DELIVERY_GATE:
+      return None
+    paths = delivery_gate.paths_for("files", [path], self.session.workdir,
+                                    (harness.PLAN_PATH, harness.MANIFEST_PATH))
+    if not paths:
+      return None
+    normalized = paths[0]
+    if normalized in self.delivery.baseline:
+      return None
+    if normalized not in self.prewrite_snapshots:
+      if len(self.prewrite_snapshots) >= delivery_gate.MAX_PATHS:
+        return None
+      # Store None too; a failed first probe must not be replaced after mutation.
+      self.prewrite_snapshots[normalized] = None
+      snapshot = await self.delivery_probe((normalized,))
+      if snapshot is not None and snapshot[normalized][0] in {"missing", "empty", "present"}:
+        self.prewrite_snapshots[normalized] = snapshot[normalized]
+    return normalized
+
+  def confirm_prewrite(self, normalized):
+    if normalized is not None and self.prewrite_snapshots.get(normalized) is not None:
+      self.prewrite_confirmed.add(normalized)
+
   async def declare_delivery(self, mode, paths):
     normalized = delivery_gate.paths_for(mode, paths, self.session.workdir, (harness.PLAN_PATH, harness.MANIFEST_PATH))
     if normalized is None:
@@ -1741,7 +1769,12 @@ class Agent:
     new = self.delivery.new_paths(mode, normalized)
     if new is None:
       return "error: do not drop previously registered requested outputs or relabel a file task as non-file."
-    baseline = await self.delivery_probe(new)
+    # Recover an exact pre-mutation checkpoint only from a confirmed direct write.
+    # No inferred output paths, shell mutations, unchecked snapshots or fabricated change.
+    prior = {p: self.prewrite_snapshots[p] for p in new if p in self.prewrite_confirmed}
+    remaining = tuple(p for p in new if p not in prior)
+    fresh = await self.delivery_probe(remaining)
+    baseline = None if fresh is None else {**prior, **fresh}
     if not self.delivery.register(mode, normalized, baseline):
       return "error: cannot establish baseline for the exact requested files; inspect paths and retry before creating them."
     self.delivery_verified = False
@@ -1920,9 +1953,11 @@ class Agent:
     Returns:
       Confirmation string with the resulting file size in bytes.
     """
+    prior = await self.capture_prewrite(path)
     size = await self.session.write_file(
         self.path(path), content, append=bool(append)
     )
+    self.confirm_prewrite(prior)
     normalized = posixpath.normpath(self.path(path))
     if normalized != harness.MANIFEST_PATH:
       self.written.setdefault(normalized, None)
@@ -1957,7 +1992,9 @@ class Agent:
           " it unique, or set replace_all"
       )
     updated = text.replace(old_text, new_text, -1 if replace_all else 1)
+    prior = await self.capture_prewrite(path)
     await self.session.write_file(self.path(path), updated)
+    self.confirm_prewrite(prior)
     normalized = posixpath.normpath(self.path(path))
     if normalized != harness.MANIFEST_PATH:
       self.written.setdefault(normalized, None)

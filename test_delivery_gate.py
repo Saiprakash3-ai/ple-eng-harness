@@ -70,6 +70,20 @@ async def main():
     await run_case('message-only explicit no file',[declare([],mode='message_only'),done],True)
     await run_case('transport failure before verified',[declare(['out.txt']),sdk.OpenAIError('offline failure')],False)
     await run_case('deadline before verification',[declare(['out.txt']),deadline],False)
+    await run_case('late declaration after confirmed direct write',[write('out.txt','valid synthetic'),declare(['out.txt']),done],True,written=True)
+    await run_case('late declaration after unchanged direct write',[write('out.txt','old'),declare(['out.txt']),done,done],False,setup=lambda r:(r/'out.txt').write_text('old'),repair=True)
+    await run_case('late declaration after shell write alone',[shell("printf 'actual synthetic' > out.txt"),declare(['out.txt']),done,done],False,repair=True)
+    await run_case('late declaration after direct write then restored stale contents',[write('out.txt','new'),write('out.txt','old'),declare(['out.txt']),done,done],False,setup=lambda r:(r/'out.txt').write_text('old'),repair=True)
+    await run_case('late declaration after confirmed edit',[tools(('edit_file',{'path':'out.txt','old_text':'old','new_text':'new'})),declare(['out.txt']),done],True,setup=lambda r:(r/'out.txt').write_text('old'))
+    def unavailable_snapshot(s):
+        original=s.exec
+        async def first_failure(cmd,timeout):
+            s.exec=original
+            return {'exit_code':1,'output':'','timed_out':False}
+        s.exec=first_failure
+        return write('out.txt','new')
+    await run_case('failed prewrite probe cannot retroactively accept',[unavailable_snapshot,declare(['out.txt']),done,done],False,repair=True)
+    await run_case('late declaration multiple paths remains incomplete',[write('out.txt','valid'),declare(['out.txt','second.txt']),done,done],False,repair=True)
     await run_case('clean success no extra round',[declare(['out.txt']),write('out.txt','valid synthetic'),done],True,written=True)
     await run_case('cannot drop required paths',[declare(['out.txt','second.txt']),declare(['out.txt']),write('out.txt','valid synthetic'),done,done],False,repair=True)
     await run_case('cannot relabel file task as memo',[declare(['out.txt']),declare([],mode='message_only'),done,done],False,repair=True)
@@ -78,5 +92,5 @@ async def main():
         await run_case('verified draft then provider failure in review',[declare(['out.txt']),write('out.txt','valid synthetic'),done,sdk.OpenAIError('offline failure')],False)
     finally:
         serve.harness.VERIFY_ROUNDS=0
-    print('15/15 controlled actual agent-loop cases passed')
+    print('22/22 controlled actual agent-loop cases passed')
 asyncio.run(main())
