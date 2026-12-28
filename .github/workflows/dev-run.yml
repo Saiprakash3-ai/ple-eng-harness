@@ -1,13 +1,13 @@
-name: PLE fixed sampling first turn synthetic diagnostic
+name: PLE fixed sampling full synthetic delivery
 on:
   push:
-    branches: [ci-seeded-first-turn]
+    branches: [ci-seeded-delivery]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 jobs:
   pair:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 35
     permissions:
       contents: read
     env:
@@ -69,13 +69,18 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
           curl -fsS http://127.0.0.1:11434/api/version
           ollama pull llama3.1:8b
-      - name: Fixed first-turn repeats with exact raw SSE replay
-        run: PYTHONPATH="$PWD" .venv/bin/python diagnostics/seeded_first_turn.py
+      - name: Start synthetic-only seeded proxy
+        run: |
+          nohup .venv/bin/python diagnostics/seeded_proxy.py > "$RUNNER_TEMP/synthetic-seeded-proxy.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4000/health/liveliness && exit 0; sleep 2; done
+          exit 1
+      - name: Complete exact short and long synthetic delivery
+        run: PYTHONPATH="$PWD" .venv/bin/python diagnostics/seeded_delivery.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: seeded-first-turn-report
+          name: seeded-delivery-report
           path: |
             capture-v28.json
-            seeded-first-turn-report.json
+            seeded-delivery-report.json
           if-no-files-found: error
