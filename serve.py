@@ -1692,7 +1692,10 @@ class Agent:
 
   async def audit_written_artifacts(self) -> str:
     """Bounded read-only check before review; no claim about engineering reward."""
-    declared = self.declared_deliverables if harness.ARTIFACT_MANIFEST else []
+    declared = list(self.declared_deliverables) if harness.ARTIFACT_MANIFEST else []
+    # The explicit completion contract is separate from the working manifest.
+    if DELIVERY_GATE and self.delivery.mode == "files":
+      declared = list(self.delivery.paths) + declared
     paths, omitted = artifact_audit.select_paths(
         self.written, harness.PLAN_PATH, declared, harness.MANIFEST_PATH
     )
@@ -1782,7 +1785,7 @@ class Agent:
     if name == "bash":
       return int(result.split("\n", 1)[0] == "exit code 0")
     if name == "read_file":
-      return int(result != "(empty file)" and " is a binary file (" not in result)
+      return int(result != "(empty file)" and " is a binary file (" not in result and " is not valid UTF-8 (" not in result)
     if name == "inspect_image":
       return int(result.startswith("Raster queued"))
     target = args.get("tool") if name == "mcp_call" else name
@@ -1802,7 +1805,10 @@ class Agent:
     Returns:
       The tool output or error string.
     """
-    await self.session.log(f"{name} {json.dumps(args, default=str)[:400]}")
+    # Record only fixed categories; tool arguments may contain protected task data.
+    category = name if name in {"bash", "read_file", "write_file", "edit_file",
+                               "declare_delivery", "inspect_image", "mcp_call", "mcp_find"} else "other_tool"
+    await self.session.log(f"tool request: {category}")
     try:
       if name == "mcp_call":
         name, args = str(args.get("tool", "")), args.get("arguments", {})
@@ -1873,11 +1879,12 @@ class Agent:
     result = await self.session.exec(
         command, taskbridge.positive_int(timeout_sec, 120, cap)
     )
+    if type(result.get("exit_code")) is not int or not isinstance(result.get("output"), str):
+      return "error: malformed command response; inspect before assuming success"
     note = " (timed out)" if result.get("timed_out") else ""
-    return (
-        "exit code"
-        f" {result['exit_code']}{note}\n{result['output'] or '(no output)'}"
-    )
+    if result.get("truncated"):
+      note += " (output truncated by evaluator; read relevant sections in smaller requests)"
+    return f"exit code {result['exit_code']}{note}\n{result['output'] or '(no output)'}"
 
   async def read_file(self, path: str) -> str:
     """Reads a UTF-8 text file from `path` in the task container.
@@ -1894,7 +1901,11 @@ class Agent:
           f"{path} is a binary file ({len(data)} bytes); inspect it with bash"
           " (python3, unzip -l, ...)"
       )
-    return data.decode("utf-8", "replace") or "(empty file)"
+    try:
+      return data.decode("utf-8", "strict") or "(empty file)"
+    except UnicodeDecodeError:
+      return (f"{path} is not valid UTF-8 ({len(data)} bytes); inspect its encoding "
+              "or format with an appropriate local parser; do not infer missing text.")
 
   async def write_file(
       self, path: str, content: str, append: bool = False

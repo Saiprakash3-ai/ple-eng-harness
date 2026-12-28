@@ -46,7 +46,12 @@ def result(p,status,detail):
 def nonfinite(_):
     raise ValueError("non-finite JSON constant")
 def inspect(p):
-    try: st=os.lstat(p)
+    # Refuse protected path targets, including symlinked parent components.
+    try:
+        resolved=os.path.realpath(p)
+        if any(resolved==x or resolved.startswith(x+"/") for x in protected):
+            return result(p,"unknown","protected path; not inspected")
+        st=os.lstat(p)
     except FileNotFoundError: return result(p,"review","declared or written file is missing")
     except OSError: return result(p,"unknown","stat failed")
     if not stat.S_ISREG(st.st_mode): return result(p,"unknown","not a regular file; not followed")
@@ -104,7 +109,7 @@ def inspect(p):
         return result(p,"review","common-format parser rejected file")
     except (OSError,RuntimeError,MemoryError,NotImplementedError):
         return result(p,"unknown","inspection could not complete")
-paths=json.loads(sys.argv[1])
+paths=json.loads(sys.argv[1]); protected=json.loads(sys.argv[2])
 print(json.dumps([inspect(p) for p in paths],ensure_ascii=True,separators=(",",":")))
 '''
 def select_paths(written,plan_path,declared=(),manifest_path=None):
@@ -116,13 +121,13 @@ def select_paths(written,plan_path,declared=(),manifest_path=None):
         if not isinstance(raw,str) or not raw.startswith("/") or len(raw)>MAX_PATH_CHARS:
             continue
         p=posixpath.normpath(raw)
-        if p not in ignored and p not in paths: paths.append(p)
+        if p not in ignored and p not in paths and not any(p==x or p.startswith(x+"/") for x in PROTECTED_PREFIXES): paths.append(p)
     return paths[:MAX_PATHS],max(0,len(paths)-MAX_PATHS)
 def command(paths):
     if not paths or len(paths)>MAX_PATHS: raise ValueError("bounded path set required")
-    return "python3 -c "+shlex.quote(CHECKER)+" "+shlex.quote(json.dumps(paths,ensure_ascii=True))
+    return "python3 -c "+shlex.quote(CHECKER)+" "+shlex.quote(json.dumps(paths,ensure_ascii=True))+" "+shlex.quote(json.dumps(PROTECTED_PREFIXES))
 def summarize(reply,paths,omitted=0):
-    if not isinstance(reply,dict) or reply.get("exit_code")!=0 or reply.get("timed_out"):
+    if not isinstance(reply,dict) or reply.get("exit_code")!=0 or reply.get("timed_out") or reply.get("truncated"):
         return "Read-only artifact audit unavailable; verify files with tools."
     raw=reply.get("output")
     if not isinstance(raw,str) or len(raw)>MAX_OUTPUT_CHARS:

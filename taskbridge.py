@@ -144,7 +144,7 @@ class Session:
         if not isinstance(msg, dict):
           print(
               "taskbridge: skipped a frame that is not a JSON object:"
-              f" {str(frame)[:200]!r}",
+              " (content omitted)",
               file=sys.stderr,
               flush=True,
           )
@@ -166,7 +166,7 @@ class Session:
     except Exception as exc:  # pylint: disable=broad-exception-caught
       print(
           "taskbridge: stopped reading the evaluator's messages:"
-          f" {type(exc).__name__}: {exc}",
+          f" {type(exc).__name__}",
           file=sys.stderr,
           flush=True,
       )
@@ -264,7 +264,18 @@ class Session:
           f"{path} is {result.get('size')} bytes, over the 10 MB a read"
           " returns; read it in parts"
       )
-    return base64.b64decode(result["content_b64"])
+    # Do not silently decode corrupt or incomplete evaluator responses.
+    try:
+      encoded = result["content_b64"]
+      if not isinstance(encoded, str):
+        raise ValueError("bad encoding type")
+      data = base64.b64decode(encoded, validate=True)
+    except (KeyError, ValueError, TypeError) as exc:
+      raise TaskError("read_file: invalid base64 response") from exc
+    size = result.get("size")
+    if type(size) is not int or size != len(data):
+      raise TaskError("read_file: evaluator byte count does not match; re-read")
+    return data
 
   async def read_result(self, path: str) -> dict[str, Any]:
     """Sends a `read_file` request and returns the raw evaluator result.
@@ -301,7 +312,7 @@ class Session:
     if not isinstance(data, (bytes, bytearray, str)):
       raise TaskError("write_file: the data is bytes or text")
     data = data.encode() if isinstance(data, str) else bytes(data)
-    size = 0
+    size = None
     for start in range(0, max(len(data), 1), WRITE_CHUNK):
       chunk = data[start : start + WRITE_CHUNK]
       result = await self.request(
@@ -312,7 +323,12 @@ class Session:
       )
       if not result.get("ok"):
         raise TaskError(result.get("error"))
-      size = result.get("size", size)
+      actual = result.get("size")
+      if (type(actual) is not int or actual < len(chunk)
+          or (size is not None and actual != size + len(chunk))
+          or (size is None and not append and actual != len(chunk))):
+        raise TaskError("write_file: unexpected byte count; effects uncertain, inspect before retry")
+      size = actual
     return size
 
   async def http(
