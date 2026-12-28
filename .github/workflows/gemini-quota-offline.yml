@@ -1,7 +1,7 @@
-name: Gemini quota guard full-client integration
+name: Gemini quota guard malformed-error integration
 on:
   push:
-    branches: [diagnostic-gemini-quota-integrated]
+    branches: [diagnostic-gemini-quota-safe-errors]
     paths: [".github/workflows/gemini-quota-offline.yml","diagnostics/gemini_quota_guard/**"]
   workflow_dispatch:
 permissions:

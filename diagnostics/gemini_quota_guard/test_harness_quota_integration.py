@@ -76,6 +76,9 @@ class Integration(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.exercise([Response(429,err("GenerateRequestsPerDayPerProjectPerModel-FreeTier"))],1,"daily_quota"),0)
     async def test_unknown_quota_stops_full_harness(self):
         self.assertEqual(await self.exercise([Response(429,b"neutral unknown")],1,"quota_unknown"),0)
+    async def test_null_error_fields_stop_full_harness(self):
+        for obj in ({"error":{"details":None}},{"error":{"details":[{"violations":None}]}}):
+            self.assertEqual(await self.exercise([Response(429,json.dumps(obj).encode())],1,"quota_unknown"),0)
     async def test_minute_quota_retry_once_then_success(self):
         await self.exercise([Response(429,err("GenerateRequestsPerMinute")),success()],2,None,True)
     async def test_minute_quota_exhausted_no_harness_retry(self):

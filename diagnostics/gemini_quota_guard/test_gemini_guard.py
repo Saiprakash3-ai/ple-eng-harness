@@ -41,6 +41,18 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         for _ in range(2):self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,403)
         self.assertEqual(count,1)
         self.assertEqual(p.blocked,"quota_unknown")
+    async def test_malformed_error_shapes_fail_closed(self):
+        shapes=[{"error":{"details":None}},{"error":{"details":[{"violations":None}]}},
+                {"error":{"details":1}},{"error":{"details":[{"violations":1}]}},
+                {"error":None},None,[],{"error":{"details":[None,{"violations":[None]}]}}]
+        for obj in shapes:
+            calls=[]
+            async def post(body):
+                calls.append(1);return Response(429,json.dumps(obj).encode())
+            p=Proxy(config(),post)
+            for _ in range(2):self.assertEqual((await p.handle(Request("gemini-3.8-flash"))).status,403)
+            self.assertEqual(len(calls),1)
+            self.assertEqual(p.blocked,"quota_unknown")
     async def test_model_and_auth_refusal(self):
         async def post(body):self.fail("unexpected API call")
         p=Proxy(config(),post)

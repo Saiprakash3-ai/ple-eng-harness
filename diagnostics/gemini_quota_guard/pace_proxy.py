@@ -35,6 +35,9 @@ class Config:
     def target(self,asked):
         return self.agent if asked==self.served else self.judge if asked==self.served+"-judge" else None
 
+def records(value):
+    return value if isinstance(value,list) else []
+
 def quota_category(status,raw):
     if status!=429:return "transient" if status in (500,502,503,504) else "upstream_rejected"
     try: obj=json.loads(raw)
@@ -42,9 +45,9 @@ def quota_category(status,raw):
     error=obj.get("error",{}) if isinstance(obj,dict) else {}
     if not isinstance(error,dict):return "quota_unknown"
     identifiers=[]
-    for detail in error.get("details",[]):
+    for detail in records(error.get("details")):
         if not isinstance(detail,dict):continue
-        for v in detail.get("violations",[]):
+        for v in records(detail.get("violations")):
             if isinstance(v,dict) and isinstance(v.get("quotaId"),str):identifiers.append(v["quotaId"].lower())
     message=error.get("message","")
     if not isinstance(message,str):message=""
@@ -58,7 +61,9 @@ def quota_category(status,raw):
 def retry_delay(raw):
     try:
         obj=json.loads(raw)
-        for detail in obj.get("error",{}).get("details",[]):
+        error=obj.get("error") if isinstance(obj,dict) else None
+        if not isinstance(error,dict):return 10.
+        for detail in records(error.get("details")):
             if not isinstance(detail,dict):continue
             match=re.fullmatch(r"(\d+(?:\.\d+)?)s",str(detail.get("retryDelay","")))
             if match:return max(1.,float(match.group(1))+1.)
