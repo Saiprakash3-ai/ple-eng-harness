@@ -1,0 +1,46 @@
+{
+  "scope": "neutral scripted actual websocket bridge and official relay; strict local executor instead of Docker; no model or benchmark score",
+  "protocol": 1,
+  "websockets_version": "16.0",
+  "evaluator_revision": "40357c967e22240509792623c54ffd4a61e044d3",
+  "candidate_revision": "33b2ec3489588a07ab59b25dadb373e3b9523749",
+  "checks": {
+    "read_exact": true,
+    "write_count_exact": true,
+    "final_read_exact": true,
+    "input_unchanged": true,
+    "output_exact": true,
+    "matched_ids": true,
+    "all_results_ok": true,
+    "byte_counts_exact": true,
+    "expected_requests": true,
+    "no_malformed": true,
+    "normal_completion": true,
+    "allowlist_consumed": true
+  },
+  "roundtrips": [
+    {
+      "kind": "read_file",
+      "id_match": true,
+      "request_id": "1",
+      "result_ok": true,
+      "byte_count": 29
+    },
+    {
+      "kind": "write_file",
+      "id_match": true,
+      "request_id": "2",
+      "result_ok": true,
+      "byte_count": 29
+    },
+    {
+      "kind": "read_file",
+      "id_match": true,
+      "request_id": "3",
+      "result_ok": true,
+      "byte_count": 29
+    }
+  ],
+  "elapsed_s": 0.338,
+  "passed": true
+}
