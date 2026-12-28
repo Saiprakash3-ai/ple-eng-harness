@@ -4,6 +4,7 @@ Only declared task paths; no benchmark metadata, enumeration, or mutation.
 An agent declaration is not proof it has identified all instructions correctly.
 """
 import json
+import math
 import posixpath
 import shlex
 from artifact_audit import parse_manifest, PROTECTED_PREFIXES
@@ -119,3 +120,22 @@ def incomplete_summary():
     return ("Delivery completion could not be verified before the run ended. "
             "Any existing work is partial or unverified; I cannot claim that the requested files "
             "are complete or engineering-correct.")
+
+
+def recovery_budget(time_left, finish_margin):
+    """Bound recovery without spending the reserved finalization margin.
+
+    Return seconds and model turns, or (0, 0) for insufficient time.
+    The extra recovery budget is for real tool-driven corrective work;
+    a second unsupported final answer still fails closed.
+    """
+    if not math.isfinite(finish_margin) or finish_margin < 0:
+        return 0, 0
+    if time_left is None:
+        return 300, 12
+    if not math.isfinite(time_left):
+        return 0, 0
+    usable = time_left - finish_margin
+    if usable < 90:
+        return 0, 0
+    return min(usable, max(180, min(900, 0.2 * usable))), 12

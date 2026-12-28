@@ -61,6 +61,22 @@ async def main():
     done=reply('Success summary')
     await run_case('no declaration, bounded repair fails',[done,done],False,repair=True)
     await run_case('summary with no output, then actual repair',[declare(['out.txt']),done,write('out.txt','real synthetic'),done],True,repair=True)
+    # V28 stopped after five repair turns even with genuine tool work.
+    # More than five concrete tool replies are needed in this fixture.
+    await run_case('multi-step corrective delivery within bounded budget',[
+        declare(['out.txt']),done,
+        shell('pwd'),shell('ls'),shell('printf inspection'),shell('printf analysis'),
+        shell('printf verification'),write('out.txt','verified synthetic content'),done
+    ],True,repair=True)
+    assert delivery_gate.recovery_budget(89,0)==(0,0)
+    assert delivery_gate.recovery_budget(100,10)==(90,12)
+    assert delivery_gate.recovery_budget(1000,100)==(180,12)
+    assert delivery_gate.recovery_budget(10000,100)==(900,12)
+    assert delivery_gate.recovery_budget(None,90)==(300,12)
+    assert delivery_gate.recovery_budget(float('nan'),0)==(0,0)
+    assert delivery_gate.recovery_budget(1000,float('inf'))==(0,0)
+    # Keep hard turn cap and second unsupported stop fail-closed.
+    await run_case('repair turn cap',[declare(['out.txt']),done]+[shell('pwd')]*12,False,repair=True)
     await run_case('wrong path',[declare(['out.txt']),write('wrong.txt','data'),done,done],False,repair=True)
     await run_case('empty file',[declare(['out.txt']),write('out.txt',''),done,done],False,repair=True)
     await run_case('stale pre-existing file',[declare(['out.txt']),done,done],False,setup=lambda r:(r/'out.txt').write_text('old'),repair=True)
@@ -92,5 +108,5 @@ async def main():
         await run_case('verified draft then provider failure in review',[declare(['out.txt']),write('out.txt','valid synthetic'),done,sdk.OpenAIError('offline failure')],False)
     finally:
         serve.harness.VERIFY_ROUNDS=0
-    print('22/22 controlled actual agent-loop cases passed')
+    print('24/24 controlled actual agent-loop cases and 7 recovery-budget assertions passed')
 asyncio.run(main())

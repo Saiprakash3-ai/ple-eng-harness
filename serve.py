@@ -970,15 +970,17 @@ class Agent:
             if not ok:
               self.session.final_message = ""
               left = self.session.time_left()
-              if self.delivery_repair_attempted or (left is not None and left < self.finish_margin + 90):
+              recovery_seconds, recovery_turns = delivery_gate.recovery_budget(left, self.finish_margin)
+              if self.delivery_repair_attempted or not recovery_turns:
                 return delivery_gate.incomplete_summary()
               self.delivery_repair_attempted = True
-              self.delivery_repair_until = time.monotonic() + (180 if left is None else min(180, left - self.finish_margin))
-              self.delivery_repair_turns = 5
+              self.delivery_repair_until = time.monotonic() + recovery_seconds
+              self.delivery_repair_turns = recovery_turns
               nudges, head = 0, ""
               self.messages.append({"role": "user", "content": (
                   "Delivery checkpoint is incomplete: " + json.dumps(issues, ensure_ascii=True) + ". "
-                  "Re-read the original requested outputs. Register any missing exact paths before writing, "
+                  "Inspect the relevant task instructions and available inputs using the task tools. "
+                  "Register any missing exact paths before writing, "
                   "then use tools to create real requested deliverables and reopen them. Do not create dummy outputs "
                   "or merely repeat the summary. You have one bounded corrective opportunity; preserve genuine partial work."
               )})
