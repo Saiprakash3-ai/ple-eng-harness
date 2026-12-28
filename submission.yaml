@@ -14,6 +14,7 @@ env:
   ARTIFACT_MANIFEST: "1"
   PLAN_FIRST: "1"
   DELIVERY_GATE: "1"
+  LEAN_SYSTEM: "1"
   # Enable only after an actual sponsored/proxy multimodal smoke test.
   ENABLE_VISION: "0"
   # compute budget per task (minutes); keeps a dev task inside one 6-hour CI job

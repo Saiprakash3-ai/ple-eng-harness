@@ -44,6 +44,7 @@ VERIFY_ROUNDS = int(os.environ.get("VERIFY_ROUNDS", "3"))
 VERIFY_MIN_SHARE = float(os.environ.get("VERIFY_MIN_SHARE", "0.15"))
 VERIFY_MIN_SEC = int(os.environ.get("VERIFY_MIN_SEC", "600"))
 PLAN_FIRST = os.environ.get("PLAN_FIRST", "1") != "0"
+LEAN_SYSTEM = os.environ.get("LEAN_SYSTEM", "0") == "1"
 # Compute budget: stop a task after this many minutes even if the task allows
 # more (0 = use the task's own limit). Sweeping it gives the score-vs-budget
 # curve, and it keeps a dev task inside one 6-hour CI job.
@@ -147,8 +148,18 @@ continue without them: what the task requires (your checklist is in {plan_path})
 and decisions so far, and what remains to do. Be specific."""
 
 
+LEAN_PROMPT = """You are an engineering analysis assistant, not a licensed engineer. Work only on authorized task inputs through the supplied local tools. Workdir: {workdir}. Time: about {minutes} minutes. {mcp}
+
+Read the original instruction and inspect the relevant project files. Identify exact required outputs, paths, formats, units, constraints, source documents and unresolved questions. Plan quickly; create a substantive first deliverable early. Use the supplied tools, not descriptions of what you would do.
+
+Use reproducible calculations and appropriate project solvers/templates. Document assumptions and source evidence; check governing standards and their applicability without inventing references. Preserve safety and feasibility; optimize only within valid constraints. Verify actual deliverable contents, parsing, cross-file consistency, units and an independent calculation or relevant check. Preserve valid work and disclose uncertainty. Never create placeholders or claim professional certification.
+
+Before finishing, list the actual files produced and key results, assumptions and unchecked requirements. Finish only when the work is complete, or report partial work honestly before the deadline."""
+LEAN_PLAN = "Inspect relevant inputs, then write a short checklist at {plan_path}: required output paths/formats, checks, units, constraints, sources and open assumptions. Update it as you work."
+
+
 def system_prompt(workdir: str, mcp: str, minutes: object) -> str:
-  return SYSTEM.format(
+  return (LEAN_PROMPT if LEAN_SYSTEM else SYSTEM).format(
       workdir=workdir, mcp=mcp, minutes=minutes, plan_path=PLAN_PATH
   ) + (MANIFEST_PROMPT if ARTIFACT_MANIFEST else "")
 
@@ -156,7 +167,7 @@ def system_prompt(workdir: str, mcp: str, minutes: object) -> str:
 def first_message(instruction: str) -> str:
   if not PLAN_FIRST:
     return instruction
-  return instruction + "\n\n---\n" + PLAN_PROMPT.format(plan_path=PLAN_PATH)
+  return instruction + "\n\n---\n" + (LEAN_PLAN if LEAN_SYSTEM else PLAN_PROMPT).format(plan_path=PLAN_PATH)
 
 
 def summary_prompt() -> str:

@@ -855,20 +855,8 @@ class Agent:
     self.review_started = 0
     self.review_inspected = set()
 
-  async def run(self) -> str:
-    """Runs the agent tool-calling loop until the task is complete.
-
-    Returns:
-      The final summary message produced by the agent.
-    """
-    left = self.session.time_left()
-    # time kept for the final summary: FINISH_MARGIN_SEC, or a quarter of a
-    # short task's time
-    self.finish_margin = (
-        FINISH_MARGIN_SEC
-        if left is None
-        else min(FINISH_MARGIN_SEC, max(left, 0) / 4)
-    )
+  async def start_conversation(self):
+    """Prepare original task messages and offered tools once."""
     mcp = await self.connect_mcp()
     if DELIVERY_GATE:
       mcp += ("\nDelivery checkpoint: identify the exact required outputs from the original task "
@@ -897,6 +885,23 @@ class Agent:
             "content": harness.first_message(self.session.instruction),
         },
     ]
+    return left
+
+  async def run(self) -> str:
+    """Runs the agent tool-calling loop until the task is complete.
+
+    Returns:
+      The final summary message produced by the agent.
+    """
+    left = self.session.time_left()
+    # time kept for the final summary: FINISH_MARGIN_SEC, or a quarter of a
+    # short task's time
+    self.finish_margin = (
+        FINISH_MARGIN_SEC
+        if left is None
+        else min(FINISH_MARGIN_SEC, max(left, 0) / 4)
+    )
+    left = await self.start_conversation()
     total_time, verify_rounds = left, 0
     # Count observable successful inspection operations, not attempted calls.
     checks_since_review, rejected_review = 0, False
