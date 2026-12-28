@@ -1,13 +1,13 @@
-name: PLE V28 calibrated benign routing pilot
+name: PLE V29 clean-provenance matched routing pilot
 on:
   push:
-    branches: [ci-v28-calibrated-routing]
+    branches: [ci-v29-clean-pilot]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ple-v28-calibrated-routing
+  group: ple-v29-clean-pilot
   cancel-in-progress: false
 jobs:
   pilot:
@@ -17,7 +17,7 @@ jobs:
       slot: llama
       agent: llama3.1:8b
       grading: checks
-      entry_ref: "33b2ec3489588a07ab59b25dadb373e3b9523749"
+      entry_ref: "84201ee0882a4da5e42b555c166226bd673f9f95"
       dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
       budget_min: "50"
       verify_rounds: "3"
