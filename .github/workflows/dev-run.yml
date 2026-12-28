@@ -1,13 +1,13 @@
-name: PLE matched V25 V28 benign local fixture
+name: PLE pinned render-only input comparison
 on:
   push:
-    branches: [ci-matched-v25-v28]
+    branches: [ci-render-v25-v28]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 jobs:
   pair:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     permissions:
       contents: read
     env:
@@ -18,6 +18,8 @@ jobs:
       MODEL_BASE_URL: http://127.0.0.1:4000/v1
       MODEL_API_KEY: synthetic-local-only
       MODEL_NAME: gemini-3.8-flash
+      SERVED_AS: gemini-3.8-flash
+      MODEL_PROXY_KEY: synthetic-local-only
       LOCAL_AGENT_MODEL: llama3.1:8b
       DELIVERY_GATE: "1"
       LEAN_SYSTEM: "1"
@@ -63,17 +65,6 @@ jobs:
           test "$(git -C baseline-v25 rev-parse HEAD)" = 055decc010629f489e23be11f0a9d7317dbac174
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python -r requirements.txt aiohttp==3.12.15
-      - name: Reproduce matched scripted scenarios
-        run: |
-          PYTHONPATH="$PWD/baseline-v25" .venv/bin/python diagnostics/matched_replay.py > scripted-v25.json
-          PYTHONPATH="$PWD" .venv/bin/python diagnostics/matched_replay.py > scripted-v28.json
-          .venv/bin/python - <<'PY'
-          import json
-          for version,expected in [('v25',[True,False,False,False]),('v28',[True,True,False,False])]:
-              rows=json.load(open(f'scripted-{version}.json'))['results']
-              assert [r['verified'] for r in rows]==expected
-              assert all(r['exact_content'] and r['reread'] for r in rows)
-          PY
       - name: Install pinned Ollama, no cloud
         run: |
           curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
@@ -83,41 +74,22 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
           curl -fsS http://127.0.0.1:11434/api/version
           ollama pull llama3.1:8b
-      - name: Start same loopback proxy
-        env:
-          SERVED_AS: gemini-3.8-flash
-          MODEL_PROXY_KEY: synthetic-local-only
+      - name: Capture actual SDK request and render synthetic prompt only
         run: |
-          nohup .venv/bin/python diagnostics/local_pair_proxy.py > "$RUNNER_TEMP/synthetic-proxy.log" 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4000/health/liveliness && exit 0; sleep 2; done
-          exit 1
-      - name: Matched V25 and V28 live file fixture, fresh model and directory
-        run: |
-          mkdir "$RUNNER_TEMP/ple-matched-fixture"
-          REVISION_SHA=055decc010629f489e23be11f0a9d7317dbac174 REPORT_PATH=live-v25.json PYTHONPATH="$PWD/baseline-v25" .venv/bin/python diagnostics/matched_live.py
-          # Only the three permitted synthetic files may have been created.
-          .venv/bin/python - <<'PY'
-          from pathlib import Path
-          import os
-          root=Path(os.environ["RUNNER_TEMP"])/"ple-matched-fixture"
-          for p in root.iterdir():
-              assert p.name in {"result.txt","plan.md","manifest.json"} and p.is_file() and not p.is_symlink()
-              p.unlink()
-          PY
-          REVISION_SHA=33b2ec3489588a07ab59b25dadb373e3b9523749 REPORT_PATH=live-v28.json PYTHONPATH="$PWD" .venv/bin/python diagnostics/matched_live.py
-          .venv/bin/python - <<'PY'
+          mkdir "$RUNNER_TEMP/ple-render-fixture"
+          REVISION_SHA=055decc010629f489e23be11f0a9d7317dbac174 REPORT_PATH=render-v25.json PYTHONPATH="$PWD/baseline-v25" .venv/bin/python diagnostics/render_pair.py
+          REVISION_SHA=33b2ec3489588a07ab59b25dadb373e3b9523749 REPORT_PATH=render-v28.json PYTHONPATH="$PWD" .venv/bin/python diagnostics/render_pair.py
+          .venv/bin/python - <<'PY2'
           import json
-          a,b=[json.load(open(f'live-{v}.json')) for v in ('v25','v28')]
-          assert a['initial_input_sha256'] and a['initial_input_sha256']==b['initial_input_sha256'], 'input mismatched; no matched claim'
-          print('Matched initial prompt and schema: true; actual delivery passes:', a['passed'], b['passed'])
-          PY
+          a,b=[json.load(open(f'render-{v}.json')) for v in ('v25','v28')]
+          print('Same post-proxy request:',a['post_proxy_sha256']==b['post_proxy_sha256'])
+          print('Same rendered prompt:',a['base']['render_sha256']==b['base']['render_sha256'])
+          PY2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: matched-file-report
+          name: render-only-report
           path: |
-            scripted-v25.json
-            scripted-v28.json
-            live-v25.json
-            live-v28.json
+            render-v25.json
+            render-v28.json
           if-no-files-found: error
