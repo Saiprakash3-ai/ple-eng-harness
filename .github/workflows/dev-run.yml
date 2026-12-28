@@ -1,7 +1,7 @@
-name: PLE opaque input and output synthetic diagnostic
+name: PLE alternate local model opaque input diagnostic
 on:
   push:
-    branches: [ci-opaque-io]
+    branches: [ci-opaque-qwen]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 jobs:
@@ -20,7 +20,7 @@ jobs:
       MODEL_NAME: gemini-3.8-flash
       SERVED_AS: gemini-3.8-flash
       MODEL_PROXY_KEY: synthetic-local-only
-      LOCAL_AGENT_MODEL: llama3.1:8b
+      LOCAL_AGENT_MODEL: qwen3.5:9b-q4_K_M
       PLE_LOCAL_SAMPLING: "1"
       DELIVERY_GATE: "1"
       LEAN_SYSTEM: "1"
@@ -61,7 +61,7 @@ jobs:
           OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 nohup ollama serve > "$RUNNER_TEMP/synthetic-ollama.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
           curl -fsS http://127.0.0.1:11434/api/version
-          ollama pull llama3.1:8b
+          ollama pull qwen3.5:9b-q4_K_M
       - name: Start synthetic-only seeded proxy
         run: |
           nohup .venv/bin/python diagnostics/opaque_local_proxy.py > "$RUNNER_TEMP/synthetic-seeded-proxy.log" 2>&1 &

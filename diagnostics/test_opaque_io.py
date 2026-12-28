@@ -19,6 +19,10 @@ async def main():
         assert not o.exact_result(s,a,value)['readback']
         assert await s.read_file(str(s.output))==value
         assert all(o.exact_result(s,a,value).values())
+        await s.write_file(str(s.output),value.decode())
+        assert not o.exact_result(s,a,value)["readback"], "old read is not final readback"
+        assert await s.read_file(str(s.output))==value
+        assert all(o.exact_result(s,a,value).values())
         assert not o.exact_result(s,a,b'wrong\n')['exact_content']
     print('PASS: opaque values absent from prompts, input protected, read-before-write enforced, independent checks verify content/readback')
 asyncio.run(main())

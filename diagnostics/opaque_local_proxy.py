@@ -4,14 +4,14 @@ import json
 import os
 from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
-AGENTS = {"qwen3-vl:8b-instruct", "llama3.1:8b"}
+AGENTS = {"qwen3.5:9b-q4_K_M"}
 JUDGE = "qwen3-vl:8b-instruct"
 ALIAS = os.environ.get("SERVED_AS", "test-alias")
 AGENT = os.environ.get("LOCAL_AGENT_MODEL", "qwen3-vl:8b-instruct")
 KEY = os.environ.get("MODEL_PROXY_KEY", "")
 SEEDED = os.environ.get("PLE_LOCAL_SAMPLING", "0") == "1"
-if SEEDED and AGENT != "llama3.1:8b":
-    raise ValueError("Calibrated sampling only allowed for the pinned local Llama agent")
+if SEEDED and AGENT != "qwen3.5:9b-q4_K_M":
+    raise ValueError("Calibrated sampling only allowed for the local Qwen diagnostic agent")
 if AGENT not in AGENTS or not KEY:
     raise ValueError("Explicit authorized local model and proxy key required")
 UPSTREAM = "http://127.0.0.1:11434/v1/chat/completions"

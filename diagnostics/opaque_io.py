@@ -1,13 +1,18 @@
 """Neutral synthetic opaque input/readback test. No benchmark or task data."""
 import asyncio,json,os,pathlib,secrets,time
 import live_delivery_preflight as f
-from matched_live import MODEL,DIGEST,SameInputAgent,native
+from matched_live import SameInputAgent,native
+MODEL="qwen3.5:9b-q4_K_M"
+DIGEST_PREFIX="56671c2ab938"
 
 class OpaqueSession(f.FixtureSession):
     def __init__(self,root,value):
         super().__init__(root,False)
         self.input=self.root/"input.txt"
         self.input.write_bytes(value)
+        self.output_generation=0
+        self.read_generation=-1
+        self.last_output_read=None
         self.instruction=(
             "This is a synthetic file-copy exercise. Read input.txt using read_file. "
             "The input file contains a single opaque identifier followed by a newline. "
@@ -21,7 +26,11 @@ class OpaqueSession(f.FixtureSession):
         if pathlib.Path(path).resolve()==self.input:
             self.count["input_reads"]+=1
             return self.input.read_bytes()
-        return await super().read_file(path)
+        data=await super().read_file(path)
+        if pathlib.Path(path).resolve()==self.output:
+            self.read_generation=self.output_generation
+            self.last_output_read=data
+        return data
     async def write_file(self,path,content,append=False):
         if pathlib.Path(path).resolve()==self.input:
             self.count["input_write_refused"]+=1
@@ -29,7 +38,10 @@ class OpaqueSession(f.FixtureSession):
         if pathlib.Path(path).resolve()==self.output and not self.count["input_reads"]:
             self.count["write_before_input_read_refused"]+=1
             raise f.serve.taskbridge.TaskError("read the input first")
-        return await super().write_file(path,content,append)
+        result=await super().write_file(path,content,append)
+        if pathlib.Path(path).resolve()==self.output:
+            self.output_generation+=1
+        return result
 
 def warm():
     native("/api/generate",{"model":MODEL,"keep_alive":0})
@@ -43,7 +55,7 @@ def exact_result(s,a,value):
         "input_unchanged":s.input.read_bytes()==value,
         "exact_content":s.output.is_file() and s.output.read_bytes()==value,
         "exact_path":a.delivery.paths==(str(s.output),),
-        "readback":s.count["output_reads"]>0,
+        "readback":s.count["output_reads"]>0 and s.read_generation==s.output_generation and s.last_output_read==value,
         "gate_verified":a.delivery_verified,
     }
 
@@ -74,10 +86,10 @@ async def trial(root,value):
 async def main():
     version=f.get_local_json("/api/version")["version"];assert version=="0.40.26"
     tag=next(x for x in f.get_local_json("/api/tags")["models"] if x["name"]==MODEL)
-    assert tag["digest"].removeprefix("sha256:")==DIGEST
+    digest=tag["digest"].removeprefix("sha256:");assert digest.startswith(DIGEST_PREFIX) and len(digest)==64
     report={"scope":"neutral synthetic file-copy diagnostic; not a dev reward",
             "candidate":"33b2ec3489588a07ab59b25dadb373e3b9523749",
-            "workflow_sha":os.environ["GITHUB_SHA"],"model_digest":DIGEST,
+            "workflow_sha":os.environ["GITHUB_SHA"],"model":MODEL,"model_digest":digest,
             "ollama_version":version,"runner":os.environ.get("ImageVersion"),
             "seed":42,"temperature":0.2,"trials":[]}
     root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ple-opaque-fixture"
@@ -91,6 +103,7 @@ async def main():
         row=await trial(root,value)
         row["trial"]=i+1
         report["trials"].append(row)
+        report["matched_llama_initial_inputs"]=all(t["initial_input_sha256"]=="e6ac900bb626f44207f658a1baf8cea47eb7d130bc06856bea042a91281f26e0" for t in report["trials"])
         report["matched_initial_inputs"]=(len(report["trials"])==2 and bool(report["trials"][0]["initial_input_sha256"]) and report["trials"][0]["initial_input_sha256"]==report["trials"][1]["initial_input_sha256"])
         out.write_text(json.dumps(report,indent=2)+"\n")
         for file in root.iterdir():
