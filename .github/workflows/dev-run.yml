@@ -1,6 +1,9 @@
 name: PLE lean harness synthetic file preflight
 on:
   workflow_dispatch:
+  push:
+    branches: [ci-v26-lean-preflight]
+    paths: ['.github/workflows/dev-run.yml']
 jobs:
   fixture:
     runs-on: ubuntu-latest
