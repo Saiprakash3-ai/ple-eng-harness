@@ -1,193 +1,26 @@
-# Isolated, no-cloud paired evaluation. Prove both local agents and real rubric judge before batch.
-name: dev-run
+name: PLE V28 calibrated benign routing pilot
 on:
+  push:
+    branches: [ci-v28-calibrated-routing]
+    paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
-    inputs:
-      mode:
-        description: "Run a real matched rubric pilot; all-after-probe automatically continues to 58 actual cells if both pilots measure"
-        type: choice
-        options:
-          - probe
-          - all-after-probe
-          - gemini-smoke
-          - checks-only
-          - judge-only
-          - export-diagnostic
-        default: probe
-      entry_ref:
-        description: "Exact 40-hex candidate commit"
-        default: "4f4e100495ae7b14529afcc2018eaea8fdbb8c20"
-      dataset_revision:
-        description: "Exact 40-hex official dataset revision"
-        default: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
-      budget_min:
-        description: "Matched per-task cap (50, 100 or 200)"
-        default: "50"
-      verify_rounds:
-        description: "Matched review rounds (0 to 3)"
-        default: "3"
 permissions:
   contents: read
 concurrency:
-  group: ple-local-export-v20
+  group: ple-v28-calibrated-routing
   cancel-in-progress: false
-env:
-  PLE_REF: "40357c967e22240509792623c54ffd4a61e044d3"
 jobs:
-  gemini-smoke:
-    if: ${{ inputs.mode == 'gemini-smoke' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Test credential handling on fake responses
-        run: python3 -m unittest test_gemini_smoke
-      - name: Test Gemini structured response on invented data
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_FREE_TIER_CONFIRMED: ${{ vars.GEMINI_FREE_TIER_CONFIRMED }}
-        run: python3 gemini_smoke.py
-  plan:
-    if: ${{ inputs.mode != 'gemini-smoke' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      probe: ${{ steps.matrix.outputs.probe }}
-      remaining: ${{ steps.matrix.outputs.remaining }}
-      checks: ${{ steps.matrix.outputs.checks }}
-      judge_remaining: ${{ steps.matrix.outputs.judge_remaining }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Validate exact source, evaluator, dataset and cap
-        env:
-          ENTRY_REF: ${{ inputs.entry_ref }}
-          DATASET_REV: ${{ inputs.dataset_revision }}
-          CAP: ${{ inputs.budget_min }}
-          ROUNDS: ${{ inputs.verify_rounds }}
-        run: |
-          [[ "$ENTRY_REF" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$DATASET_REV" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$CAP" =~ ^(50|100|200)$ && "$ROUNDS" =~ ^[0-3]$ ]]
-          git init -q ple
-          git -C ple fetch --quiet --depth 1 https://github.com/google-research/ple.git "$PLE_REF"
-          git -C ple checkout --quiet --detach FETCH_HEAD
-          test "$(git -C ple rev-parse HEAD)" = "$PLE_REF"
-      - name: Pair every official task with both local model families
-        id: matrix
-        run: |
-          python3 paired_plan.py ple/eval/dev_set.yaml "$GITHUB_OUTPUT"
-          python3 test_paired_aggregate.py ple/eval/dev_set.yaml
-  prove:
-    needs: plan
-    if: ${{ inputs.mode == 'probe' || inputs.mode == 'all-after-probe' || inputs.mode == 'judge-only' }}
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix: ${{ fromJSON(needs.plan.outputs.probe) }}
-    uses: ./.github/workflows/local-paired-worker.yml
-    with:
-      task: ${{ matrix.task }}
-      slot: ${{ matrix.slot }}
-      agent: ${{ matrix.agent }}
-      grading: ${{ matrix.grading }}
-      entry_ref: ${{ inputs.entry_ref }}
-      dataset_revision: ${{ inputs.dataset_revision }}
-      budget_min: ${{ inputs.budget_min }}
-      verify_rounds: ${{ inputs.verify_rounds }}
-      stage: probe
-    secrets:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-  batch:
-    needs: [plan, prove]
-    if: ${{ needs.prove.result == 'success' && (inputs.mode == 'all-after-probe' || inputs.mode == 'judge-only') }}
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix: ${{ fromJSON(inputs.mode == 'judge-only' && needs.plan.outputs.judge_remaining || needs.plan.outputs.remaining) }}
-    uses: ./.github/workflows/local-paired-worker.yml
-    with:
-      task: ${{ matrix.task }}
-      slot: ${{ matrix.slot }}
-      agent: ${{ matrix.agent }}
-      grading: ${{ matrix.grading }}
-      entry_ref: ${{ inputs.entry_ref }}
-      dataset_revision: ${{ inputs.dataset_revision }}
-      budget_min: ${{ inputs.budget_min }}
-      verify_rounds: ${{ inputs.verify_rounds }}
-      stage: batch
-    secrets:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-  checks-only:
-    needs: plan
-    if: ${{ inputs.mode == 'checks-only' }}
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix: ${{ fromJSON(needs.plan.outputs.checks) }}
-    uses: ./.github/workflows/local-paired-worker.yml
-    with:
-      task: ${{ matrix.task }}
-      slot: ${{ matrix.slot }}
-      agent: ${{ matrix.agent }}
-      grading: ${{ matrix.grading }}
-      entry_ref: ${{ inputs.entry_ref }}
-      dataset_revision: ${{ inputs.dataset_revision }}
-      budget_min: ${{ inputs.budget_min }}
-      verify_rounds: ${{ inputs.verify_rounds }}
-      stage: independent-check
-    secrets:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-  export-diagnostic:
-    needs: plan
-    if: ${{ inputs.mode == 'export-diagnostic' }}
+  pilot:
     uses: ./.github/workflows/local-paired-worker.yml
     with:
       task: data-hall-mep-routing
       slot: llama
       agent: llama3.1:8b
       grading: checks
-      entry_ref: ${{ inputs.entry_ref }}
-      dataset_revision: ${{ inputs.dataset_revision }}
-      budget_min: ${{ inputs.budget_min }}
-      verify_rounds: ${{ inputs.verify_rounds }}
+      entry_ref: "33b2ec3489588a07ab59b25dadb373e3b9523749"
+      dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
+      budget_min: "50"
+      verify_rounds: "3"
       stage: export-diagnostic
     secrets:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
-  aggregate:
-    needs: [plan, prove, batch, checks-only]
-    if: ${{ always() && needs.plan.result == 'success' && inputs.mode != 'export-diagnostic' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          pattern: pair-*
-          path: safe-reports
-      - name: Verify exact comparable measurements and keep missing results missing
-        env:
-          ENTRY_REF: ${{ inputs.entry_ref }}
-          DATASET_REV: ${{ inputs.dataset_revision }}
-          CAP: ${{ inputs.budget_min }}
-          ROUNDS: ${{ inputs.verify_rounds }}
-        run: |
-          git init -q ple
-          git -C ple fetch --quiet --depth 1 https://github.com/google-research/ple.git "$PLE_REF"
-          git -C ple checkout --quiet --detach FETCH_HEAD
-          test "$(git -C ple rev-parse HEAD)" = "$PLE_REF"
-          python3 aggregate_pair.py safe-reports ple/eval/dev_set.yaml "$ENTRY_REF" "$PLE_REF" "$DATASET_REV" "$CAP" "$ROUNDS"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: paired-aggregate
-          path: paired-report.json
-          retention-days: 14
