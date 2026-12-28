@@ -453,7 +453,8 @@ def _final(text: str) -> str:
   """
   if len(text) <= MAX_FINAL_CHARS:
     return text
-  return text[:MAX_FINAL_CHARS] + "\n[... the rest of this message was cut]"
+  suffix = "\n[... the rest of this message was cut]"
+  return text[:MAX_FINAL_CHARS - len(suffix)] + suffix
 
 
 def _text(what: str, value: Any) -> str:

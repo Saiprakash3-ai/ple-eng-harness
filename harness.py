@@ -112,13 +112,13 @@ When this review is complete and every problem is fixed, answer without calling 
 
 REVIEW_PROMPTS = [
     # 1: specification compliance
-    """Review 1 of {n}: specification compliance.
+    """Review {round_number} of {n}: specification compliance.
 1. Re-read the original task and every specification, template, schema and submittal rule in the project. List, \
 in {plan_path}, every required deliverable, file name, sheet, column, layer, field, unit and allowed value.
 2. For each item, check the delivered file with code (parse it) and confirm it is present, correctly named, in the \
 right place and format, and filled with real values. Fix anything missing or wrong.""",
     # 2: engineering depth
-    """Review 2 of {n}: engineering depth.
+    """Review {round_number} of {n}: engineering depth.
 1. Flag placeholders, defaults, guesses, copied template values, unexplained zero, infinity or NaN, and \
 scripts whose calculations are incomplete. Keep physically justified zeros and explicitly permitted not-applicable values. \
 Replace unsupported values with reproducible calculations on the project's data.
@@ -128,7 +128,7 @@ on what it reports.
 the numbers, and redesign where a limit fails. If there is a cost or other objective, try to improve it while \
 staying compliant.""",
     # 3: consistency and documents
-    """Review 3 of {n}: consistency and documentation.
+    """Review {round_number} of {n}: consistency and documentation.
 1. The same quantity must agree across calculations, every deliverable and your summary; check this with code.
 2. Re-run the key calculations using an independent formulation or limiting-case check; compare tolerances, units and load factors. \
 For geometric or simulation outputs, inspect the serialized file or model, test applicable invariants and reproducibility.
@@ -179,11 +179,13 @@ def should_verify(
 
 def verify_prompt(round_number: int) -> str:
   """The review prompt for round `round_number` (1-based)."""
-  n = min(VERIFY_ROUNDS, len(REVIEW_PROMPTS))
+  if type(round_number) is not int or not 1 <= round_number <= VERIFY_ROUNDS:
+    raise ValueError("review round outside configured range")
+  n = VERIFY_ROUNDS
   body = REVIEW_PROMPTS[(round_number - 1) % len(REVIEW_PROMPTS)]
   return (
       _REVIEW_HEAD
-      + body.format(n=n, plan_path=PLAN_PATH)
+      + body.format(n=n, round_number=round_number, plan_path=PLAN_PATH)
       + (MANIFEST_PROMPT if ARTIFACT_MANIFEST else "")
       + _REVIEW_TAIL
   )

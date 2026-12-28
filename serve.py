@@ -1797,11 +1797,13 @@ class Agent:
     Returns:
       The tool output or error string.
     """
-    await self.session.log(f"{name} {json.dumps(args)[:400]}")
+    await self.session.log(f"{name} {json.dumps(args, default=str)[:400]}")
     try:
       if name == "mcp_call":
-        name, args = str(args.get("tool", "")), args.get("arguments") or {}
+        name, args = str(args.get("tool", "")), args.get("arguments", {})
         args = json.loads(args) if isinstance(args, str) else args
+        if not isinstance(args, dict):
+          return "error: mcp_call arguments must be a JSON object"
         if name not in self.mcp:
           return f"error: no tool named {name!r}; use mcp_find"
       if name in self.mcp:
