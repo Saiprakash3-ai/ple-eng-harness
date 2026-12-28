@@ -38,7 +38,7 @@ permissions:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 100
     env:
       TASKS: ${{ inputs.task }}
       SLOT: ${{ inputs.slot }}
@@ -72,6 +72,7 @@ jobs:
           python3 tools/collect_pilot.py --selftest
           python3 tools/test_pilot_report.py
           python3 tools/test_measurement_status.py
+          MODEL_PROXY_KEY=synthetic-local-only LOCAL_AGENT_MODEL=llama3.1:8b PLE_LOCAL_SAMPLING=1 uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/test_calibrated_sampling.py
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.ENTRY_REF }}
@@ -114,7 +115,7 @@ jobs:
       - name: Install official Ollama release and download local weights
         run: |
           curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
-          sh "$RUNNER_TEMP/ollama-install.sh" > "$RUNNER_TEMP/ollama-install.log" 2>&1
+          OLLAMA_VERSION=0.40.26 sh "$RUNNER_TEMP/ollama-install.sh" > "$RUNNER_TEMP/ollama-install.log" 2>&1
           sudo systemctl stop ollama || true
           nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
           for i in $(seq 40); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
@@ -138,12 +139,31 @@ jobs:
             [[ "$STAGE" = probe || ( ( "$STAGE" = independent-check || "$STAGE" = export-diagnostic ) && "$GRADING_MODE" = checks ) ]]
             python3 tools/paired_digest.py
           fi
+      - name: Verify pinned runtime and record calibrated local sampling
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request
+          from pathlib import Path
+          d=json.loads(Path("safe-evidence/ci.json").read_text())
+          with urllib.request.urlopen("http://127.0.0.1:11434/api/version",timeout=15) as r: v=json.load(r)["version"]
+          assert v=="0.40.26"
+          assert d["model_digests"]["llama3.1:8b"].removeprefix("sha256:")=="46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e"
+          assert d["model_digests"]["qwen3-vl:8b-instruct"].removeprefix("sha256:")=="70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb"
+          assert d["grading_mode"]=="checks" and d["actual_agent_model"]=="llama3.1:8b"
+          d.update(ollama_version=v,runner_image=__import__("os").environ.get("ImageVersion"),local_agent_sampling={"seed":42,"temperature":0.2},calibration_run=52280605402)
+          Path("safe-evidence/ci.json").write_text(json.dumps(d,indent=2)+"\n")
+          body={"model":"llama3.1:8b","keep_alive":-1}
+          req=urllib.request.Request("http://127.0.0.1:11434/api/generate",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+          with urllib.request.urlopen(req,timeout=180) as r: json.load(r)
+          with urllib.request.urlopen("http://127.0.0.1:11434/api/ps",timeout=15) as r: models=json.load(r)["models"]
+          assert any(x.get("name")=="llama3.1:8b" for x in models)
+          PY
       - name: Start authenticated local-only agent and judge proxy
         run: |
           key=$(openssl rand -hex 24)
           echo "::add-mask::$key"
           echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
-          MODEL_PROXY_KEY="$key" nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/local_pair_proxy.py > proxy.log 2>&1 &
+          PLE_LOCAL_SAMPLING=1 MODEL_PROXY_KEY="$key" nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/local_pair_proxy.py > proxy.log 2>&1 &
           for i in $(seq 30); do curl -sf localhost:4000/health/liveliness && exit 0; sleep 2; done
           exit 1
       - name: Actual model tool-stream and judge structured-response smoke

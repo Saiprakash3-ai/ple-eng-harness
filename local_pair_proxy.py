@@ -9,6 +9,9 @@ JUDGE = "qwen3-vl:8b-instruct"
 ALIAS = os.environ.get("SERVED_AS", "test-alias")
 AGENT = os.environ.get("LOCAL_AGENT_MODEL", "qwen3-vl:8b-instruct")
 KEY = os.environ.get("MODEL_PROXY_KEY", "")
+SEEDED = os.environ.get("PLE_LOCAL_SAMPLING", "0") == "1"
+if SEEDED and AGENT != "llama3.1:8b":
+    raise ValueError("Calibrated sampling only allowed for the pinned local Llama agent")
 if AGENT not in AGENTS or not KEY:
     raise ValueError("Explicit authorized local model and proxy key required")
 UPSTREAM = "http://127.0.0.1:11434/v1/chat/completions"
@@ -52,6 +55,14 @@ def prepare(body, model):
                 if isinstance(part, dict): part.pop("cache_control",None)
     return body
 
+def prepare_for_role(body,model,role):
+    body=prepare(body,model)
+    # Diagnostic local sampling only; never applied to the contestant's hosted target.
+    if SEEDED and role=="agent":
+        body["seed"]=42
+        body["temperature"]=0.2
+    return body
+
 async def chat(req):
     if req.headers.get("Authorization") != "Bearer " + KEY:
         stats["rejected"] += 1
@@ -70,7 +81,7 @@ async def chat(req):
     bin_name="lt16k" if size<16384 else "lt64k" if size<65536 else "lt256k" if size<262144 else "ge256k"
     increment(role,"request_bytes_"+bin_name)
     try:
-        resp=await req.app["session"].post(UPSTREAM,json=prepare(body,model),
+        resp=await req.app["session"].post(UPSTREAM,json=prepare_for_role(body,model,role),
                     headers={"Content-Type":"application/json"})
     except (OSError, ClientError, asyncio.TimeoutError) as e:
         stats[role+"_errors"] += 1
@@ -103,7 +114,7 @@ async def chat(req):
         resp.release()
 
 async def health(_):
-    return web.json_response({"healthy":True,"cloud_disabled":True,"agent_model":AGENT,"judge_model":JUDGE,**stats})
+    return web.json_response({"healthy":True,"cloud_disabled":True,"agent_model":AGENT,"judge_model":JUDGE,"agent_seed":42 if SEEDED else None,"agent_temperature":0.2 if SEEDED else None,**stats})
 async def models(_):
     return web.json_response({"object":"list","data":[{"id":ALIAS,"object":"model"},{"id":ALIAS+"-judge","object":"model"}]})
 async def startup(app):
