@@ -10,6 +10,8 @@ env:
   COMPACT_AT_TOKENS: "150000"
   VERIFY_ROUNDS: "3"
   PLAN_FIRST: "1"
+  # let the model look at drawings (PNG/JPG, PDF pages) as images; turns itself off if the endpoint refuses images
+  VIEW_IMAGE: "1"
   # compute budget per task (minutes): most of the 6-hour Stage 2 limit, with room to finish and report
   TASK_TIME_CAP_MIN: "330"
   # longest single reply (memos, schedules, generated scripts)

@@ -29,10 +29,13 @@ for Claude, GLM, GPT-6 and DeepSeek-V4, `high` for other models).
 from __future__ import annotations
 
 import asyncio
+import base64
+import hashlib
 import json
 import os
 import posixpath
 import re
+import shlex
 import sys
 import types
 from typing import Any
@@ -66,6 +69,53 @@ DIRECT_MCP_CHARS = 40_000
 # functions one request may offer (OpenAI's limit), the built-in four included
 MAX_TOOLS = 128
 KEEP_RECENT_RESULTS = 12
+# view_image: show the model drawings (PNG/JPG, PDF pages) as images
+VIEW_IMAGE = os.environ.get("VIEW_IMAGE", "0") == "1"
+VIEW_MAX_PX = int(os.environ.get("VIEW_MAX_PX", "1568"))
+MAX_IMAGES_PER_TURN = 3
+# prompt tokens counted for one attached image (it is sent as base64 text)
+IMAGE_TOKENS = 1600
+# a renderer run in the task container: PyMuPDF if present, else Pillow
+VIEW_SCRIPT = r'''
+import json, sys
+src, page, box, max_px, out = sys.argv[1], int(sys.argv[2]), json.loads(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
+x0, y0, x1, y1 = [min(1.0, max(0.0, float(v))) for v in box]
+if x1 <= x0 or y1 <= y0:
+    x0, y0, x1, y1 = 0.0, 0.0, 1.0, 1.0
+try:
+    import fitz
+    doc = fitz.open(src)
+    pages = doc.page_count
+    pg = doc[min(max(page, 1), pages) - 1]
+    r = pg.rect
+    clip = fitz.Rect(r.x0 + x0 * r.width, r.y0 + y0 * r.height, r.x0 + x1 * r.width, r.y0 + y1 * r.height)
+    scale = min(max_px / max(clip.width, clip.height), 8.0)
+    pix = pg.get_pixmap(matrix=fitz.Matrix(scale, scale), clip=clip, alpha=False)
+    try:
+        data = pix.tobytes("jpeg")
+        mime = "image/jpeg"
+    except Exception:
+        data = pix.tobytes("png")
+        mime = "image/png"
+    full = [round(r.width), round(r.height)]
+    size = [pix.width, pix.height]
+except ImportError:
+    from PIL import Image
+    import io
+    im = Image.open(src)
+    pages = getattr(im, "n_frames", 1)
+    im.seek(min(max(page, 1), pages) - 1)
+    im = im.convert("RGB")
+    full = list(im.size)
+    w, h = im.size
+    im = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
+    im.thumbnail((max_px, max_px))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=85)
+    data, mime, size = buf.getvalue(), "image/jpeg", list(im.size)
+open(out, "wb").write(data)
+print(json.dumps({"mime": mime, "pages": pages, "full_size": full, "size": size, "bytes": len(data)}))
+'''
 FINISH_MARGIN_SEC = 180
 # seconds to wait before each retry; free-tier endpoints rate-limit hard, so
 # RETRY_WAITS can be raised under env: in submission.yaml
@@ -220,6 +270,20 @@ TOOLS = [
         replace_all={"type": "boolean"},
     ),
 ]
+VIEW_TOOL = tool(
+    "view_image",
+    "Look at a drawing: a PNG/JPG image or one page of a PDF is rendered and"
+    " shown to you as an image after the tool results. Pass a crop box as"
+    " fractions of the sheet (0-1) to zoom into part of it; read large sheets"
+    " as several zoomed tiles.",
+    ["path"],
+    path={"type": "string"},
+    page={"type": "integer", "description": "PDF page number (default 1)."},
+    x0={"type": "number", "description": "Crop left, 0-1 (default 0)."},
+    y0={"type": "number", "description": "Crop top, 0-1 (default 0)."},
+    x1={"type": "number", "description": "Crop right, 0-1 (default 1)."},
+    y1={"type": "number", "description": "Crop bottom, 0-1 (default 1)."},
+)
 MCP_TOOLS = [
     tool(
         "mcp_find",
@@ -494,7 +558,15 @@ def response_input(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
           "output": m["content"],
       })
     elif m["role"] != "assistant":
-      items.append({"role": m["role"], "content": m["content"]})
+      content = m["content"]
+      if isinstance(content, list):
+        content = [
+            {"type": "input_image", "image_url": part["image_url"]["url"]}
+            if part.get("type") == "image_url"
+            else {"type": "input_text", "text": part.get("text", "")}
+            for part in content
+        ]
+      items.append({"role": m["role"], "content": content})
     elif "output_items" in m:
       calls = iter(m.get("tool_calls") or [])
       for item in m["output_items"]:
@@ -805,6 +877,13 @@ class Agent:
     self.finish_margin = FINISH_MARGIN_SEC
     # files the agent wrote with write_file / edit_file, in order
     self.written: dict[str, None] = {}
+    # view_image: images waiting to be attached after this turn's results
+    self.vision = VIEW_IMAGE
+    self.pending_images: list[tuple[str, str, str]] = []
+    if self.vision:
+      self.tools.append(VIEW_TOOL)
+    # how often each exact tool call was made (repeat guard)
+    self.seen_calls: dict[str, int] = {}
 
   async def run(self) -> str:
     """Runs the agent tool-calling loop until the task is complete.
@@ -813,6 +892,8 @@ class Agent:
       The final summary message produced by the agent.
     """
     mcp = await self.connect_mcp()
+    if self.vision:
+      mcp += harness.VISION_NOTE
     left = self.session.time_left()
     # time kept for the final summary: FINISH_MARGIN_SEC, or a quarter of a
     # short task's time
@@ -932,6 +1013,8 @@ class Agent:
       left = self.session.time_left()
       if left is not None:
         self.messages[-1]["content"] += f"\n[{int(left // 60)} minutes left]"
+      if self.pending_images:
+        self.attach_images()
       if self.prompt_tokens > self.compact_at():
         await self.compact()
 
@@ -1164,11 +1247,118 @@ class Agent:
           or self.cut_unread()
       )
     return (
-        self.use_responses(error)
+        self.drop_images(error)
+        or self.use_responses(error)
         or self.use_max_tokens(error)
         or self.drop_effort(error)
         or self.shrink_output(error)
     )
+
+  def has_images(self) -> bool:
+    return any(
+        isinstance(m.get("content"), list)
+        and any(p.get("type") == "image_url" for p in m["content"])
+        for m in self.messages
+    )
+
+  def retire_images(self, note: str) -> None:
+    """Replaces attached images with a short text note."""
+    for m in self.messages:
+      content = m.get("content")
+      if isinstance(content, list) and any(
+          p.get("type") == "image_url" for p in content
+      ):
+        text = " ".join(
+            p.get("text", "") for p in content if p.get("type") == "text"
+        )
+        m["content"] = (text + "\n" + note).strip()
+
+  def drop_images(self, error: str) -> bool:
+    """Turns view_image off when the endpoint refuses image input."""
+    if not (self.vision and self.has_images()):
+      return False
+    if not re.search(r"image|vision|multimodal|modalit|content", error, re.I):
+      return False
+    self.vision = False
+    self.pending_images.clear()
+    self.retire_images(
+        "[This model's endpoint refused image input; view_image is now off."
+        " Read drawings with code instead (text extraction, pixel analysis).]"
+    )
+    return True
+
+  def attach_images(self) -> None:
+    """Shows the images view_image rendered this turn to the model.
+
+    Images from earlier turns are replaced by a text note first: the model
+    has seen them, and each costs about IMAGE_TOKENS of context.
+    """
+    self.retire_images(
+        "[Image removed after you saw it; call view_image again if needed.]"
+    )
+    parts: list[dict[str, Any]] = [{
+        "type": "text",
+        "text": "Images from view_image, in the order you asked for them:",
+    }]
+    for label, mime, encoded in self.pending_images:
+      parts.append({"type": "text", "text": label})
+      parts.append({
+          "type": "image_url",
+          "image_url": {"url": f"data:{mime};base64,{encoded}"},
+      })
+    self.pending_images.clear()
+    self.messages.append({"role": "user", "content": parts})
+
+  async def view_image(
+      self,
+      path: str,
+      page: int = 1,
+      x0: float = 0.0,
+      y0: float = 0.0,
+      x1: float = 1.0,
+      y1: float = 1.0,
+  ) -> str:
+    """Renders an image or PDF page (optionally cropped) for the model."""
+    if not self.vision:
+      return (
+          "error: image input is off for this model; read the drawing with"
+          " code (text extraction, pixel analysis)"
+      )
+    if len(self.pending_images) >= MAX_IMAGES_PER_TURN:
+      return (
+          f"error: at most {MAX_IMAGES_PER_TURN} images per turn; look at"
+          " these first, then ask for more"
+      )
+    src, out = self.path(path), "/tmp/_ple_view.img"
+    box = json.dumps([x0, y0, x1, y1])
+    command = " ".join([
+        "python3", "-c", shlex.quote(VIEW_SCRIPT), shlex.quote(src),
+        str(int(page or 1)), shlex.quote(box), str(VIEW_MAX_PX), out,
+    ])
+    result = await self.session.exec(command, 120)
+    info = None
+    for line in reversed((result.get("output") or "").splitlines()):
+      if result.get("exit_code") == 0 and line.startswith('{"mime"'):
+        try:
+          info = json.loads(line)
+        except ValueError:
+          pass
+        break
+    if not info:
+      return "error: could not render the image\n" + clip(
+          result.get("output") or "", 2000
+      )
+    data = await self.session.read_file(out)
+    label = (
+        f"{path} page {int(page or 1)}/{info['pages']}, crop"
+        f" ({x0:g},{y0:g})-({x1:g},{y1:g}) of a"
+        f" {info['full_size'][0]}x{info['full_size'][1]}-unit sheet, shown at"
+        f" {info['size'][0]}x{info['size'][1]} px"
+    )
+    self.pending_images.append(
+        (label, info["mime"], base64.b64encode(data).decode("ascii"))
+    )
+    return f"Rendered {label}; the image follows this turn's tool results."
 
   def use_responses(self, error: str) -> bool:
     """Switches to the Responses API if a Chat Completions 400 points there.
@@ -1320,13 +1510,15 @@ class Agent:
     Returns:
       Estimated number of tokens in `self.messages`.
     """
-    return (
-        sum(
-            len(json.dumps({k: v for k, v in m.items() if k != "output_items"}))
-            for m in self.messages
-        )
-        // 4
-    )
+    size = 0
+    for m in self.messages:
+      m = {k: v for k, v in m.items() if k != "output_items"}
+      if isinstance(m.get("content"), list):
+        images = sum(p.get("type") == "image_url" for p in m["content"])
+        size += images * IMAGE_TOKENS * 4
+        m["content"] = [p for p in m["content"] if p.get("type") != "image_url"]
+      size += len(json.dumps(m))
+    return size // 4
 
   async def stream(
       self,
@@ -1528,6 +1720,21 @@ class Agent:
       The tool output or error string.
     """
     await self.session.log(f"{name} {json.dumps(args)[:400]}")
+    key = hashlib.sha1(
+        json.dumps([name, args], sort_keys=True, default=str).encode()
+    ).hexdigest()
+    self.seen_calls[key] = self.seen_calls.get(key, 0) + 1
+    if self.seen_calls[key] >= 3 and name not in ("write_file", "edit_file"):
+      result = await self.run_tool_once(name, args)
+      return result + (
+          f"\n[You have made this exact call {self.seen_calls[key]} times."
+          " Use what you already have and change approach: save extracted"
+          " data to a file, view the drawing, or build the deliverable.]"
+      )
+    return await self.run_tool_once(name, args)
+
+  async def run_tool_once(self, name: str, args: dict[str, Any]) -> str:
+    """Runs one tool call (see run_tool)."""
     if name in ("write_file", "edit_file") and args.get("path"):
       self.written.setdefault(str(args["path"]), None)
     try:
@@ -1542,6 +1749,7 @@ class Agent:
       if name == "mcp_find":
         return self.find_mcp(str(args.get("query", "")))
       handler = {
+          "view_image": self.view_image,
           "bash": self.bash,
           "read_file": self.read_file,
           "write_file": self.write_file,

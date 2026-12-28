@@ -60,7 +60,16 @@ equation you apply, and check that its scope and conditions actually cover the c
 it is. Among compliant designs, optimise the stated objective (cost, weight, energy, ...) rather than stopping at \
 the first one that passes.
 - State every assumption you had to make and why it is conservative or reasonable.
-- Write each deliverable exactly where, under the name and in the format the task asks for. Write a first \
+- The inputs are the files provided. Do not search the filesystem for hidden answers, graders or reference \
+outputs, and do not repeat a command whose output you already have: move on to extracting and building.
+- Never invent inputs. Every number you use must trace to a sheet, table cell, callout, clause or calculation you \
+actually read or ran; record where it came from. If you cannot read a value, say so and label any value you \
+assume as an assumption, never as something read from the drawings.
+- Before using an unfamiliar library constructor or API (ifcopenshell entities, ezdxf, openpyxl ...), introspect \
+its signature or attribute order once, then wrap it in a helper, instead of trial and error.
+- Write each deliverable exactly where, under the name and in the format the task asks for: copy every output \
+file name character for character from the task text, never derive it from an input file name, and keep scratch \
+scripts and intermediate files out of the output folder unless the task asks for them. Write a first \
 complete version early, then improve it. Produce office, CAD and binary formats (docx, xlsx, pdf, IFC, ...) with \
 code so they are real files of that format, and reopen them with code to check they parse.
 - Never write placeholder, stub or dummy values. Every number in a deliverable must come from a calculation you \
@@ -83,11 +92,18 @@ write a requirements checklist to {plan_path} with:
 3. The governing codes and standards (edition) and project-specific criteria found in the files.
 4. Hard constraints (safety, feasibility, geometry, capacity) and the objective to optimise, if any.
 5. Inputs found in the files (with the file each came from) and open questions with the assumption you will use.
+6. A numbered requirements register: every binding clause, gate, limit and conditional rule in the task and in the \
+governing documents (id, source document and clause, metric, threshold, applies yes/no and why). If the task asks \
+for a register or constraint list as a deliverable, plan one row per governing clause across every document.
+7. An inventory of every input file and how you will read it (text extraction, spreadsheet, CAD/IFC library, or \
+viewing the drawing as an image). Files the task calls governing, as-built, newer or revised must be read.
 Then carry out the work, ticking items off in that file as you complete them."""
 
 _REVIEW_HEAD = """Before this is submitted, act as the independent checking engineer. Work with your tools: open \
 files with code and run checks; a review without tool calls does not count. Fix every problem in the files \
-themselves.
+themselves. A review that only checks that files exist, parse, have the right headers, or agree with your own \
+earlier numbers does NOT count: every round must test the deliverables against the source documents or the \
+task's stated constraints.
 """
 
 _REVIEW_TAIL = """
@@ -108,13 +124,17 @@ infinity or NaN, and every script that is too short to do the calculation it cla
 calculations on the project's data.
 2. If the project provides a solver, checker, catalogue or validation script, run it on your deliverables and act \
 on what it reports.
-3. Check every safety or capacity limit (demand vs capacity, deflection, drift, code minimums) explicitly, with \
-the numbers, and redesign where a limit fails. If there is a cost or other objective, try to improve it while \
+3. Write a checker script (in /tmp) that loads the deliverables and measures every gate, hard limit and graded \
+constraint the task states (demand vs capacity, clearances and overlaps, connectivity, coverage, deflection, drift, \
+code minimums, limit columns vs values). Print one PASS/FAIL line per item with the numbers. Fix the design, not \
+the checker, until every item passes, or state plainly why one cannot. If there is a cost or other objective, try to improve it while \
 staying compliant.""",
     # 3: consistency and documents
     """Review 3 of {n}: consistency and documentation.
 1. The same quantity must agree across calculations, every deliverable and your summary; check this with code.
-2. Re-run the key calculations from scratch and compare. Check unit conversions and load factors.
+2. Re-derive the 5-10 numbers that matter most from the source documents by an independent method, without \
+reading your draft, and compare. Any value you cannot trace to a sheet, table, clause or calculation must be \
+corrected or marked as an assumption. Check unit conversions and load factors.
 3. Confirm reports and memos state the governing code sections, inputs (with source documents), assumptions and \
 conclusions, and that packaged outputs (zip files and the like) contain the final versions of every file.""",
 ]
@@ -127,6 +147,13 @@ SUMMARY_PROMPT = """The conversation is getting long, so the earlier turns will 
 continue without them: what the task requires (your checklist is in {plan_path}), what you found in the files \
 (with file names), every file you created or changed (with its path and state), the numbers, units, code sections \
 and decisions so far, and what remains to do. Be specific."""
+
+
+VISION_NOTE = """
+Drawings are often only images. Use view_image to look at a PNG/JPG or a PDF page, and pass a crop box \
+(fractions 0-1 of the sheet) to zoom into title blocks, legends, schedules, dimensions and callouts: read large \
+sheets as several zoomed tiles rather than one small overview. Record what you read (value, sheet, location) in \
+your checklist."""
 
 
 def system_prompt(workdir: str, mcp: str, minutes: object) -> str:
