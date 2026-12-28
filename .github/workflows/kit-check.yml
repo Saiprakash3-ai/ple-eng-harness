@@ -1,45 +1,41 @@
-# Runs the PLE readiness check (build, smoke test, model test, MCP checks) on a free runner.
-name: kit-check
+# Historical evaluation jobs are quarantined; source and existing artifacts are preserved.
+# No model calls, secret consumption, task processing, artifact exports, or writes.
+name: PLE read-only provenance gate
 on:
   workflow_dispatch:
-    inputs:
-      aistudio_model:
-        description: "AI Studio model that answers for submission.yaml's google-cloud model"
-        default: gemini-3.5-flash-lite
-  push:
-    branches: [main]
-    paths-ignore: ["artifacts/**", "**.md"]
-env:
-  MODEL_PROXY_URL: http://localhost:4000
-  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+permissions:
+  contents: read
 jobs:
-  check:
+  provenance:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          path: entry
-          fetch-depth: 0
-      - uses: actions/checkout@v4
-        with:
-          ref: ci-tools
-          path: tools
-      - run: git clone --depth 1 https://github.com/google-research/ple.git
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: false
-      - name: Start the paced free model proxy
-        env:
-          AISTUDIO_MODEL: ${{ inputs.aistudio_model || vars.AISTUDIO_MODEL || 'gemini-3.5-flash-lite' }}
-          RPM: "10"
+          persist-credentials: false
+      - name: Audit existing manifest without exposing task content
         run: |
-          key=$(openssl rand -hex 24); echo "MODEL_PROXY_KEY=$key" >> "$GITHUB_ENV"
-          export SERVED_AS=$(sed -n 's|^model_api: google-cloud/||p' entry/submission.yaml)
-          MODEL_PROXY_KEY=$key nohup uv run --no-project --python 3.12 --with aiohttp==3.12.15 \
-            python tools/pace_proxy.py > proxy.log 2>&1 &
-          for i in $(seq 60); do curl -sf localhost:4000/health/liveliness && break; sleep 3; done
-      - working-directory: ple
-        run: uv run python -m kit check ../entry
-      - if: always()
-        run: tail -40 proxy.log
+          python - <<'PY'
+          import collections, json, math, pathlib, re, sys
+          m = json.loads(pathlib.Path("artifacts/manifest.json").read_text())
+          h = m.get("harness", {})
+          rows = list(m.get("tasks", {}).values())
+          config = pathlib.Path("submission.yaml").read_text()
+          model = re.search(r"(?m)^model_api:\s*(\S+)", config)
+          groups = collections.Counter(r.get("tree") for r in rows)
+          digests = {r.get("dev_set") for r in rows}
+          issues = []
+          if len(rows) != 29: issues.append("incomplete task coverage")
+          if not model or model.group(1) != h.get("model_api"): issues.append("target mismatch")
+          if not h.get("tree") or set(groups) != {h.get("tree")}: issues.append("mixed or mismatched source trees")
+          if len(digests) != 1 or not all(digests): issues.append("mixed or unknown dataset")
+          if any(not isinstance(r.get("reward"), (int,float)) or not math.isfinite(r["reward"]) or not 0 <= r["reward"] <= 1 for r in rows):
+              issues.append("invalid reward")
+          if any(r.get("ended") != "ok" for r in rows): issues.append("unsuccessful task")
+          # The historical schema lacks independent actual model/judge and config identity.
+          # Never certify/export scores using only a manifest declaration.
+          issues.append("actual runtime model, judge and configuration not independently attested")
+          print("Manifest rows:", len(rows), "source-tree groups:", sorted(groups.values()), "dataset groups:", len(digests))
+          print("QUARANTINED:", "; ".join(issues))
+          sys.exit(1)
+          PY
