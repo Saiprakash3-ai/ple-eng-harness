@@ -1,7 +1,7 @@
-name: PLE fixed sampling full synthetic delivery
+name: PLE opaque input and output synthetic diagnostic
 on:
   push:
-    branches: [ci-seeded-delivery]
+    branches: [ci-opaque-io]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 jobs:
@@ -21,6 +21,7 @@ jobs:
       SERVED_AS: gemini-3.8-flash
       MODEL_PROXY_KEY: synthetic-local-only
       LOCAL_AGENT_MODEL: llama3.1:8b
+      PLE_LOCAL_SAMPLING: "1"
       DELIVERY_GATE: "1"
       LEAN_SYSTEM: "1"
       ARTIFACT_MANIFEST: "1"
@@ -50,16 +51,8 @@ jobs:
         run: |
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python -r requirements.txt aiohttp==3.12.15
-      - name: Verify actual SDK capture before model download
-        run: |
-          mkdir "$RUNNER_TEMP/ple-render-fixture"
-          CAPTURE_ONLY=1 REVISION_SHA=33b2ec3489588a07ab59b25dadb373e3b9523749 REPORT_PATH=capture-v28.json PYTHONPATH="$PWD" .venv/bin/python diagnostics/render_pair.py
-          .venv/bin/python - <<'PY2'
-          import json
-          d=json.load(open('capture-v28.json'))
-          assert d['wire_sha256']=='b77cb0d359978c63c530a1f234f0cb3932e6106caf35fa553bd68cacc6fa7cb9'
-          assert d['post_proxy_sha256']=='73d45ef7d24771c535426fb57cb3845f02578174967c5c3d2b92991168f92595'
-          PY2
+      - name: Verify synthetic fixture guards without model requests
+        run: PYTHONPATH="$PWD" .venv/bin/python diagnostics/test_opaque_io.py
       - name: Install pinned Ollama, no cloud
         run: |
           curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
@@ -71,16 +64,15 @@ jobs:
           ollama pull llama3.1:8b
       - name: Start synthetic-only seeded proxy
         run: |
-          nohup .venv/bin/python diagnostics/seeded_proxy.py > "$RUNNER_TEMP/synthetic-seeded-proxy.log" 2>&1 &
+          nohup .venv/bin/python diagnostics/opaque_local_proxy.py > "$RUNNER_TEMP/synthetic-seeded-proxy.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4000/health/liveliness && exit 0; sleep 2; done
           exit 1
-      - name: Complete exact short and long synthetic delivery
-        run: PYTHONPATH="$PWD" .venv/bin/python diagnostics/seeded_delivery.py
+      - name: Copy and verify two unseen opaque inputs
+        run: PYTHONPATH="$PWD" .venv/bin/python diagnostics/opaque_io.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: seeded-delivery-report
+          name: opaque-io-report
           path: |
-            capture-v28.json
-            seeded-delivery-report.json
+            opaque-io-report.json
           if-no-files-found: error
