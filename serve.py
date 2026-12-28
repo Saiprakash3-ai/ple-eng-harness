@@ -35,6 +35,7 @@ import os
 import posixpath
 import re
 import sys
+import time
 import types
 from typing import Any
 
@@ -42,6 +43,7 @@ import openai
 import harness
 import taskbridge
 import artifact_audit
+import delivery_gate
 
 MODEL = os.environ.get("MODEL_NAME", "")
 # The model's highest reasoning level: max for Claude, GLM, GPT-6 and
@@ -65,6 +67,7 @@ COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
 TOOL_RESULT_CHARS = 30_000
 ENABLE_VISION = os.environ.get("ENABLE_VISION", "0") == "1"
 ARTIFACT_AUDIT = os.environ.get("ARTIFACT_AUDIT", "0") == "1"
+DELIVERY_GATE = os.environ.get("DELIVERY_GATE", "0") == "1"
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 MAX_IMAGES_PER_BATCH = 2
 # MCP tools are offered as functions up to this many characters of JSON in all
@@ -226,6 +229,16 @@ TOOLS = [
         replace_all={"type": "boolean"},
     ),
 ]
+DELIVERY_TOOL = tool(
+    "declare_delivery",
+    "Before producing outputs, identify their exact required paths from the task instructions. "
+    "Register files only when requested, or message_only if the task explicitly requires only a written response, "
+    "or nonfile for task-required non-file tool actions. This is a checkpoint, not completion. "
+    "Use exact final file paths, never inputs, guesses, or working notes. Add newly discovered requested outputs without dropping existing ones.",
+    ["mode", "paths"],
+    mode={"type": "string", "enum": ["files", "message_only", "nonfile"]},
+    paths={"type": "array", "items": {"type": "string"}},
+)
 IMAGE_TOOL = tool(
     "inspect_image",
     "Read a PNG or JPEG from the task container and attach it as visual input "
@@ -809,6 +822,13 @@ class Agent:
   def __init__(self, session: taskbridge.Session):
     self.session = session
     self.tools = list(TOOLS)
+    if DELIVERY_GATE:
+      self.tools.append(DELIVERY_TOOL)
+    self.delivery = delivery_gate.DeliveryGate()
+    self.delivery_verified = False
+    self.delivery_repair_attempted = False
+    self.delivery_repair_until = None
+    self.delivery_repair_turns = 0
     if ENABLE_VISION:
       self.tools.append(IMAGE_TOOL)
     self.pending_images = []
@@ -850,6 +870,14 @@ class Agent:
         else min(FINISH_MARGIN_SEC, max(left, 0) / 4)
     )
     mcp = await self.connect_mcp()
+    if DELIVERY_GATE:
+      mcp += ("\nDelivery checkpoint: identify the exact required outputs from the original task "
+              "before generating files. Call declare_delivery once before creating or editing them. "
+              "Use mode files with all requested final paths; add newly discovered outputs promptly. "
+              "Use message_only or nonfile only if the task explicitly requests no final file. "
+              "A manifest, prose answer, existing input, or arbitrary file is not proof of delivery. "
+              "Never create dummy files or modify inputs to satisfy a checkpoint. "
+              "If incomplete, report it honestly and preserve genuine partial work.")
     if ENABLE_VISION:
       mcp += ("\nUse inspect_image for allowed project drawings, rendered PDF pages "
               "and screenshots when spatial content matters. Cite page and region; "
@@ -879,7 +907,18 @@ class Agent:
       if left is not None and left <= self.finish_margin:
         return await self.finish("Time is almost up.")
       try:
-        reply = await self.complete(head=head)
+        if DELIVERY_GATE and self.delivery_repair_until is not None:
+          remaining = self.delivery_repair_until - time.monotonic()
+          if remaining <= 2 or self.delivery_repair_turns <= 0:
+            return delivery_gate.incomplete_summary()
+          self.delivery_repair_turns -= 1
+          reply = await asyncio.wait_for(self.complete(head=head), timeout=remaining)
+        else:
+          reply = await self.complete(head=head)
+      except asyncio.TimeoutError:
+        if DELIVERY_GATE:
+          return delivery_gate.incomplete_summary()
+        raise
       except OutOfTime:
         return await self.finish(
             "Time is almost up, and the model is not answering."
@@ -889,6 +928,8 @@ class Agent:
       except openai.OpenAIError as exc:
         # Exhausted or non-retryable transport errors need not erase work.
         await self.session.log(f"model unavailable: {type(exc).__name__}")
+        if DELIVERY_GATE:
+          return delivery_gate.incomplete_summary()
         return self.session.final_message or harness.fallback_summary(self.written)
       self.retire_images()
       arguments = [parse_arguments(call) for call in reply.calls.values()]
@@ -915,6 +956,26 @@ class Agent:
         # Only complete, tool-free answers are summary candidates. A tool
         # preamble or length-truncated fragment cannot serve as a fallback.
         if text and reply.finish == "stop":
+          if DELIVERY_GATE:
+            ok, issues = await self.check_delivery()
+            self.delivery_verified = ok
+            if not ok:
+              self.session.final_message = ""
+              left = self.session.time_left()
+              if self.delivery_repair_attempted or (left is not None and left < self.finish_margin + 90):
+                return delivery_gate.incomplete_summary()
+              self.delivery_repair_attempted = True
+              self.delivery_repair_until = time.monotonic() + (180 if left is None else min(180, left - self.finish_margin))
+              self.delivery_repair_turns = 5
+              nudges, head = 0, ""
+              self.messages.append({"role": "user", "content": (
+                  "Delivery checkpoint is incomplete: " + json.dumps(issues, ensure_ascii=True) + ". "
+                  "Re-read the original requested outputs. Register any missing exact paths before writing, "
+                  "then use tools to create real requested deliverables and reopen them. Do not create dummy outputs "
+                  "or merely repeat the summary. You have one bounded corrective opportunity; preserve genuine partial work."
+              )})
+              continue
+            self.delivery_repair_until = None
           self.session.final_message = text
         if (
             visible(reply.text)
@@ -938,6 +999,8 @@ class Agent:
           self.review_started = verify_rounds
           nudges, checks_since_review, rejected_review = 0, 0, False
           await self.session.log(f"verification round {verify_rounds}")
+          if DELIVERY_GATE:
+            self.delivery_verified = False
           review_content = harness.verify_prompt(verify_rounds)
           if ARTIFACT_AUDIT:
             report = await self.audit_written_artifacts()
@@ -951,7 +1014,7 @@ class Agent:
         if reply.finish == "stop" and text:
           return text
         if nudges >= 2:
-          return self.session.final_message
+          return delivery_gate.incomplete_summary() if DELIVERY_GATE else self.session.final_message
         nudges += 1  # only consecutive empty turns end the run
         self.messages.append({
             "role": "user",
@@ -962,6 +1025,8 @@ class Agent:
         })
         continue
       nudges, head = 0, ""
+      if DELIVERY_GATE:
+        self.delivery_verified = False
       for call, args in zip(reply.calls.values(), arguments):
         result = (
             await self.budgeted_tool(call["name"], args)
@@ -997,6 +1062,8 @@ class Agent:
     Returns:
       The final summary text, falling back to `self.session.final_message`.
     """
+    if DELIVERY_GATE and not self.delivery_verified:
+      return delivery_gate.incomplete_summary()
     left = self.session.time_left()
     if left is not None and left <= 5:
       return self.session.final_message or harness.fallback_summary(self.written)
@@ -1644,6 +1711,40 @@ class Agent:
       return "Read-only artifact audit unavailable; verify files with tools."
     return (manifest_note + "\n" if manifest_note else "") + artifact_audit.summarize(reply, paths, omitted)
 
+  async def delivery_probe(self, paths):
+    if not paths:
+      return {}
+    left = self.session.time_left()
+    available = 12.0 if left is None else min(12.0, left - self.finish_margin - 1)
+    if self.delivery_repair_until is not None:
+      available = min(available, self.delivery_repair_until - time.monotonic())
+    if available < 2:
+      return None
+    try:
+      reply = await asyncio.wait_for(self.session.exec(delivery_gate.command(paths), int(available)), timeout=available)
+    except (asyncio.TimeoutError, taskbridge.TaskError, RuntimeError, ValueError):
+      return None
+    return delivery_gate.parse_probe(reply, paths)
+
+  async def declare_delivery(self, mode, paths):
+    normalized = delivery_gate.paths_for(mode, paths, self.session.workdir, (harness.PLAN_PATH, harness.MANIFEST_PATH))
+    if normalized is None:
+      return "error: provide an explicit valid mode and exact requested file paths (empty list only for explicit no-file tasks)."
+    new = self.delivery.new_paths(mode, normalized)
+    if new is None:
+      return "error: do not drop previously registered requested outputs or relabel a file task as non-file."
+    baseline = await self.delivery_probe(new)
+    if not self.delivery.register(mode, normalized, baseline):
+      return "error: cannot establish baseline for the exact requested files; inspect paths and retry before creating them."
+    self.delivery_verified = False
+    return f"Delivery checkpoint registered: {mode}, {len(normalized)} path(s). This is not completion."
+
+  async def check_delivery(self):
+    current = await self.delivery_probe(self.delivery.paths) if self.delivery.mode == "files" else None
+    ok, issues = self.delivery.assess(current)
+    await self.session.log(f"delivery checkpoint: mode={self.delivery.mode or 'undeclared'}, paths={len(self.delivery.paths)}, accepted={ok}, issues={len(issues)}")
+    return ok, issues
+
   async def budgeted_tool(self, name: str, args: dict[str, Any]) -> str:
     """Reserve time for wrap-up, including between calls in one model batch.
 
@@ -1651,9 +1752,11 @@ class Agent:
     automatically or record them as confirmed on a timed-out local wait.
     """
     left = self.session.time_left()
-    if left is None:
+    if left is None and self.delivery_repair_until is None:
       return await self.run_tool(name, args)
-    available = left - self.finish_margin
+    available = float("inf") if left is None else left - self.finish_margin
+    if self.delivery_repair_until is not None:
+      available = min(available, self.delivery_repair_until - time.monotonic())
     if available <= 1:
       return "error: skipped; final-summary time reserve reached."
     try:
@@ -1711,6 +1814,7 @@ class Agent:
           "read_file": self.read_file,
           "write_file": self.write_file,
           "edit_file": self.edit_file,
+          **({"declare_delivery": self.declare_delivery} if DELIVERY_GATE else {}),
           **({"inspect_image": self.inspect_image} if ENABLE_VISION else {}),
       }.get(name)
       return (
@@ -2002,6 +2106,8 @@ async def solve(session: taskbridge.Session) -> str:
     await session.log("final message empty; asked for the summary")
     text = visible(await agent.finish(harness.EMPTY_SUMMARY_REASON))
   answer = text or harness.fallback_summary(agent.written)
+  if DELIVERY_GATE and not agent.delivery_verified:
+    answer = delivery_gate.incomplete_summary()
   missing = sorted(set(range(1, agent.review_started + 1)) - agent.review_inspected)
   if missing:
     answer += ("\n\nHarness status: no successful inspection operation was recorded "
