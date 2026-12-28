@@ -1,4 +1,4 @@
-name: PLE pinned render-only input comparison
+name: PLE pinned SDK capture then render-only input comparison
 on:
   push:
     branches: [ci-render-v25-v28]
@@ -65,6 +65,11 @@ jobs:
           test "$(git -C baseline-v25 rev-parse HEAD)" = 055decc010629f489e23be11f0a9d7317dbac174
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python -r requirements.txt aiohttp==3.12.15
+      - name: Verify actual SDK capture before model download
+        run: |
+          mkdir "$RUNNER_TEMP/ple-render-fixture"
+          CAPTURE_ONLY=1 REVISION_SHA=055decc010629f489e23be11f0a9d7317dbac174 REPORT_PATH=capture-v25.json PYTHONPATH="$PWD/baseline-v25" .venv/bin/python diagnostics/render_pair.py
+          CAPTURE_ONLY=1 REVISION_SHA=33b2ec3489588a07ab59b25dadb373e3b9523749 REPORT_PATH=capture-v28.json PYTHONPATH="$PWD" .venv/bin/python diagnostics/render_pair.py
       - name: Install pinned Ollama, no cloud
         run: |
           curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
@@ -76,9 +81,8 @@ jobs:
           ollama pull llama3.1:8b
       - name: Capture actual SDK request and render synthetic prompt only
         run: |
-          mkdir "$RUNNER_TEMP/ple-render-fixture"
-          REVISION_SHA=055decc010629f489e23be11f0a9d7317dbac174 REPORT_PATH=render-v25.json PYTHONPATH="$PWD/baseline-v25" .venv/bin/python diagnostics/render_pair.py
-          REVISION_SHA=33b2ec3489588a07ab59b25dadb373e3b9523749 REPORT_PATH=render-v28.json PYTHONPATH="$PWD" .venv/bin/python diagnostics/render_pair.py
+          CAPTURE_REPORT=capture-v25.json REVISION_SHA=055decc010629f489e23be11f0a9d7317dbac174 REPORT_PATH=render-v25.json PYTHONPATH="$PWD/baseline-v25" .venv/bin/python diagnostics/render_pair.py
+          CAPTURE_REPORT=capture-v28.json REVISION_SHA=33b2ec3489588a07ab59b25dadb373e3b9523749 REPORT_PATH=render-v28.json PYTHONPATH="$PWD" .venv/bin/python diagnostics/render_pair.py
           .venv/bin/python - <<'PY2'
           import json
           a,b=[json.load(open(f'render-{v}.json')) for v in ('v25','v28')]
@@ -90,6 +94,8 @@ jobs:
         with:
           name: render-only-report
           path: |
+            capture-v25.json
+            capture-v28.json
             render-v25.json
             render-v28.json
           if-no-files-found: error

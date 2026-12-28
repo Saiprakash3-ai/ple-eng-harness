@@ -1,6 +1,6 @@
 """Inspect actual synthetic initial SDK wire requests and Ollama rendering, no generation."""
 import asyncio, hashlib, json, os, pathlib, time, urllib.request
-import httpx
+import httpx2
 import openai
 import live_delivery_preflight as f
 from local_pair_proxy import prepare
@@ -38,15 +38,15 @@ async def capture():
     f.harness.MANIFEST_PATH=str(root/"manifest.json")
     f.harness.MANIFEST_PROMPT=f.harness.MANIFEST_PROMPT.replace("/tmp/ple_deliverables.json",f.harness.MANIFEST_PATH)
     received=[]
-    def intercept(req):
-        assert str(req.url)=="http://127.0.0.1:4000/v1/chat/completions"
+    async def intercept(req):
+        assert req.method=="POST" and str(req.url)=="http://127.0.0.1:4000/v1/chat/completions"
         received.append(req.content)
         payload={"id":"synthetic-capture","object":"chat.completion.chunk","created":0,"model":f.serve.MODEL,"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
-        return httpx.Response(200,headers={"content-type":"text/event-stream"},
+        return httpx2.Response(200,headers={"content-type":"text/event-stream"},
             content=("data: "+json.dumps(payload)+"\n\ndata: [DONE]\n\n").encode())
     async with openai.AsyncOpenAI(base_url="http://127.0.0.1:4000/v1",
         api_key="synthetic-local-only",max_retries=0,
-        http_client=httpx.AsyncClient(transport=httpx.MockTransport(intercept))) as sdk:
+        http_client=openai.DefaultAsyncHttpx2Client(transport=httpx2.MockTransport(intercept))) as sdk:
         f.serve.client=sdk
         a=f.ObservedAgent(s)
         await a.start_conversation()
@@ -54,13 +54,25 @@ async def capture():
         assert r.finish=="stop" and not r.calls and len(received)==1
     return received[0]
 async def main():
+    raw=await capture()
+    actual=prepare(json.loads(raw),MODEL)
+    assert actual.get("model")==MODEL and actual.get("tools")
+    assert actual.get("stream") is True and len(actual["messages"])==2
+    captured={"scope":"inert actual SDK HTTP request; no model generation",
+        "revision":os.environ["REVISION_SHA"],"workflow_sha":os.environ["GITHUB_SHA"],
+        "wire_sha256":hash_bytes(raw),"post_proxy_sha256":hash_bytes(serialize(actual)),
+        "request_bytes":len(serialize(actual)),"tools":len(actual["tools"]),
+        "intercepted_posts":1,"stop":True,"assembled_calls":0,
+        "sampling":{"seed":actual.get("seed"),"temperature":actual.get("temperature"),"max_tokens":actual.get("max_tokens"),"max_completion_tokens":actual.get("max_completion_tokens")}}
+    if os.environ.get("CAPTURE_ONLY")=="1":
+        pathlib.Path(os.environ["REPORT_PATH"]).write_text(json.dumps(captured,indent=2)+"\n")
+        return
+    previous=json.loads(pathlib.Path(os.environ["CAPTURE_REPORT"]).read_text())
+    assert captured==previous,"capture differs across phases"
     version=f.get_local_json("/api/version")["version"]
     assert version=="0.40.26"
     tag=next(x for x in f.get_local_json("/api/tags")["models"] if x["name"]==MODEL)
     assert tag["digest"].removeprefix("sha256:")==DIGEST
-    raw=await capture()
-    actual=prepare(json.loads(raw),MODEL)
-    assert actual.get("model")==MODEL and actual.get("tools")
     base=dict(actual,stream=False,_debug_render_only=True)
     base.pop("stream_options",None)
     # Bare request exactly corresponding to the initial content and schema.
