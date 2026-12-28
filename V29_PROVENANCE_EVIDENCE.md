@@ -10,6 +10,32 @@ Historical main and the existing Kaggle submission are intentionally unchanged.
 - Latest opaque I/O workflow run 52286606832 finished with exit 1 in the unseen-input copy/readback diagnostic. No model-performance improvement is inferred. The historical data-hall-device-takeoff entry recorded NonZeroAgentExitCodeError; root cause is not established by the manifest alone.
 - Official model rules: https://github.com/google-research/ple/blob/40357c967e22240509792623c54ffd4a61e044d3/docs/models.md. The evaluator alone selects the submitted sponsored model; local proxy diagnostics are not organizer-attested.
 
+## Version and workflow comparison
+
+| Version / branch | Latest recorded workflow status | Interpretation |
+|---|---|---|
+| V2 | Historical write-up only | Reported 34.1/100, not reproduced here |
+| V3–V7, V10–V12, V14 | No individually identified preserved branches in current branch inventory | Do not assign independent scores |
+| V8 | No Actions runs returned on evaluation branch | Gemini 3.8 Flash declared; no fresh complete score |
+| `ci-quota-guard-v9` | [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52099730917), [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52097000015), [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52095685829) | CI conclusion only, not a competition score |
+| `ci-v13-matched-pilot` | [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52097781175) | CI conclusion only, not a competition score |
+| `ci-v15-measurement-recovery` | No branch runs returned | CI conclusion only, not a competition score |
+| `ci-v16-gemini-smoke` | No branch runs returned | CI conclusion only, not a competition score |
+| `ci-v17-independent-checks` | [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52139726502) | CI conclusion only, not a competition score |
+| `ci-v17-local-grader-diagnostics` | No branch runs returned | CI conclusion only, not a competition score |
+| `ci-v18-judge-diagnostics` | [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52140047754) | CI conclusion only, not a competition score |
+| `ci-v20-export-diagnostics` | [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52148533206) | CI conclusion only, not a competition score |
+| `ci-v20-export-stage-guard-fix` | [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52217336488), [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52208921414), [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52150136989) | CI conclusion only, not a competition score |
+| `ci-v22-live-delivery-preflight` | [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52224198993) | CI conclusion only, not a competition score |
+| `ci-v24-tool-contract` | [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52231572367) | CI conclusion only, not a competition score |
+| `ci-v26-lean-preflight` | [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52238060763) | CI conclusion only, not a competition score |
+| `ci-v28-calibrated-routing` | [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52283447302) | CI conclusion only, not a competition score |
+| `ci-v28-write-baseline` | [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52242223761) | CI conclusion only, not a competition score |
+| `ci-matched-v25-v28` | [success](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52248170791) | CI conclusion only, not a competition score |
+| `ci-opaque-io` | [failure](https://github.com/Saiprakash3-ai/ple-eng-harness/actions/runs/52286606832) | CI conclusion only, not a competition score |
+
+Across V8, V13, V19, V21, V23, V25, V27 and V28 I read `submission.yaml` directly: each declares Gemini 3.8 Flash, VERIFY_ROUNDS=3, PLAN_FIRST=1, ENABLE_VISION=0, TASK_TIME_CAP_MIN=200; V13 adds artifact audit, V19 inventory, V21 delivery gate, V25 lean system. Main instead declares Claude Opus 5.5. No conclusion of equivalence is justified by the label or CI status.
+
 ## Fixes
 - Independent Python subprocess per offline suite: avoids contaminated module globals and SDK stubs from combined discovery. All seven isolated suites pass; 11 new provenance controls pass. This is software validation only.
 - Candidate workflows no longer schedule Gemini calls or merge artifacts into main; offline checks use no API key. Retained main history unchanged.
