@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-28T01:21:19Z",
+  "created": "2026-12-28T09:56:17Z",
   "harness": {
     "name": "ple-eng-harness",
     "model_api": "google-cloud/claude-opus-5-5",
@@ -137,21 +137,6 @@
         "filesystem/ALN-108_PreApplication_Response.docx": "cea99d40486ba8d782b02600d382a0c2d1a783cf"
       },
       "final_message": "399cea9484cade6bcf153b9913e73f272850e421",
-      "deleted": [],
-      "skipped": []
-    },
-    "shoring-design-verification": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-shoring-design-verification",
-      "trial": "shoring-design-verification__rjEXfRU",
-      "ended": "ok",
-      "reward": 1.0,
-      "tree": "c7e4fcb4ef2b514221b23b2649f456e58093d31091e8e7264fdd406756ac05f3",
-      "files": {
-        "filesystem/Birchwood/PackageA/00_Program/Thelbridge_Verification_Register_PkgA.xlsx": "44947bc7d2cc2679e29d3c9a0e985778a896189f",
-        "filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx": "1507ad80f3d6d6add8fea62c2e6fa2b348296007"
-      },
-      "final_message": "740ea465bb862cc34d587b236ac0fc7694a90e15",
       "deleted": [],
       "skipped": []
     },
@@ -846,20 +831,6 @@
       "deleted": [],
       "skipped": []
     },
-    "data-hall-device-takeoff": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-data-hall-device-takeoff",
-      "trial": "data-hall-device-takeoff__HqE9yQ4",
-      "ended": "ok",
-      "reward": 0.173913,
-      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
-      "files": {
-        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "69121f2aac6e04b50df75162627d9c098b75b549"
-      },
-      "final_message": "d6202a52e7e62dceae24300999f3ff21eb123891",
-      "deleted": [],
-      "skipped": []
-    },
     "division-26-specifications": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-division-26-specifications",
@@ -874,32 +845,6 @@
       "deleted": [],
       "skipped": []
     },
-    "emergency-spillway-check": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-emergency-spillway-check",
-      "trial": "emergency-spillway-check__B696tmc",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
-    "fill-compaction-acceptance": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-fill-compaction-acceptance",
-      "trial": "fill-compaction-acceptance__gbep9zT",
-      "ended": "ok",
-      "reward": 1.0,
-      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
-      "files": {
-        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "b152c629519345be637f32b38ae0c64948ed9857"
-      },
-      "final_message": "c15c3b4b1cff71c61381f36ea261ad7e6bb56f30",
-      "deleted": [],
-      "skipped": []
-    },
     "heat-rejection-life-cycle-cost": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-heat-rejection-life-cycle-cost",
@@ -911,20 +856,6 @@
         "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "781e634a0758f4424cd964f4866909fcf4a9e90a"
       },
       "final_message": "01fb097ac71d307c69d2a28be0c9d624e065c098",
-      "deleted": [],
-      "skipped": []
-    },
-    "roof-deck-design": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "run-roof-deck-design",
-      "trial": "roof-deck-design__wckRopB",
-      "ended": "ok",
-      "reward": 0.057143,
-      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
-      "files": {
-        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "5a45ca3ab5c1472e3a7aa7dbb52239349a3544bb"
-      },
-      "final_message": "1984567655bf4ef8c21f2ed5472980b8b3b59bdb",
       "deleted": [],
       "skipped": []
     },
@@ -943,16 +874,84 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "run-wind-diaphragm-shear",
       "trial": "wind-diaphragm-shear__8sod2Uu",
       "ended": "ok",
       "reward": 0.036508,
       "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "c7d932e02426662c2f6284a4ddb937eee6e69bb2"
       },
       "final_message": "bb1832e07eaa7a976d24341a11af9afa202350d7",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-device-takeoff": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-data-hall-device-takeoff",
+      "trial": "data-hall-device-takeoff__y9U46Xa",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "emergency-spillway-check": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-emergency-spillway-check",
+      "trial": "emergency-spillway-check__oSUDNTQ",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
+      "files": {
+        "filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx": "2e41ef8306fbc72c3ec54b41123e9eda3fce18cd"
+      },
+      "final_message": "9ce4d682bf0e2b03af259c604b698b20feae46a7",
+      "deleted": [],
+      "skipped": []
+    },
+    "fill-compaction-acceptance": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-fill-compaction-acceptance",
+      "trial": "fill-compaction-acceptance__AurmQEk",
+      "ended": "ok",
+      "reward": 0.62963,
+      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
+      "files": {
+        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "fc9c743624f5fd48be0e154620a5232ee88b93bd"
+      },
+      "final_message": "7d3cf3bd77efce21f42de6712be4c83671d0667a",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-roof-deck-design",
+      "trial": "roof-deck-design__QSqDVht",
+      "ended": "ok",
+      "reward": 0.085714,
+      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "c3728a05833f06486b7889726ef3dc090584d1a8"
+      },
+      "final_message": "f2a9bc5e87663f9172dd68317182548bf1411e0b",
+      "deleted": [],
+      "skipped": []
+    },
+    "shoring-design-verification": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "run-shoring-design-verification",
+      "trial": "shoring-design-verification__YkkQREZ",
+      "ended": "ok",
+      "reward": 0.065574,
+      "tree": "1f701730ee7ecc0c1a3d6973f7fb6e90b960957ae786d85ff8326c9d1517c73d",
+      "files": {
+        "filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx": "815b3923de3dd5fbe06a5f6c6f31b1b197820878"
+      },
+      "final_message": "dc7fe256e0815a3eb2310007213faefc195311aa",
       "deleted": [],
       "skipped": []
     }

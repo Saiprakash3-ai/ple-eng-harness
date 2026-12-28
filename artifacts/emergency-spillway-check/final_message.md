@@ -1,0 +1,25 @@
+**Review 3 (Consistency and Documentation) Complete — Final Summary:**
+
+- **Deliverable Path**: `/filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx`
+- **Key Results with Units**:
+  - **Basin Bottom Elevation**: $2,851.00\text{ ft}$ NAVD 88 (Sheet C-9).
+  - **100-Year Water Surface Elevation (WSEL)**: $2,857.91\text{ ft}$ NAVD 88 (Sheet C-9 / MDS Appendix D).
+  - **Top-of-Berm Elevation**: $2,859.20\text{ ft}$ NAVD 88 (Sheet C-9).
+  - **Emergency Spillway (Weir) Crest Elevation**: $2,858.50\text{ ft}$ NAVD 88 (Sheet C-9).
+  - **Spillway Crest Freeboard Above 100-Yr WSEL**: $0.59\text{ ft}$ (noted as $0.60\text{ ft}$ on plan notes).
+  - **Spillway Crest Freeboard Below Top of Berm**: $0.70\text{ ft}$.
+  - **Top-of-Berm Freeboard Above 100-Yr WSEL**: $1.29\text{ ft}$ (exceeds CCRFCD minimum requirement of $1.0\text{ ft}$).
+  - **Spillway Dimensions**: Length $L = 20.00\text{ ft}$ along east berm; width $W = 6.00\text{ ft}$ in direction of flow.
+  - **Surface Protection & Apron**: Articulated concrete block ($12\text{ in} \times 18\text{ in}$) over geotextile filter fabric; downstream apron $15\text{ ft} \times 20\text{ ft}$ grouted rip-rap ($D_{50} = 12\text{ in}$) extending to natural grade at elevation $2,853.00\text{ ft}$.
+  - **Phase 3 Detention Allocation**: $6.40\text{ ac-ft}$ (matches Table 4-1 of accepted Master Drainage Study).
+  - **Shared Outfall Peak Discharge Cap**: $Q_{100} \le 78\text{ cfs}$ for the fully developed 140-acre subdivision.
+  - **Overflow Destination**: Discharges from the weir apron into the downstream open drainage swale within Common-Area Parcel "E" and exits into the Windmill Lane public street gutter line.
+  - **Basin Drain Time**: Complete gravity drainage within $72\text{ hours}$ with no standing water ($0.5\%$ min longitudinal slope).
+- **Governing Code Sections**:
+  - Clark County Regional Flood Control District (CCRFCD) Hydrologic Criteria and Drainage Design Manual.
+  - Clark County Public Works Uniform Standard Drawings and Specifications for Off-Site Improvements.
+  - Clark County Code Title 30 (Development Code).
+- **Main Assumptions**:
+  - Rainfall depths applied are $2.38\text{ in}$ (100-yr, 6-hr) and $3.18\text{ in}$ (100-yr, 24-hr) per accepted master study criteria.
+  - Phase 3 gross acreage of $40.0\text{ acres}$ at assumed build-out impervious cover of $42\%$.
+  - Boundary geometry and datum (NAVD 88) are anchored to recorded Phase 1–2 final map (NFM-24-0118) and Clark County control station "SEC-27-1" ($2,852.14\text{ ft}$).
