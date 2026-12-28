@@ -1,0 +1,29 @@
+name: Gemini quota guard offline verification
+on:
+  push:
+    branches: [diagnostic-gemini-quota-guard]
+    paths: [".github/workflows/gemini-quota-offline.yml","diagnostics/gemini_quota_guard/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - name: Verify offline mocked Gemini quota and provenance
+        run: |
+          set -o pipefail
+          uv run --no-project --python 3.12 --with aiohttp==3.12.15 python diagnostics/gemini_quota_guard/test_gemini_guard.py 2>&1 | tee offline-test.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gemini-guard-offline-test
+          path: offline-test.txt
+          if-no-files-found: error

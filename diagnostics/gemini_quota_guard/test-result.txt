@@ -1,0 +1,14 @@
+test_daily_block_all_roles (__main__.Tests.test_daily_block_all_roles) ... ok
+test_minute_retry_bounded (__main__.Tests.test_minute_retry_bounded) ... ok
+test_model_and_auth_refusal (__main__.Tests.test_model_and_auth_refusal) ... ok
+test_real_local_http_stream_and_judge_mapping (__main__.Tests.test_real_local_http_stream_and_judge_mapping) ... ok
+test_result_gate (__main__.Tests.test_result_gate) ... ok
+test_transient_bounded (__main__.Tests.test_transient_bounded) ... ok
+test_unknown_quota_fails_closed (__main__.Tests.test_unknown_quota_fails_closed) ... ok
+test_unverified_environment_blocks_startup (__main__.Tests.test_unverified_environment_blocks_startup) ... ok
+test_wait_budget_bounded (__main__.Tests.test_wait_budget_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.052s
+
+OK
