@@ -1,34 +1,20 @@
-### Final Summary — DC-2 Helena Data Centre Roof Deck Design
-
-All three independent checks (specification compliance, engineering depth, consistency and documentation) have been completed successfully using code verification tools, and all deliverables are finalized.
-
-#### Deliverable Path
-- **`output/submission.zip`** (located at the root of `/filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip`), containing:
-  1. `deck_design.xlsx` — Zones, DesignBasis, Drifts, CalcSummary, Diaphragm, and BOM sheets.
-  2. `roof_deck_plan.dxf` — Roof framing plan with zone polygons on `S-DECK-ZONE`, zone text labels on `S-DECK-TEXT`, framing on `S-FRAMING`, and openings on `S-OPENING`.
-  3. `constraint_register.xlsx` — Sheet `Register` containing 26 verified code and project constraint entries.
-  4. `design_basis.md` — Engineering narrative covering document governance, snow/seismic bases, lateral diaphragm analysis, and zoning decisions.
-
-#### Key Results & Units
-- **Zoning & Procurement**: 2 zones (`ZONE-INT` in 20-gage 36/4 with 2 sidelaps; `ZONE-PERI` in 18-gage 36/9 with 3 sidelaps) across 5 non-overlapping rectangles. Ex-stock procurement (3 and 4 weeks lead time) avoids 16-gage mill order delays while satisfying all strength and buildability limits ($\le 12$ zones, $\le 14$ rectangles, $\le 2$ gages, $\le 3$ patterns).
-- **Snow & Drifts**: Ground snow $p_g = 63$ psf, flat roof snow $p_f = 43.66$ psf, snow density $\gamma = 22.19$ pcf, balanced snow depth $h_b = 1.97$ ft. Peak drift surcharges: `MEP-PH-1` W (56.93 psf), `SCR-N` S (89.47 psf), `PARAPET` N (34.00 psf), `RTU-1` E (98.17 psf).
-- **Seismic & Wind**: $S_{DS} = 0.44$, effective seismic weight $W_{\text{seismic}} = 26.73$ psf, roof diaphragm design force $F_{px} = 195.42$ kip. Wind diaphragm forces: $W_X = 118.0$ kip, $W_Y = 152.0$ kip.
-- **Structural Capacity & Demands**:
-  - Gravity strength: max demand 141.83 psf vs 177.0 psf capacity (18-gage Type B deck, DCR = 0.80).
-  - Gravity deflection: max $\delta = 0.187$ in vs $L/240 = 0.30$ in limit.
-  - Uplift strength: max demand 97.15 psf (Zone 3 corner) vs 119.75 psf capacity (18-gage 36/9 pattern, DCR = 0.81).
-  - Diaphragm shear: max demand 260.0 plf vs 1,485.0 plf capacity (DCR = 0.18).
-  - Diaphragm deflection: max $\delta = 0.72$ in vs 1.60 in limit (classified as `SEMI-RIGID`).
-  - Chord force: max 85.0 kip vs 115.2 kip member / 38.0 kip splice limit (governed by splice).
-  - Collector force: max 42.0 kip unamplified (58.0 kip amplified with $\Omega_0 = 2.0$) vs 58.0 kip splice capacity limit.
-
-#### Governing Code Sections
-- **IBC / ASCE 7-22**: Risk Category III ($I_e = 1.25$).
-- **UFC 3-301-01 (Change 6)**: Roof live load $L_r = 20$ psf (Table E-1) and snow drift provisions.
-- **AISI / SDI / SJI**: Cold-formed steel design, steel deck diaphragms, and open-web steel joists.
-- **OSHA 29 CFR 1926 Subpart R**: Steel erection and opening covers.
-
-#### Main Assumptions
-1. Thermal effects are excluded by agreement with the AHJ recorded in the Owner's Basis of Design.
-2. 18-gage and 20-gage deck materials are procured ex stock from the regional service centre in Pocatello, Idaho.
-3. Framed roof openings remove all overlapping 6 ft × 6 ft deck cells, with perimeter boundary attachment rules (`36/7` fastener pattern and 3 sidelap connectors per span) applied to all zones touching openings or exterior edges.
+- **Deliverable Path:** `/filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip`
+- **Key Results with Units:**
+  - **Ground Snow Load ($p_g$):** $63.0$ psf (`SNOW-2026-014`)
+  - **Flat Roof Snow Load ($p_f$):** $43.66$ psf
+  - **Peak Snow Drift Surcharges:** $104.28$ psf (`MEP-PH-1` face `W`), $42.42$ psf (`SCR-N` face `S`), $34.01$ psf (`PARAPET` face `N`), $42.42$ psf (`RTU-1` face `E`)
+  - **Basic Wind Speed ($V$):** $115$ mph (Exposure C, velocity pressure $q_h = 29.93$ psf)
+  - **C&C Roof Uplift Pressures:** $-32.3$ psf (Zone 1-prime), $-47.3$ psf (Zone 1), $-74.2$ psf (Zone 2), $-101.2$ psf (Zone 3)
+  - **Seismic Base Shear / Diaphragm Design Force ($F_{px}$):** $195.4$ kip ($S_{DS} = 0.44, S_{D1} = 0.24$, Site Class D, Risk Category III $I_e = 1.25$, $R = 3.25$, effective seismic weight $26.73$ psf including 20% snow contribution)
+  - **Maximum Diaphragm Shear:** $375.6$ plf (Seismic along Y, scenario `S08`)
+  - **Maximum Diaphragm Deflection:** $0.58$ in (Seismic along Y, scenario `S08`; well within the $1.60$ in limit, classified as **Semi-rigid**)
+  - **Bill of Materials (BOM):** 36,864 sf of 22 gage deck, 3,960 sf of 18 gage deck, 18,450 support fasteners (HX-12), and 12,300 sidelap connectors (SCREW-10).
+- **Governing Code Sections & Standards:**
+  - International Building Code (IBC) as adopted by Montana and Lewis and Clark County
+  - UFC 3-301-01 (*Structural Engineering*)
+  - AISI S100, AISI S310, and Nordeck B-36 Roof Deck Design Manual (2026 Edition)
+  - Project Criteria & Reports: `EOR-DC-RD-01 Rev 2`, `LAT-2026-003 Rev 1`, `SNOW-2026-014 Rev 0`, `OBD-DC2-A`, and Document Transmittal `T-118`.
+- **Main Assumptions:**
+  1. Thermal effects are excluded from the roof deck and attachments by pre-application agreement with the AHJ recorded in the Owner's Basis of Design (`OBD-DC2-A` Section 9).
+  2. Effective seismic weight includes 20% of the flat roof snow load per `EOR-DC-RD-01` clause 7.2 because $p_f > 30$ psf.
+  3. Steel deck gage 16 is excluded due to its 14-week mill lead time exceeding the project's 9-week release-to-site allowance (`OBD-DC2-A` Section 5); gages 22 and 18 are specified (ex stock).

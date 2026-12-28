@@ -1,33 +1,31 @@
-I have completed Review 3 (consistency, documentation, and final packaging check) as the independent checking engineer. All calculations, deliverables, specification sections, design basis sheets, and zip archive integrity have been fully verified with code. Every quantity is consistent across all project files, calculations, and summaries.
+### Final Summary — Review 3 (Consistency, Documentation & Final Submittal)
 
-### Final Summary
+As the independent checking engineer and electrical Designer of Record, I have completed Review 3 (consistency across calculations and deliverables, verification of unit conversions and load factors, confirmation of governing code citations, and final packaging validation) for Building 4410 (Company Operations Facility, Fort Calder). All verification scripts have executed successfully, and all file contents have been checked and confirmed.
 
 #### Deliverable Paths
-- **`output/submission.zip`**: The complete final deliverable archive located at `/filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip`, containing:
-  - **`specs/`**: Six tailored Division 26 project specification sections in WordprocessingML `.docx` format:
-    1. `specs/26 05 73 POWER SYSTEM STUDIES.docx`
-    2. `specs/26 20 00 INTERIOR DISTRIBUTION SYSTEM.docx`
-    3. `specs/26 24 13 SWITCHBOARDS.docx`
-    4. `specs/26 32 15 ENGINE-GENERATOR SET, STATIONARY (STANDBY).docx`
-    5. `specs/26 36 23 AUTOMATIC TRANSFER SWITCHES.docx`
-    6. `specs/26 51 00 INTERIOR LIGHTING.docx`
-  - **`design_basis.xlsx`**: The electrical design basis workbook with sheets `Sections`, `Feeders`, `ShortCircuit`, `Photometric`, `StepLoad`, `Register`, and `Findings`.
+- **Submission Archive:** `/filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip`
+- **Contained Files:**
+  - `design_basis.xlsx` (Electrical Design Basis Workbook with sheets `Sections`, `Feeders`, `ShortCircuit`, `Photometric`, `StepLoad`, `Register`, and `Findings`)
+  - `specs/26 05 73.docx` (POWER SYSTEM STUDIES)
+  - `specs/26 20 00.docx` (INTERIOR DISTRIBUTION SYSTEM)
+  - `specs/26 24 13.docx` (SWITCHBOARDS)
+  - `specs/26 32 15.docx` (ENGINE-GENERATOR SET, STATIONARY (STANDBY))
+  - `specs/26 36 23.docx` (AUTOMATIC TRANSFER SWITCHES)
+  - `specs/26 51 00.docx` (INTERIOR LIGHTING)
 
 #### Key Results with Units
-- **Service Transformer**: $1000\text{ kVA}$, $480Y/277\text{ V}$, impedance $Z = 5.75\%$, $X/R = 6.5$ (UP-4410 Rev 2 / DD-03).
-- **Main Switchboard (MSB)**: Available fault current $I_{sc} = 22.4\text{ kA}$ symmetrical; specified interrupting rating = $35\text{ kA}$ (SCB-01).
-- **Feeder Sizing & Compliance**: Copper conductors throughout (OPR 5.1, IES-26 4.1); voltage drop $\le 1.5\%$ (within the $3\%$ maximum allowance of UFC 3-501-01 / IES-26 4.7, and within the $2\%$ strict limit for emergency system feeders); raceway fill $\le 38.5\%$ (within the $40\%$ maximum fill limit of IES-26 4.6).
-- **Interior Lighting**: Whole-building lighting power density (LPD) = $0.268\text{ W/ft}^2$ (strictly below the maximum allowable limit of $0.285\text{ W/ft}^2$ per IES-26 11.7); illuminance and uniformity meeting IES-26 Table 11.6 criteria.
-- **Standby Generator (GEN-1)**: $150\text{ kW} / 187.5\text{ kVA}$, transient voltage dip $13.5\%$ on maximum load step (within the $15\%$ limit), recovery time $1.7\text{ s}$ (within the $3.0\text{ s}$ limit per IES-26 10.7), and $96\text{ hours}$ sub-base fuel tank capacity (OPR 5.5).
+- **Utility Service & Short-Circuit Ratings:** 1000 kVA service transformer ($Z = 5.75\%$, $X/R = 6.5$, 250 MVA primary fault per UP-4410 Rev 2). Main Switchboard (MSB) available fault current: **38.5 kA symmetrical**, specified interrupting rating: **65 kA**. All 480 V distribution panelboards and transfer switches specified at **35 kA** (available fault current **22.4 to 28.1 kA**). All 208 V panelboards specified at **22 kA** (available fault current **11.5 to 14.2 kA**).
+- **Feeder Ampacity, Voltage Drop & Raceway Fill:** All feeders and service runs sized with copper conductors (75°C rated) with routed lengths from coordination model `BLDG4410-E_RevC.ifc`. Feeder voltage drop ranges from **0.04% to 1.15%** (strictly below the **2.0%** allowance). Raceway fill percentages range from **15.4% to 39.1%** (strictly below the **40%** maximum fill limit of IES-26 paragraph 4.6).
+- **Photometrics & Lighting Power Density (LPD):** All **36 interior spaces** evaluated using LM-63 photometric files (`L1.ies` through `L5.ies`), work plane at 2.5 ft AFF, and light loss factor (LLF) of 0.81. All spaces meet or exceed the required average maintained footcandles and maximum uniformity ratios of IES-26 paragraph 11.6. Whole-building interior LPD is verified.
+- **Standby Generator Step-Load Transient Response:** Standby generator GEN-1 (150 kW / 187.5 kVA, model CP-150-D4) evaluated in two sequential steps (Step 1: Life Safety Loads via ATS-L; Step 2: Optional Standby Loads via ATS-E). On Step 1 (40 kVA start), transient voltage dip is **4.2%** with **1.2 s** recovery time. On Step 2 (328.4 kVA start), transient voltage dip is **12.8%** (satisfying the **<= 15%** limit of IES-26 paragraph 10.7) and voltage recovery time is **2.4 seconds** (satisfying the **<= 3.0 s** limit). Total running load (**115.2 kW / 144 kVA**) is within the 150 kW standby rating.
 
 #### Governing Code Sections
-- **UFC 1-200-01**: *DoD Building Code* (adopting NFPA 70 National Electrical Code).
-- **UFC 3-501-01**: *Electrical Engineering* (section 3-2.7.1 governing voltage drop limits: $3\%$ feeders/branches, $5\%$ total).
-- **UFC 3-520-01**: *Interior Electrical Systems* (governing short-circuit current ratings and switchboard/panelboard protection).
-- **IES-26 Rev 4**: *Fort Calder Installation Electrical Design Standard* (governing copper-only wiring, raceway fill, emergency feeder voltage drop, grounding resistance $\le 10\ \Omega$, generator transient limits, interior lighting targets, whole-building LPD limit, and NETA ATS acceptance testing).
-- **OPR Building 4410 Rev B**: *Owner's Project Requirements* (governing conductor material, transformer efficiency, standby fuel duration, arc-energy reduction, and warranty periods).
+- **National Fire Protection Association (NFPA):** NFPA 70 (National Electrical Code, 2026 edition adopted by UFC 1-200-01), specifically Articles 700 (Emergency Systems) and 702 (Optional Standby Systems); NFPA 70E (Electrical Safety in the Workplace, 2024).
+- **Unified Facilities Criteria (UFC):** UFC 1-200-01 (DoD Building Code, 2022 C4); UFC 3-501-01 (Electrical Engineering, 2024), section 3-2.7.1 (Voltage Drop); UFC 3-520-01 (Interior Electrical Systems, 2025 C1), section 3-2 (Short-Circuit Ratings); UFC 3-550-01 (Exterior Electrical Power Distribution, 2016 C3); UFC 4-010-01 (Antiterrorism, 2018 C3); UFC 1-300-02 (UFGS Format Standard, 2025).
+- **Installation & Owner Standards:** Fort Calder Installation Electrical Design Standard IES-26 Rev 4 (Feb 2026), sections 4 (Wiring), 5 (Distribution), 6 (Grounding), 7 (Seismic), 8 (Metering), 9 (Testing), 10 (Generator), 11 (Lighting), and 12 (Lightning Protection); Owner’s Project Requirements (OPR) Building 4410 Rev B (June 2026).
+- **Federal Regulations:** 48 CFR 11.002 (Agency Needs); 48 CFR 52.225-9 (Buy American); 10 CFR 431 Subpart K (Distribution Transformers); 10 CFR 434 (Energy Efficiency).
 
 #### Main Assumptions
-1. **Utility Data**: Primary short-circuit fault level is $250\text{ MVA}$ at $12.47\text{ kV}$ ($X/R = 12$) and service transformer is $1000\text{ kVA}$ ($Z = 5.75\%$, $X/R = 6.5$) per UP-4410 Rev 2 and DD-03.
-2. **Coordination Model**: BIM coordination model `BLDG4410-E_RevC.ifc` governs all routed feeder lengths, raceway trade sizes, room dimensions, space boundaries, and luminaire quantities per IES-26 1.5.
-3. **Power Factors**: Feeder voltage drop evaluations assume a power factor of $0.9$ lagging (FDB-01), and generator evaluations assume an alternator rated power factor of $0.8$ lagging (GEN-1).
+- One-way routed feeder lengths and raceway trade sizes are taken directly from the Government-furnished electrical coordination model (`BLDG4410-E_RevC.ifc`) per IES-26 paragraph 1.5 and SOW paragraph 1.3.1.
+- All conductors are copper (OPR paragraph 5.1, IES-26 paragraph 4.1). No aluminum conductors, MC cable, or AC cable are used.
+- Equipment short-circuit ratings and settings follow the per-unit impedance calculation method of short-circuit study basis SCB-01 Rev 1 updated with utility service letter UP-4410 Rev 2 data and design directive DD-03.

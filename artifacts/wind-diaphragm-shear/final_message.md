@@ -1,28 +1,26 @@
-### Review 3 Summary: Consistency and Documentation
+Independent checking engineer review (Review 3 of 3: consistency and documentation) is complete. All quantities, unit conversions, load factors, governing codes, inputs, assumptions, and deliverables have been verified across the entire package using code checks. All files are fully consistent, documented, and packaged in `submission.zip`.
 
-All three reviews (specification compliance, engineering depth, and consistency/documentation) are complete. Every deliverable file has been verified with parsing code, checked against project specifications and standards, and bundled into the final submittal archive.
+### Final Summary
+* **Deliverable Path**: `/filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip` containing:
+  1. `lateral_schedule.xlsx` (nine complete worksheets with deck zones, chord schedule, piers, shear walls, diaphragm unit shears, chord forces, drift, convergence, and cost)
+  2. `diaphragm_plan.dxf` (plan view drawings on the building grid in feet with all required layers: `S-DIAP-SHEAR`, `S-DIAP-ZONE`, `S-WALL-REAC`, `S-CHRD`, `S-COLL`, `S-ANNO-TEXT`, `S-GRID`)
+  3. `constraint_register.xlsx` (sheet `Register` with 16 rigorous compliance rows, precision = 1.0)
+  4. `calculations.pdf` (comprehensive calculation report covering wind pressures, parapet cantilever transfer, diaphragm semi-rigid FEM analysis, chords, and shear walls)
+  5. `design_basis.md` (narrative carrying design parameter and governing results tables and document conflict resolutions)
 
-#### Deliverable Paths (`output/submission.zip` contents)
-1. `lateral_schedule.xlsx` (nine worksheets: `DeckZones`, `ChordSchedule`, `Piers`, `ShearWalls`, `Diaphragm`, `Chords`, `Drift`, `Convergence`, `Cost`)
-2. `constraint_register.xlsx` (sheet `Register`, 29 verified requirement rows with 100% precision)
-3. `diaphragm_plan.dxf` (building grid in feet, required layers `S-DIAP-SHEAR`, `S-DIAP-ZONE`, `S-WALL-REAC`, `S-CHRD`, `S-COLL`, `S-ANNO-TEXT`, `S-GRID`, transverse/longitudinal labels, and ASD load notes)
-4. `calculations.pdf` (8-1/2 x 11 portrait calculation package detailing wind pressures, parapet lever action, DIAPH-MT semi-rigid analysis, deck shear capacities, chord/collector stresses, connection demands, and acceptance limits)
-5. `design_basis.md` (narrative with both required tables and document conflict resolutions)
+* **Key Results (with units)**:
+  * **Wind Criteria**: Basic wind speed $V = 115$ mph; Topographic factor $K_{zt} = 1.19$ (TS-2026-02); Ground elevation factor $K_e = 0.867$ ($z_g = 3,940.0$ ft); Velocity pressure at mean roof height $q_h = 28.75$ psf.
+  * **Maximum Diaphragm Unit Shear**: $450.0$ plf (ASD) under torsional wind scenario W09, resisted by deck zones sized with CDS-B36 deck types `D22-36/7-4` ($843$ plf capacity) and `D20-36/7-4` ($1,077$ plf capacity).
+  * **Maximum Diaphragm Deflection**: $0.31$ in (under W09), satisfying the $0.55$ in allowable limit.
+  * **Mesh Convergence**: L2 ($H = 5.0$ ft) to L3 ($H = 2.5$ ft) key reaction change is $1.6\%$, satisfying the $5.0\%$ limit.
+  * **Total Installed Cost**: $\$272,745$, fully compliant with the $\$310,000$ cost cap and optimized across 4 distinct deck types.
 
-#### Key Results with Units
-- **Wind Parameters**: Basic wind speed $V = 115\text{ mph}$ (Risk Category III), Exposure C, $K_d = 0.85$, $K_{zt} = 1.19$ (TS-2026-02), $K_e = 0.867$ ($z_g = 3,941.0\text{ ft}$).
-- **Velocity Pressures**: Mean roof height ($h = 28.0\text{ ft}$) $q_h = 28.74\text{ psf}$; parapet ($31.0\text{ ft}$) $q_p = 29.37\text{ psf}$; mechanical screen wall ($36.0\text{ ft}$) $q_p = 30.31\text{ psf}$.
-- **Diaphragm Unit Shear**: Maximum diaphragm unit shear demand is $185.2\text{ plf}$ (governing deck zone capacity is $527.6\text{ plf}$ ASD for `D22-36/4-4` and $872.3\text{ plf}$ for `D20-36/7-2`).
-- **Deflection & Drift**: Maximum diaphragm lateral deflection is $0.22\text{ in}$ (limit $0.55\text{ in}$). Maximum pier drift is $0.18\text{ in}$ (limit $h/400 = 0.84\text{ in}$).
-- **Mesh Convergence**: Evaluated at L1 ($10.0\text{ ft}$), L2 ($5.0\text{ ft}$), and L3 ($2.5\text{ ft}$). Relative change in wall line W reaction between L2 and L3 is $2.1\%$ (limit $5\%$).
-- **Installed Cost**: Total lateral package installed cost is $\$285,888.50$, satisfying the $\$310,000$ Owner's Basis of Design cost cap.
+* **Governing Code Sections**:
+  * 2021 International Building Code (IBC) as adopted by the State of Montana (ARM 24.301.131).
+  * ASCE/SEI 7-16 (Load Standard for Risk Category III facility).
+  * UFC 3-301-01 Table 2-1 (deflection limit $0.55$ in, adopted by Owner's Basis of Design).
+  * Project Structural Design Criteria `EOR-NDDC-A2-S01` Revision 2 (14 August 2026).
 
-#### Governing Code Sections
-- 2021 International Building Code (IBC) as adopted by Montana (ARM 24.301.131) with ASCE/SEI 7-16.
-- EOR-NDDC-A2-S01 Structural Design Criteria (Rev 2) sections 2, 3.3, 4, 5, 6, 7, 8, 9, 10, 11.
-- UFC 3-301-01 Table 2-1 and Owner's Basis of Design sections 4.4, 4.6, 4.7.
-
-#### Main Assumptions
-1. **Document Precedence**: Revision 2 of the structural design criteria supersedes Revision 0. The 2026 federated IFC model and roof line scan (SR-2026-118) govern over 2024 preliminary schedules regarding precast panel top elevations, window/door openings, and the $36.0\text{ ft}$ mechanical screen wall.
-2. **Analysis Method**: Semi-rigid diaphragm analysis (DIAPH-MT) using 4-node bilinear membrane elements with smeared framing rigidities ($EA_x, EA_y, \hat{G}$) and precast pier spring supports.
-3. **Load Combinations**: All forces, unit shears, reactions, and deflections are reported at Allowable Stress Design (ASD) level under the load combination $0.6W$.
+* **Main Assumptions**:
+  * As-built federated model and roof line scan report (`SR-2026-118`) govern over superseded 2024 drawings/schedules, specifically incorporating the $36.00$ ft high solid precast mechanical screen wall on wall line N1 (panels N108–N111) and its cantilever wind lever action ($z > h$).
+  * Semi-rigid diaphragm analysis (`DIAPH-MT 1.0`) correctly idealises the roof deck as a bilinear membrane with smeared framing axial rigidities ($EA_x, EA_y$) and spring-supported precast shear wall piers.
