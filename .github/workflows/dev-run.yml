@@ -1,23 +1,32 @@
-name: PLE V29 clean-provenance matched routing pilot
+name: PLE V30 pinned two-model pilot
 on:
   push:
-    branches: [ci-v29-clean-pilot]
+    branches: [ci-v30-paired-pilot]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ple-v29-clean-pilot
+  group: ple-v30-paired-pilot
   cancel-in-progress: false
 jobs:
   pilot:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - slot: llama
+            agent: llama3.1:8b
+          - slot: qwen
+            agent: qwen3-vl:8b-instruct
     uses: ./.github/workflows/local-paired-worker.yml
     with:
       task: data-hall-mep-routing
-      slot: llama
-      agent: llama3.1:8b
+      slot: ${{ matrix.slot }}
+      agent: ${{ matrix.agent }}
       grading: checks
-      entry_ref: "84201ee0882a4da5e42b555c166226bd673f9f95"
+      entry_ref: "9e6ffa56046ce499e0939c4815a7a729fe639c41"
       dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
       budget_min: "50"
       verify_rounds: "3"
