@@ -75,6 +75,9 @@ async def chat(req):
     role="judge" if body["model"].endswith("-judge") else "agent"
     model=JUDGE if role=="judge" else AGENT
     stats[role+"_requests"] += 1
+    fmt=body.get("response_format")
+    if isinstance(fmt,dict) and fmt.get("type")=="json_schema":
+        increment(role,"json_schema_requests")
     size=len(json.dumps(body,separators=(",",":"),ensure_ascii=False).encode())
     bin_name="lt16k" if size<16384 else "lt64k" if size<65536 else "lt256k" if size<262144 else "ge256k"
     increment(role,"request_bytes_"+bin_name)
