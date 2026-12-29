@@ -30,6 +30,10 @@ on:
       stage:
         required: true
         type: string
+      structured_probe:
+        required: false
+        type: boolean
+        default: false
     secrets:
       HF_TOKEN:
         required: true
@@ -172,7 +176,7 @@ jobs:
           for i in $(seq 30); do curl -sf localhost:4000/health/liveliness && exit 0; sleep 2; done
           exit 1
       - name: Actual constrained-envelope capability test (inert fixture only)
-        if: inputs.slot == 'llama' && inputs.stage == 'export-diagnostic'
+        if: inputs.structured_probe
         run: |
           PYTHONPATH="$PWD/entry" MODEL_BASE_URL=http://127.0.0.1:4000/v1 MODEL_API_KEY="$MODEL_PROXY_KEY" MODEL_NAME="$SERVED_AS" DELIVERY_GATE=1 uv run --no-project --python 3.12 --with openai==3.26.1 --with websockets==15.0.1 python tools/structured_probe.py
       - name: Actual model tool-stream and judge structured-response smoke
