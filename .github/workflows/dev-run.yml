@@ -14,7 +14,7 @@ jobs:
   qwen-checks:
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 1
       matrix:
         task: [data-hall-mep-routing, data-hall-mep-routing-offset, data-center-site-model, frame-extension-method, mv-conveyance-study, data-hall-device-takeoff, division-26-specifications, heat-rejection-life-cycle-cost, cooling-water-flush-plan, wind-diaphragm-shear, seismic-diaphragm-shear, roof-deck-design]
     uses: ./.github/workflows/local-paired-worker.yml
@@ -85,7 +85,7 @@ jobs:
     if: needs.llama-gate.outputs.proceed == 'true'
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 1
       matrix:
         task: [data-hall-mep-routing-offset, data-center-site-model, frame-extension-method, mv-conveyance-study, data-hall-device-takeoff, division-26-specifications, heat-rejection-life-cycle-cost, cooling-water-flush-plan, wind-diaphragm-shear, seismic-diaphragm-shear, roof-deck-design]
     uses: ./.github/workflows/local-paired-worker.yml
