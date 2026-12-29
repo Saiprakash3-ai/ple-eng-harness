@@ -1,32 +1,100 @@
-name: PLE V30 pinned two-model pilot
+name: PLE V31 staged 24-cell checks evaluation
 on:
   push:
-    branches: [ci-v30-paired-pilot]
+    branches: [ci-v31-staged-checks]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: ple-v30-paired-pilot
+  group: ple-v31-staged-checks
   cancel-in-progress: false
 jobs:
-  pilot:
+  qwen-checks:
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
-        include:
-          - slot: llama
-            agent: llama3.1:8b
-          - slot: qwen
-            agent: qwen3-vl:8b-instruct
+        task: [data-hall-mep-routing, data-hall-mep-routing-offset, data-center-site-model, frame-extension-method, mv-conveyance-study, data-hall-device-takeoff, division-26-specifications, heat-rejection-life-cycle-cost, cooling-water-flush-plan, wind-diaphragm-shear, seismic-diaphragm-shear, roof-deck-design]
+    uses: ./.github/workflows/local-paired-worker.yml
+    with:
+      task: ${{ matrix.task }}
+      slot: qwen
+      agent: qwen3-vl:8b-instruct
+      grading: checks
+      entry_ref: "40da21e8de2dbbaa261a431daf184bb3a46929ef"
+      dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
+      budget_min: "50"
+      verify_rounds: "3"
+      stage: export-diagnostic
+    secrets:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  llama-pilot:
     uses: ./.github/workflows/local-paired-worker.yml
     with:
       task: data-hall-mep-routing
-      slot: ${{ matrix.slot }}
-      agent: ${{ matrix.agent }}
+      slot: llama
+      agent: llama3.1:8b
       grading: checks
-      entry_ref: "9e6ffa56046ce499e0939c4815a7a729fe639c41"
+      entry_ref: "40da21e8de2dbbaa261a431daf184bb3a46929ef"
+      dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
+      budget_min: "50"
+      verify_rounds: "3"
+      stage: export-diagnostic
+      structured_probe: true
+    secrets:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  llama-gate:
+    needs: llama-pilot
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: pair-export-diagnostic-llama-data-hall-mep-routing
+          path: safe
+      - id: gate
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib,math
+          def read(name):
+              return json.loads((pathlib.Path("safe")/name).read_text())
+          try:
+              s=read("pilot-summary.json"); m=read("measurement-status.json"); a=read("artifact-review.json"); p=read("structured-probe.json")
+              reward=s.get("score")
+              proceed=(p.get("passed") is True and s.get("measured") is True
+                       and s.get("entry_sha")=="40da21e8de2dbbaa261a431daf184bb3a46929ef"
+                       and s.get("actual_agent_model")=="llama3.1:8b"
+                       and s.get("cloud_disabled") is True
+                       and s.get("dataset_revision")=="a10b6d1b56534e2b029615b9df903e13d0a20ad7"
+                       and type(reward) in (int,float) and math.isfinite(reward) and 0<reward<=1
+                       and m.get("measurement_valid") is True and m.get("local_export_ok") is True
+                       and a.get("accepted") is True and a.get("target_deliverable_count",0)>0)
+          except (OSError,ValueError,TypeError,KeyError):
+              proceed=False
+          print("Llama expansion gate passed:",proceed)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("proceed="+str(proceed).lower()+"\n")
+          PY
+  llama-checks:
+    needs: llama-gate
+    if: needs.llama-gate.outputs.proceed == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        task: [data-hall-mep-routing-offset, data-center-site-model, frame-extension-method, mv-conveyance-study, data-hall-device-takeoff, division-26-specifications, heat-rejection-life-cycle-cost, cooling-water-flush-plan, wind-diaphragm-shear, seismic-diaphragm-shear, roof-deck-design]
+    uses: ./.github/workflows/local-paired-worker.yml
+    with:
+      task: ${{ matrix.task }}
+      slot: llama
+      agent: llama3.1:8b
+      grading: checks
+      entry_ref: "40da21e8de2dbbaa261a431daf184bb3a46929ef"
       dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
       budget_min: "50"
       verify_rounds: "3"
