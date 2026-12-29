@@ -72,7 +72,9 @@ jobs:
           python3 tools/collect_pilot.py --selftest
           python3 tools/test_pilot_report.py
           python3 tools/test_measurement_status.py
-          MODEL_PROXY_KEY=synthetic-local-only LOCAL_AGENT_MODEL=llama3.1:8b PLE_LOCAL_SAMPLING=1 uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/test_calibrated_sampling.py
+          for model in llama3.1:8b qwen3-vl:8b-instruct; do
+            MODEL_PROXY_KEY=synthetic-local-only LOCAL_AGENT_MODEL="$model" PLE_LOCAL_SAMPLING=1 uv run --no-project --python 3.12 --with aiohttp==3.12.15 python tools/test_calibrated_sampling.py
+          done
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.ENTRY_REF }}
@@ -147,16 +149,19 @@ jobs:
           d=json.loads(Path("safe-evidence/ci.json").read_text())
           with urllib.request.urlopen("http://127.0.0.1:11434/api/version",timeout=15) as r: v=json.load(r)["version"]
           assert v=="0.40.26"
-          assert d["model_digests"]["llama3.1:8b"].removeprefix("sha256:")=="46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e"
+          model=d["actual_agent_model"]
+          assert model==__import__("os").environ["LOCAL_AGENT_MODEL"] and model in {"llama3.1:8b","qwen3-vl:8b-instruct"}
+          if model=="llama3.1:8b":
+              assert d["model_digests"][model].removeprefix("sha256:")=="46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e"
           assert d["model_digests"]["qwen3-vl:8b-instruct"].removeprefix("sha256:")=="70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb"
-          assert d["grading_mode"]=="checks" and d["actual_agent_model"]=="llama3.1:8b"
-          d.update(ollama_version=v,runner_image=__import__("os").environ.get("ImageVersion"),local_agent_sampling={"seed":42,"temperature":0.2},calibration_run=52280605402)
+          assert d["grading_mode"]=="checks"
+          d.update(ollama_version=v,runner_image=__import__("os").environ.get("ImageVersion"),local_agent_sampling={"seed":42,"temperature":0.2},sampling_reference_run=52280605402, sampling_reference_model="llama3.1:8b")
           Path("safe-evidence/ci.json").write_text(json.dumps(d,indent=2)+"\n")
-          body={"model":"llama3.1:8b","keep_alive":-1}
+          body={"model":model,"keep_alive":-1}
           req=urllib.request.Request("http://127.0.0.1:11434/api/generate",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
           with urllib.request.urlopen(req,timeout=180) as r: json.load(r)
           with urllib.request.urlopen("http://127.0.0.1:11434/api/ps",timeout=15) as r: models=json.load(r)["models"]
-          assert any(x.get("name")=="llama3.1:8b" for x in models)
+          assert any(x.get("name")==model for x in models)
           PY
       - name: Start authenticated local-only agent and judge proxy
         run: |
