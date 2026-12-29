@@ -1,6 +1,6 @@
-# PLE Engineering Evidence Harness — V30 text-action recovery candidate
+# PLE Engineering Evidence Harness — V31 structured-action recovery candidate
 
-Source-only experimental candidate based on V29 (84201ee0882a4da5e42b555c166226bd673f9f95). The historical Kaggle writeup and submission commit remain unchanged. No previous benchmark outputs or scores have been transferred into this candidate.
+Source-only experimental candidate based on V30 (9e6ffa56046ce499e0939c4815a7a729fe639c41). The historical Kaggle writeup and submission commit remain unchanged. No previous benchmark outputs or scores have been transferred into this candidate.
 
 ## Engineering method
 
@@ -11,10 +11,12 @@ Source-only experimental candidate based on V29 (84201ee0882a4da5e42b555c166226b
 
 - V30 optionally accepts a strict, explicit JSON action only after an unsupported final answer, within the same bounded recovery phase. Native tool calls remain preferred. Real results are returned; text is never silently promoted to native tool-call events.
 
+- V31 optionally requests a constrained JSON action envelope without native function schemas during bounded recovery; invalid/truncated responses cannot execute and the endpoint may fall back to native/text recovery if unsupported. Recovery remains time/turn limited, with a longer experimental budget for local CPU inference.
+
 ## Configuration and permitted evaluation
 
 The single Stage 2 target remains `google-cloud/gemini-3.8-flash` (historical target, not a measured winner). Actual model, judge, evaluator revision, dataset revision, source-tree identity and configuration must be recorded separately for each experiment. A local model is not the sponsored model. Vision stays disabled until endpoint compatibility is verified. Official kit and data terms apply; no paid resources or external model APIs are authorized.
 
-Use the exact pinned official evaluator, on authorized no-cost compute. First run matched controlled pilots and then expand only after a successful measurement. Keep gated inputs, trajectories and generated outputs out of public logs or diagnostic artifacts; use official export and review mechanisms when eligible. Never combine artifacts from different source trees or configurations. For reproducibility run all seven `test_*.py` scripts locally with Python 3.12; they are synthetic and do not require model or dataset access.
+Use the exact pinned official evaluator, on authorized no-cost compute. First run matched controlled pilots and then expand only after a successful measurement. Keep gated inputs, trajectories and generated outputs out of public logs or diagnostic artifacts; use official export and review mechanisms when eligible. Never combine artifacts from different source trees or configurations. For reproducibility run all eight `test_*.py` scripts locally with Python 3.12; they are synthetic and do not require model or dataset access.
 
-See [V29_PROVENANCE_AUDIT.md](V29_PROVENANCE_AUDIT.md) and [V30_RECOVERY_EVIDENCE.md](V30_RECOVERY_EVIDENCE.md) for evidence and limitations.
+See [V29_PROVENANCE_AUDIT.md](V29_PROVENANCE_AUDIT.md) [V30_RECOVERY_EVIDENCE.md](V30_RECOVERY_EVIDENCE.md) and [V31_STRUCTURED_EVIDENCE.md](V31_STRUCTURED_EVIDENCE.md) for evidence and limitations.

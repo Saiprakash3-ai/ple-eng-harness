@@ -107,3 +107,51 @@ PROMPT = (
     "Each action receives its real result. Do not give a prose plan or pretend you executed it. "
     "After completion, return an ordinary final summary; unfinished delivery is rejected."
 )
+
+def structured_format(tools):
+    """Constrain the response envelope, not model reasoning or tool outputs.
+
+    The local parser and normal tool dispatch remain authoritative. Only names
+    actually offered can be selected; provider grammar support is probed.
+    """
+    names = sorted({t["function"]["name"] for t in tools
+                    if isinstance(t, dict) and isinstance(t.get("function"), dict)
+                    and isinstance(t["function"].get("name"), str)})
+    return {"type":"json_schema","json_schema":{"name":"engineering_action",
+             "schema":{"type":"object","properties":{
+                 "tool":{"type":"string","enum":names},
+                 "arguments":{"type":"object","additionalProperties":True}},
+                 "required":["tool","arguments"],"additionalProperties":False}}}
+
+def structured_catalog(tools):
+    """Compact schema reminders when native tool definitions are not sent."""
+    rows=[]
+    for t in tools:
+        f=t.get("function",{}); p=f.get("parameters",{}); props=p.get("properties",{})
+        if not isinstance(props,dict): continue
+        signature=", ".join(k+(" (required)" if k in p.get("required",[]) else "")+
+                          ": "+str(v.get("type","object"))+
+                          (" "+json.dumps(v["enum"],ensure_ascii=True) if "enum" in v else "")
+                          for k,v in props.items()
+                          if isinstance(v,dict))
+        rows.append(str(f.get("name",""))+"("+signature+")")
+    return "\n".join(rows)[:12000]
+
+def structured_budget(left, margin):
+    """More room for CPU-based multi-action recovery, still a strict cap."""
+    if not math.isfinite(margin) or margin < 0: return 0,0
+    if left is None: return 900,16
+    if not math.isfinite(left): return 0,0
+    usable=left-margin
+    if usable<90: return 0,0
+    return min(usable,max(180,min(1800,0.6*usable))),16
+
+STRUCTURED_PROMPT = (
+    "Use the structured JSON action envelope for your next actual tool operation. "
+    "The response schema constrains the outer object; arguments must match the listed tool. "
+    "Choose one tool, inspect the relevant supplied inputs, register exact requested final paths, "
+    "complete the substantive engineering work, then reopen/check the real files. "
+    "Do not return a summary until the delivery checkpoint has been verified. "
+    "Use only authorized task tools, never hidden grader data, placeholders or fabricated work. "
+    "Offered tool argument signatures:\n"
+)
