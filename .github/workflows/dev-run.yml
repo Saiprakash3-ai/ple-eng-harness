@@ -1,52 +1,32 @@
-name: PLE V31 staged 24-cell checks evaluation
+name: PLE V31 Qwen local-judge staged rubric diagnostic
 on:
   push:
-    branches: [ci-v31-staged-checks]
+    branches: [ci-v31-judge-probe]
     paths: [".github/workflows/dev-run.yml"]
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: ple-v31-staged-checks
+  group: ple-v31-judge-probe
   cancel-in-progress: false
 jobs:
-  qwen-checks:
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        task: [data-hall-mep-routing, data-hall-mep-routing-offset, data-center-site-model, frame-extension-method, mv-conveyance-study, data-hall-device-takeoff, division-26-specifications, heat-rejection-life-cycle-cost, cooling-water-flush-plan, wind-diaphragm-shear, seismic-diaphragm-shear, roof-deck-design]
+  judge-probe:
     uses: ./.github/workflows/local-paired-worker.yml
     with:
-      task: ${{ matrix.task }}
+      task: fire-test-validation-memo
       slot: qwen
       agent: qwen3-vl:8b-instruct
-      grading: checks
+      grading: rubric
       entry_ref: "40da21e8de2dbbaa261a431daf184bb3a46929ef"
       dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
       budget_min: "50"
       verify_rounds: "3"
-      stage: export-diagnostic
+      stage: probe
     secrets:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
-  llama-pilot:
-    uses: ./.github/workflows/local-paired-worker.yml
-    with:
-      task: data-hall-mep-routing
-      slot: llama
-      agent: llama3.1:8b
-      grading: checks
-      entry_ref: "40da21e8de2dbbaa261a431daf184bb3a46929ef"
-      dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
-      budget_min: "50"
-      verify_rounds: "3"
-      stage: export-diagnostic
-      structured_probe: true
-    secrets:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-  llama-gate:
-    needs: llama-pilot
+  judge-gate:
+    needs: judge-probe
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -56,7 +36,7 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: pair-export-diagnostic-llama-data-hall-mep-routing
+          name: pair-probe-qwen-fire-test-validation-memo
           path: safe
       - id: gate
         run: |
@@ -65,39 +45,72 @@ jobs:
           def read(name):
               return json.loads((pathlib.Path("safe")/name).read_text())
           try:
-              s=read("pilot-summary.json"); m=read("measurement-status.json"); a=read("artifact-review.json"); p=read("structured-probe.json")
+              s=read("pilot-summary.json"); m=read("measurement-status.json"); a=read("artifact-review.json"); p=read("preflight.json")
               reward=s.get("score")
-              proceed=(p.get("passed") is True and s.get("measured") is True
-                       and s.get("entry_sha")=="40da21e8de2dbbaa261a431daf184bb3a46929ef"
-                       and s.get("actual_agent_model")=="llama3.1:8b"
+              proceed=(p.get("tool_stream") is True and p.get("judge_json") is True
+                       and s.get("measured") is True and s.get("entry_sha")=="40da21e8de2dbbaa261a431daf184bb3a46929ef"
+                       and s.get("actual_agent_model")=="qwen3-vl:8b-instruct"
+                       and s.get("actual_judge_model")=="qwen3-vl:8b-instruct"
                        and s.get("cloud_disabled") is True
                        and s.get("dataset_revision")=="a10b6d1b56534e2b029615b9df903e13d0a20ad7"
                        and type(reward) in (int,float) and math.isfinite(reward) and 0<reward<=1
                        and m.get("measurement_valid") is True and m.get("local_export_ok") is True
-                       and a.get("accepted") is True and a.get("target_deliverable_count",0)>0)
+                       and a.get("accepted") is True and a.get("target_status")=="ok")
           except (OSError,ValueError,TypeError,KeyError):
               proceed=False
-          print("Llama expansion gate passed:",proceed)
+          print("Qwen judge expansion gate passed:",proceed)
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("proceed="+str(proceed).lower()+"\n")
           PY
-  llama-checks:
-    needs: llama-gate
-    if: needs.llama-gate.outputs.proceed == 'true'
+  qwen-judge:
+    needs: judge-gate
+    if: needs.judge-gate.outputs.proceed == 'true'
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        task: [data-hall-mep-routing-offset, data-center-site-model, frame-extension-method, mv-conveyance-study, data-hall-device-takeoff, division-26-specifications, heat-rejection-life-cycle-cost, cooling-water-flush-plan, wind-diaphragm-shear, seismic-diaphragm-shear, roof-deck-design]
+        include:
+          - task: eor-review-corrections
+            grading: checks-judge
+          - task: foundation-strategy
+            grading: checks-judge
+          - task: landscape-sheet-revision
+            grading: rubric
+          - task: engineers-estimate-check
+            grading: rubric
+          - task: footing-settlement-verification
+            grading: rubric
+          - task: solar-supplemental-review
+            grading: rubric
+          - task: solar-witness-test-package
+            grading: rubric
+          - task: fire-solve-convergence
+            grading: rubric
+          - task: les-mesh-resolution
+            grading: rubric
+          - task: fill-compaction-acceptance
+            grading: rubric
+          - task: shoring-design-verification
+            grading: rubric
+          - task: emergency-spillway-check
+            grading: rubric
+          - task: pre-application-capacity-response
+            grading: rubric
+          - task: permission-to-operate-memo
+            grading: rubric
+          - task: backfeed-energization-reply
+            grading: rubric
+          - task: lv-cable-sizing
+            grading: checks-judge
     uses: ./.github/workflows/local-paired-worker.yml
     with:
       task: ${{ matrix.task }}
-      slot: llama
-      agent: llama3.1:8b
-      grading: checks
+      slot: qwen
+      agent: qwen3-vl:8b-instruct
+      grading: ${{ matrix.grading }}
       entry_ref: "40da21e8de2dbbaa261a431daf184bb3a46929ef"
       dataset_revision: "a10b6d1b56534e2b029615b9df903e13d0a20ad7"
       budget_min: "50"
       verify_rounds: "3"
-      stage: export-diagnostic
+      stage: judge-diagnostic
     secrets:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
