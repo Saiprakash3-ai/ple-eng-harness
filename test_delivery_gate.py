@@ -109,4 +109,5 @@ async def main():
     finally:
         serve.harness.VERIFY_ROUNDS=0
     print('24/24 controlled actual agent-loop cases and 7 recovery-budget assertions passed')
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

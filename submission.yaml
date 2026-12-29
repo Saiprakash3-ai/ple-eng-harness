@@ -14,6 +14,8 @@ env:
   ARTIFACT_MANIFEST: "1"
   PLAN_FIRST: "1"
   DELIVERY_GATE: "1"
+  # Bounded explicit JSON action fallback after an unsupported final summary.
+  TEXT_ACTION_RECOVERY: "1"
   LEAN_SYSTEM: "1"
   # Enable only after an actual sponsored/proxy multimodal smoke test.
   ENABLE_VISION: "0"
