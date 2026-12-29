@@ -1,7 +1,7 @@
-name: Gemini quota guard malformed-error integration
+name: Gemini quota and receipt integrity offline
 on:
   push:
-    branches: [diagnostic-gemini-quota-safe-errors]
+    branches: [diagnostic-gemini-release-ledger]
     paths: [".github/workflows/gemini-quota-offline.yml","diagnostics/gemini_quota_guard/**"]
   workflow_dispatch:
 permissions:
@@ -17,10 +17,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: false
-      - name: Verify offline mocked Gemini quota and provenance
+      - name: Verify synthetic receipt, quota and provenance
+        working-directory: diagnostics/gemini_quota_guard
         run: |
           set -o pipefail
-          uv run --no-project --python 3.12 --with aiohttp==3.12.15 python diagnostics/gemini_quota_guard/test_gemini_guard.py 2>&1 | tee offline-test.txt
+          uv run --no-project --python 3.12 --with aiohttp==3.12.15 python -m unittest -v test_release_gate test_gemini_guard 2>&1 | tee "$GITHUB_WORKSPACE/offline-test.txt"
       - name: Verify actual V29 SDK and harness against loopback guard
         run: |
           set -o pipefail
@@ -28,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gemini-guard-offline-test
+          name: gemini-receipt-offline-tests
           path: |
             offline-test.txt
             integration-test.txt
