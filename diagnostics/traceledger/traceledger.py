@@ -18,6 +18,12 @@ MAX_BYTES = 32_768
 MAX_REQUIREMENTS = 30
 ID = re.compile(r"[a-z][a-z0-9_-]{0,39}")
 NUM = re.compile(r"(?:0|[1-9][0-9]{0,23})(?:\.[0-9]{1,9})?")
+# A trusted length may have 9 fractional places plus a 3-place mm-to-m
+# shift. Three lengths therefore require up to 36 fractional places.
+# A 100000 m-per-side cube expressed in mm3 needs 25 integer digits.
+# Preserve the narrower input grammar; widen only reported results.
+RESULT_NUM = re.compile(r"(?:0|[1-9][0-9]{0,24})(?:\.[0-9]{1,36})?")
+
 LENGTHS = {"m": Decimal(1), "cm": Decimal(".01"), "mm": Decimal(".001")}
 OUTPUT_UNITS = {
     "area": {"m2": Decimal(1), "cm2": Decimal(".0001"), "mm2": Decimal(".000001")},
@@ -66,6 +72,11 @@ def sha(data):
 
 def amount(text):
     require(type(text) is str and NUM.fullmatch(text) is not None, "numeric_type")
+    return Decimal(text)
+
+def result_amount(text):
+    require(type(text) is str and RESULT_NUM.fullmatch(text) is not None,
+            "numeric_type")
     return Decimal(text)
 
 @dataclass(frozen=True)
@@ -153,7 +164,7 @@ def reconcile(snapshot, evidence):
                         "unit_mismatch")
                 require(type(row["source_sha256"]) is str and
                         row["source_sha256"] == req.source_sha256, "source_mismatch")
-                observed = amount(row["value"])
+                observed = result_amount(row["value"])
                 require(abs(observed - req.expected) <= req.tolerance,
                         "value_outside_tolerance")
         return {"accepted": True, "verified_requirements": len(requirements), "reason": None}
@@ -169,7 +180,7 @@ def naive_numeric_only(snapshot, evidence):
         by_id = {row["id"]: row for row in payload["rows"]}
         with localcontext() as ctx:
             ctx.prec = 90
-            return all(abs(amount(by_id[r.id]["value"]) - r.expected) <= r.tolerance
+            return all(abs(result_amount(by_id[r.id]["value"]) - r.expected) <= r.tolerance
                        for r in requirements)
     except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
         return False

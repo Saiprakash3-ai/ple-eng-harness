@@ -58,3 +58,48 @@ validation. Do not apply this toy to safety-critical or weapon-related work.
 The component is not deployed into any evaluation harness. No live model
 calls, competition data, new benchmark results, or changes to existing
 Kaggle submission. No spend. No claim of global novelty or first place.
+
+## Precision contract follow-up (2026-12-30)
+
+A source review found a genuine V1 representation bug on a benign exact-volume
+fixture: the trusted dimensions permit a product with 11 fractional places,
+while the old claim grammar permitted only nine. Both the exact and rounded
+answers were rejected at zero tolerance. The original 18-case result was
+correct for its selected fixture set but did not cover this case.
+
+The repair keeps trusted input/tolerance fields at their original decimal
+bounds and permits up to 25 integer and 36 fractional places for reported
+quantities. A bounded length can have 9 input fractional places plus 3 from
+millimeter conversion; three lengths can therefore yield 36 fractional
+places in cubic meters. The existing maximum length yields at most 25 integer
+digits in cubic millimeters. The fixed arithmetic stays exact under the
+existing 90-digit decimal precision. Unsupported formulas and unsafe uses
+remain outside scope.
+
+A second, independently constructed **19-case synthetic suite** uses a
+rational-arithmetic oracle rather than the implementation's Decimal path.
+It contains 8 valid and 11 deliberately corrupted cases. The stronger
+control checks independently calculated quantities, exact ID sets, units,
+formulas and tolerances, but not source hashes.
+
+| Result, new suite only | V1 observed | Stronger control | Precision repair |
+|---|---:|---:|---:|
+| Valid accepted | 3/8 | 8/8 | 8/8 |
+| Invalid rejected | 11/11 | 6/11 | 11/11 |
+| Correct decisions | 14/19 | 14/19 | 19/19 |
+
+The V1 baseline was the exact source in commit
+`54baaa2c377b80c246a5ffb9846f9433eb227dc7`, run locally against the new
+cases. Five valid fixtures changed from false rejection to acceptance.
+All original 18 cases still classify correctly. Twelve unittest groups,
+including actual disk CLI checks, passed without skips. Reproduce:
+
+```
+python -B -m unittest -v test_traceledger test_cli_disk test_precision_contract
+python -B -c 'from test_precision_contract import metrics; print(metrics())'
+```
+
+The cases were intentionally constructed to exercise the precision and
+trace boundary. They are not random samples or unseen PLE tasks. This
+remains an offline arithmetic prototype, not a real competition score,
+engineering standard or claim of overall model performance.
