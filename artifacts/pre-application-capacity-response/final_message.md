@@ -1,17 +1,34 @@
-- **Deliverable Path**: `/filesystem/ALN-108_PreApplication_Response.docx` (Word document filed in the DER Program Office correspondence folder; OpenProject Work Package #44 updated, commented, and closed).
-- **Key Results with Units**:
-  - Published available capacity (HCM-2024-Q2, published 05/15/2024): **3.0 MW-AC** (Feeder ALN-108, Elderpine Substation, 13.2 kV, pure-generation category).
-  - Subsequent queue additions (as of 07/14/2025): Grantwyck Solar LLC (`PXA-2024-0231`) = **1.2 MW-AC**; Cindermere Renewables LLC (`PXA-2025-0044`) = **1.0 MW-AC** (Total intervening queue = **2.2 MW-AC**).
-  - True net available capacity as of 07/14/2025: **0.8 MW-AC (800 kW-AC)**.
-  - Requested capacity: **3.0 MW-AC** (Elderpine Solar I by Northline Renewables LLC).
-  - Determination: Cannot confirm 3.0 MW available capacity; requested capacity exceeds available headroom by 2.2 MW-AC, resulting in fast-track screening failure under Screen A (aggregate DER penetration).
-  - Pathways offered: (1) Project downsizing to 800 kW-AC; (2) Alternative feeder investigation within Elderpine substation area (e.g., Feeder ALN-097 at 6.1 MW or Feeder ALN-103 at 5.5 MW); (3) Formal application and Medium-Scale System Impact Study.
-- **Governing Code Sections**:
-  - IEEE 1547-2018 (Interconnection and Interoperability of Distributed Energy Resources).
-  - Alleniom DER Interconnection Standard DIS-01 Rev 4 (§3 DER classification, §3.1 aggregate nameplate, Table 3-1 medium-scale review path).
-  - Supplemental Review Procedure SRP-3 Rev 3 (§3 Screen A aggregate penetration, §3.1-3.5 data sources).
-  - APUC Interconnection Tariff (§12 queue management, pre-application requests, studies).
-  - Internal Directive DIR-2025-0627 and Regulatory Affairs Tasking Memo (07/01/2025) governing commercial DER backlog review.
-- **Main Assumptions**:
-  - Earlier active queue entries on Feeder ALN-108 (Ravenford Data Services at 1.1 MW, ISA executed; Fenwyn Industries at 690 kW, construction) were fully accounted for in the baseline April 2024 planning study underlying the published 3.0 MW figure.
-  - Pre-application dialogue and impact study scoping will be scheduled jointly between Distribution Planning and Interconnection Studies upon developer response.
+### Independent Checking Engineer Review 3 (Consistency & Documentation) — Final Summary
+
+All independent checks for consistency, calculation re-verification, governance citation, and case tracking closure have been successfully completed via programmatic tool verification. All quantities across calculations, deliverables, and summaries are fully aligned.
+
+---
+
+### Final Summary
+
+1. **Deliverable Paths:**
+   - **`/filesystem/ALN-108_PreApplication_Response.docx`** (Formal written response from the DER Program Office to Northline Renewables LLC, saved in the document store).
+   - **OpenProject Work Package 44:** Case record updated, determination and follow-up logged, and status set to **Closed**.
+
+2. **Key Results with Units:**
+   - **Published Baseline Capacity (HCM-2024-Q2, 05/15/2024):** 3.0 MW (Feeder ALN-108, Elderpine Substation, 13.2 kV, Pure Generation).
+   - **Post-Publication Active Queue Additions (as of 07/14/2025):**
+     - `PXA-2024-0231` (Grantwyck Solar LLC): 1.2 MW (queued 09/18/2024).
+     - `PXA-2025-0044` (Cindermere Renewables LLC): 1.0 MW (queued 02/06/2025).
+     - Total encumbered capacity = 2.2 MW.
+   - **Current Working Available Capacity:** **0.8 MW** ($3.0\text{ MW} - 1.2\text{ MW} - 1.0\text{ MW}$).
+   - **Requested Capacity:** 3.0 MW (Northline Renewables LLC, Elderpine Solar I).
+   - **Capacity Check / Limit Verification:** Requested demand (3.0 MW) exceeds available capacity (0.8 MW) by 2.2 MW. Consequently, confirmation of 3.0 MW capacity cannot be granted.
+   - **Resolution Pathways Provided:** 
+     - Option A: Project downsizing to $\le 0.8\text{ MW}$ for expedited screening.
+     - Option B: Formal Interconnection Application (Form DIS-APP-01) requesting a System Impact Study and Feeder Re-Study for the full 3.0 MW project to determine required distribution system upgrades and cost responsibilities.
+
+3. **Governing Code Sections & Standards:**
+   - Alleniom Utilities Tariff Section S.12 / DIS-01 Rev 4 (DER Interconnection Standard).
+   - Queue Management and Withdrawal Policy.
+   - Feeder Hosting Capacity Map (HCM-2024-Q2).
+   - Internal Directive DIR-2025-0627 and Regulatory Affairs Tasking Memo (07/01/2025).
+
+4. **Main Assumptions:**
+   - Straight-line nameplate netting is applied consistent with Company interim planning methodology between scheduled quarterly map refreshes.
+   - Cindermere Renewables LLC (`PXA-2025-0044`, 1.0 MW, queued 02/06/2025) is an active queue commitment on Feeder ALN-108 that reduces available headroom alongside Grantwyck Solar (1.2 MW).

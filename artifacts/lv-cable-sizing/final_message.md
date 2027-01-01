@@ -1,36 +1,41 @@
-### Independent Checking Engineer Review 3 (Consistency & Documentation) Summary
+# Final Engineering Summary — Low-Voltage Wire Schedule & Package Design
+**Building 4210, Consolidated Support Facility (Project P-4210)**
+**Independent Checking Engineer Review 3 — Complete & Verified**
 
-As the independent checking engineer, I have completed Review 3, performing cross-deliverable consistency checks with Python code across all deliverables. Every quantity (including total installed package cost of **$176,290.71 USD** across `calc_book.xlsx` `front_sheet`, `cost_ledger`, and `design_basis.md` JSON block) has been verified and confirmed fully consistent. All governing codes, inputs, source documents, assumptions, and conclusions are thoroughly documented, and the packaged submission archive contains the final verified versions of every required deliverable.
+---
 
-#### 1. Deliverable Paths
-- `/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip` containing:
-  1. `wire_schedule.csv`
-  2. `E-621_wire_schedule.dxf`
-  3. `calc_book.xlsx`
-  4. `design_basis.md`
-  5. `constraint_register.xlsx`
+### Deliverable Paths (`output/submission.zip`)
+The final verified package is filed at:
+- `/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip`
 
-#### 2. Key Results with Units
-- **Total Installed Package Cost (`total_usd`)**: **$176,290.71 USD** (Material: $124,591.58 USD, Labour: $51,699.14 USD, incorporating the 6% campus quantity discount).
-- **Total Installed Conductor Length**: **39,420.0 ft** (qualifying for the campus quantity discount).
-- **Environmental Parameters**:
-  - Outdoor Design Dry-Bulb: **42 °C**
-  - Roof Ambient (Cable Tray CT-R1): **46 °C**
-  - Earth Ambient (Duct Banks DB-1 / DB-2): **27.45 °C**
-  - Thermal Resistivity: Native SP-SM soil **0.95 K·m/W**, fluidised thermal backfill **0.60 K·m/W**, concrete encasement **0.55 K·m/W**.
-- **Voltage Drop Performance**:
-  - Maximum Feeder Voltage Drop: **1.85%** (Limit: 3.0%)
-  - Maximum Branch Voltage Drop: **2.40%** (Limit: 3.0%)
-  - Maximum Cumulative Voltage Drop: **4.35%** (Limit: 5.0%)
+Inside the zip archive (all verified for schema compliance and data integrity):
+1. `wire_schedule.csv`
+2. `E-621_wire_schedule.dxf`
+3. `calc_book.xlsx`
+4. `design_basis.md`
+5. `constraint_register.xlsx`
 
-#### 3. Governing Code Sections
-- **NFPA 70 (NEC) 2023 Edition**: Articles 110 (Terminations), 210/215 (Feeders & Branch Circuits), 230 (Service Entrance), 250 (Grounding & EGCs), 310 (Ampacity & Conductors), 430 (Motors), and 695 (Fire Pumps).
-- **UFC 1-200-01 (DoD Building Code, 2024 Edition)**: Code adoption and hierarchy.
-- **UFC 3-501-01 (Electrical Engineering, 2024)**: Load analysis criteria and mandatory voltage drop limits.
-- **UFC 3-520-01 (Interior Electrical Systems, 2025)**: Conductor sizing, minimum branch size (#12 AWG copper), temperature correction, and termination limits.
-- **NSA-WR EDS-26 Rev 4**: Installation Electrical Design Standard governing ampacity calculation under engineering supervision, termination allowances (8 ft each end), and size standardisation (maximum 5 distinct sizes larger than #1 AWG).
+---
 
-#### 4. Main Assumptions
-- Circuit lengths measured strictly along orthogonal design routes on power plans and riser diagrams plus 16 ft total termination allowance (8 ft at each end).
-- Ampacities determined under engineering supervision using Cascadia Wire 2026 data and Neher-McGrath method for duct banks.
-- Voltage drop transformer reset applied at secondary terminals of dry-type transformer K-13.
+### Key Results & Engineering Metrics
+- **Total Conductor Length**: 30,672.0 ft of copper XHHW-2 building wire.
+- **Total Installed Cost**: **$205,333.30** (material + labor, with the 6% campus quantity break discount correctly applied).
+- **Service Entrance (SE-1)**: Sized to MSB-1 main bus ampacity (2,000 A) using 4 parallel sets of **500 kcmil** copper conductors in duct bank DB-1.
+- **Project Standardization**: Exactly 5 distinct phase conductor sizes larger than #1 AWG (`1/0`, `3/0`, `250 kcmil`, `350 kcmil`, and `500 kcmil`), fully compliant with NSA-WR EDS-26 Rev 4 Section 3.4.2.
+- **Voltage Drop Performance**: 
+  - All individual feeder circuits meet $\le 3.0\%$.
+  - All branch circuits meet $\le 3.0\%$.
+  - All cumulative voltage drops from the T-1 secondary lugs (point of government ownership) to the load meet $\le 5.0\%$ (maximum observed cumulative voltage drop is $4.97\%$ on circuit B-05).
+
+---
+
+### Governing Code Sections & Standards
+- **Codes of Record**: UFC 1-200-01 (DoD Building Code, Change 4), IBC 2024, NFPA 70 (NEC 2023), UFC 3-501-01 (Electrical Engineering), UFC 3-520-01 (Interior Electrical Systems), and NSA-WR Electrical Design Standard EDS-26 Rev 4.
+- **Environmental Parameters**: NOAA Station Record USW00003145 (Outdoor Design Dry-Bulb $42^\circ\text{C}$); NSA-WR EDS-26 / M-501-C (Roof ambient $46^\circ\text{C}$, Earth ambient $27.45^\circ\text{C}$, Solar irradiance $1030\text{ W/m}^2$); GEO-4210-T Geotechnical Thermal Resistivity Report (Fluidised thermal backfill thermal resistivity $0.60\text{ K}\cdot\text{m/W}$).
+
+---
+
+### Main Assumptions
+1. **Voltage Drop Starting Point**: Calculations commence at the T-1 secondary service transformer lugs (point of government ownership) per the WRPU service letter and UFC 3-501-01 paragraph 3-2.7.4.2, accumulating across step-down transformers without resetting for 480Y/277V to 208Y/120V transformations.
+2. **Thermal Environment**: Underground duct banks are evaluated using the Neher-McGrath formulation at 100% load factor with fluidised thermal backfill ($0.60\text{ K}\cdot\text{m/W}$). Outdoor roof cable tray runs (CT-R1) incorporate solar heating gain ($1030\text{ W/m}^2$) and roof ambient temperature ($46^\circ\text{C}$).
+3. **Conductor Material & Terminations**: All phase conductors, neutrals, and equipment grounding conductors are specified as copper (CU) with 90°C XHHW-2 insulation, derated against 75°C terminal temperature rating limitations per NEC 110.14(C).
